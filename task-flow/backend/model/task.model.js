@@ -1,12 +1,15 @@
-import mongoose , { Schema} from mongoose;
+import mongoose , { Schema} from "mongoose";
 
 const taskSchema  = new Schema({
     
     taskTitle: {
         type: String,
-        required: true,
+        required: [true, "Title is required"],
         minLength: 5,
-        maxLength: 80
+        maxLength: 80,
+        trim : true,
+        lowercase:true,
+        index: true
     },
     taskDescription: {
         type: String,
@@ -18,7 +21,8 @@ const taskSchema  = new Schema({
         type: String,
         required: true,
         minLength: 5,
-        maxLength: 80
+        enum: ["to-do" , "in-progress", "done"],
+        index: true
     }
 })
 

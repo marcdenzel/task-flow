@@ -1,5 +1,5 @@
-import { user } from "../model/user.model.js";
-import  mongoose from "mongoose"
+import { User } from "../model/user.model.js";
+import  mongoose from "mongoose";
 
 const registerUser =  async (req ,res) => {
     
@@ -17,7 +17,7 @@ const registerUser =  async (req ,res) => {
                 return res.status(400).json({message: "User already exist"});
             }
 
-        const User = user.create({
+        const user = User.create({
             username,
             email: email.toLowerCase(),
             password,
@@ -29,7 +29,7 @@ const registerUser =  async (req ,res) => {
 
         res.status(201).json({
             message: "Account created successfully",
-            User: { id: User._id, email: User.email, username: User.username}
+            user: { id: User._id, email: User.email, username: User.username}
         })
 
     }catch(error){
@@ -38,4 +38,4 @@ const registerUser =  async (req ,res) => {
     }
 };
 
-export default registerUser;
+export { registerUser };
