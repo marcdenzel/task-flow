@@ -1,7 +1,5 @@
 import mongoose , { Schema} from mongoose;
 
-
-
 const taskSchema  = new Schema({
     
     taskTitle: {
@@ -11,6 +9,12 @@ const taskSchema  = new Schema({
         maxLength: 80
     },
     taskDescription: {
+        type: String,
+        required: true,
+        minLength: 5,
+        maxLength: 80
+    },
+    status:  {
         type: String,
         required: true,
         minLength: 5,

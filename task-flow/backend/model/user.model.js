@@ -19,11 +19,16 @@ const userSchema  = new Schema({
         minLength: 8,
         maxlength:50
     },
-
+    email: {
+        type: String,
+        required: true,
+        minLength: 8,
+        maxlength:100
+    },
     createdAt: {
         timestamp: true
     }
 });
 
 
-export const user  =  mongoose.model("userSchema" , userSchema);
+export const user =  mongoose.model("userSchema" , userSchema);
