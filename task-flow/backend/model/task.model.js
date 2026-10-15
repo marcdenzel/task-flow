@@ -20,9 +20,9 @@ const taskSchema  = new Schema({
     status:  {
         type: String,
         required: true,
-        minLength: 5,
         enum: ["to-do" , "in-progress", "done"],
-        index: true
+        index: true,
+        default: "to-do"
     }
 })
 
