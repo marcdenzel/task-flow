@@ -4,36 +4,48 @@ import  mongoose from "mongoose";
 const registerUser =  async (req ,res) => {
     
     try{
-        const { username, password, email ,createdAt} =  req.body;
+        const { username, password, email} =  req.body;
         
-        if(!username, !password , !email){
-            return res.status(404).json({message: "All fields are required!!"});
+        if(!username || !password || !email){
+            return res.status(400).json({message: "All fields are required!!"});
         }
 
+
+        const emailNorm = email.toLowerCase().trim();
+        const usernameNorm = username.toLowerCase().trim();
+
+
+
         // check if existing
-        const existing = await user.findOne({email: email.toLowerCase()});
+        const existing = await User.findOne({ $or: [{email: emailNorm}, {username: usernameNorm}]});
 
             if(existing){
-                return res.status(400).json({message: "User already exist"});
+                return res.status(409).json({message: "User already exist"});
             }
 
-        const user = User.create({
-            username,
-            email: email.toLowerCase(),
+        const user = await User.create({
+            username: usernameNorm,
+            email: emailNorm,
             password,
-            isLogin: false,
-            createdAt
         });
         
-
-        //http response
+        //user created
         res.status(201).json({
             message: "Account created successfully",
-            user: { id: User._id, email: User.email, username: User.username}
+            user: { id: user._id, email: user.email, username: user.username}
         })
 
     }catch(error){
         console.log("Error" , error);
+        if(error.name==="ValidationError") {
+            return res.status(400).json({message: error.message});
+        }
+
+        if(error.code===11000){
+            return res.status(409).json({
+                message: "User already exist"
+            })
+        }
         res.status(500).json({message: `Internal server error ${error}` });    
     }
 };

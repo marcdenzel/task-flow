@@ -10,8 +10,7 @@ const userSchema  = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        minLength: 4,
-        maxLength: 30
+        minLength: 4
     },
     password: {
         type: String,

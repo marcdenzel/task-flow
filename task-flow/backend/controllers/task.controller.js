@@ -8,13 +8,14 @@ const createTask = async(req , res ) => {
         
         const  { taskTitle, taskDescription , status} = req.body;
 
-
-        if(!taskTitle , !status){
+        if(!taskTitle ||  !status){
             return res.status(404).json({message:  "Task { Title , Status} required"});
         }
-
+        
+        const taskTitleNorm = taskTitle.toLowerCase().trim();
+        const taskStatusNorm = status.toLowerCase();
         const existing = await task.findOne({
-            taskTitle: taskTitle.toLowerCase().trim()
+            $or [{taskTitle: taskTitleNorm}, {taskStatusNorm}] 
         });
     
             if(existing){
