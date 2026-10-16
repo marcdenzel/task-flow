@@ -42,14 +42,14 @@ const createTask = async(req , res ) => {
     }
 }
 
-const getTask = async  (req , res) => {
+// const getTask = async  (req , res) => {
     
-    const { taskTitle , taskDescription, status}
+//     const { taskTitle , taskDescription, status}  = req.body;
 
-}
-const getTaskByID = async  (req , res) => {}
-const updateTask = async (req, res) => {}
-const deleteTask = async (req, res) => {}
+// }
+// const getTaskByID = async  (req , res) => {}
+// const updateTask = async (req, res) => {}
+// const deleteTask = async (req, res) => {}
 export { createTask };
 
 

@@ -1,5 +1,4 @@
 import mongoose , { Schema} from "mongoose";
-
 const taskSchema  = new Schema({
     
     taskTitle: {
@@ -19,12 +18,12 @@ const taskSchema  = new Schema({
     },
     status:  {
         type: String,
-        required: true,
         enum: ["to-do" , "in-progress", "done"],
         index: true,
         default: "to-do"
     }
 })
+
 
 
 export const task = mongoose.model("taskSchema" , taskSchema);

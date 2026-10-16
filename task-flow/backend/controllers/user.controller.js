@@ -1,3 +1,4 @@
+import { task } from "../model/task.model.js";
 import { User } from "../model/user.model.js";
 import  mongoose from "mongoose";
 
@@ -50,4 +51,51 @@ const registerUser =  async (req ,res) => {
     }
 };
 
-export { registerUser };
+// log in
+const loginUser = async(req , res) => {
+    
+    try{
+        //user exists
+        const { username ,  email, password}  = req.body;
+
+        if(!username || !email || !password){
+            return res.status(404).json({message:"Invalid Credentials"});
+        }
+        
+        const usernameNorm = username.toLowerCase().trim();
+        const emailNorm = email.toLowerCase().trim();
+
+        const isExist = await User.findOne({
+            $or: [usernameNorm, emailNorm]
+        });
+            
+            if(!isExist){
+                return res.status(400).json({
+                    message: "User not found"
+                })
+            }
+
+        // check the bcrypt
+        const isMatch  = await User.compare(password);
+
+            if(!isMatch){
+                return res.status(400).json({
+                    message: "Invalid password"
+                })
+            }
+
+        res.status(200).json({
+            message: "Login successfully",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
+    }catch(e){
+        return res.status(500).json({
+            message: `Internal Server Error ${e}`
+        });
+    }
+} 
+export { registerUser ,loginUser };
