@@ -6,7 +6,7 @@ const createTask = async(req , res ) => {
     
     try{
         
-        const  { taskTitle, taskDescription , status} = req.body;
+        const  { taskTitle, taskDescription} = req.body;
 
         if(!taskTitle){
             return res.status(400).json({message:  "Task title required"});

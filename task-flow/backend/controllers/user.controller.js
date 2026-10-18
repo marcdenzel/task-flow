@@ -59,15 +59,15 @@ const loginUser = async(req , res) => {
         const { username ,  email, password}  = req.body;
 
         if(!username || !email || !password){
-            return res.status(404).json({message:"Invalid Credentials"});
+            return res.status(400).json({message:"Invalid Credentials"});
         }
         
         const usernameNorm = username.toLowerCase().trim();
         const emailNorm = email.toLowerCase().trim();
 
         const isExist = await User.findOne({
-            $or: [usernameNorm, emailNorm]
-        });
+            $or: [{email: emailNorm, username: usernameNorm}]
+        }).select("+password");
             
             if(!isExist){
                 return res.status(400).json({

@@ -1,6 +1,6 @@
 
 import mongoose , { Schema} from "mongoose";
-import bcrypt from "bcrypt"
+import bcrypt from "bcryptjs"
 
 const userSchema  = new Schema({
     
@@ -34,7 +34,7 @@ const userSchema  = new Schema({
 );
 
 // before save -> hash it first
-userSchema.pre(("save") , async(next) =>{
+userSchema.pre("save" , async function(next){
     // check if the password is modified
     if(!this.isModified("password")){
         return next();
@@ -43,10 +43,9 @@ userSchema.pre(("save") , async(next) =>{
     this.password = await bcrypt.hash(this.password , 10);
     next();
 })
-// userSchema.post(("save"), async(next) => {
-//     if(!this.){}
-// })
-userSchema.methods.comparePassword = async(password) => {
+
+userSchema.methods.comparePassword = async function(password){
+    
     return await bcrypt.compare(password, this.password);
 }
 
