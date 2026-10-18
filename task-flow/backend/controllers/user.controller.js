@@ -55,7 +55,6 @@ const registerUser =  async (req ,res) => {
 const loginUser = async(req , res) => {
     
     try{
-        //user exists
         const { username ,  email, password}  = req.body;
 
         if(!username || !email || !password){
@@ -65,25 +64,25 @@ const loginUser = async(req , res) => {
         const usernameNorm = username.toLowerCase().trim();
         const emailNorm = email.toLowerCase().trim();
 
-        const isExist = await User.findOne({
-            $or: [{email: emailNorm, username: usernameNorm}]
+        const user = await User.findOne({
+            $or: [{email: emailNorm}, {username: usernameNorm}]
         }).select("+password");
-            
-            if(!isExist){
+            // check if the user exist
+            if(!user){
                 return res.status(400).json({
                     message: "User not found"
                 })
             }
 
         // check the bcrypt
-        const isMatch  = await User.compare(password);
+        const isMatch  = await user.comparePassword(password);
 
             if(!isMatch){
                 return res.status(400).json({
                     message: "Invalid password"
                 })
             }
-
+        // password is correct
         res.status(200).json({
             message: "Login successfully",
             user: {

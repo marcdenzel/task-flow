@@ -34,14 +34,13 @@ const userSchema  = new Schema({
 );
 
 // before save -> hash it first
-userSchema.pre("save" , async function(next){
+userSchema.pre("save" , async function(){
     // check if the password is modified
     if(!this.isModified("password")){
-        return next();
+        return;
     }
-    // hash the password with 10 salt rounds 
+    // hash the password with 10 salt rounds (default)
     this.password = await bcrypt.hash(this.password , 10);
-    next();
 })
 
 userSchema.methods.comparePassword = async function(password){

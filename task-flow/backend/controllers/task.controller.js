@@ -35,7 +35,7 @@ const createTask = async(req , res ) => {
     }catch(e){
         console.log("Error: " , e);
         
-            if(e.name === "ValidationErro"){
+            if(e.name === "ValidationError"){
                 return res.status(400).json({message: e.message})
             }
         res.status(500).json({message: "Internal Server Error"});
