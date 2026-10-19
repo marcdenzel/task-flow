@@ -19,11 +19,11 @@ app.use(express.json());
 
 // user routes
 app.use("/api/users", userRouter);
-app.use("/api/users/getUsersAll", userRouter)
+
 
 // task routes
 app.use("/api/task" , taskRouter);
-app.use("api/getTaskAll" ,taskRouter)
+
 
 
 export default app;

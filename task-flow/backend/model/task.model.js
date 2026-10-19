@@ -20,7 +20,9 @@ const taskSchema  = new Schema({
         type: String,
         enum: ["to-do" , "in-progress", "done"],
         index: true,
-        default: "to-do"
+        default: "to-do",
+        trim: true,
+        lowercase: true
     }
 })
 

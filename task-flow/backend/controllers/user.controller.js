@@ -1,6 +1,5 @@
-import { task } from "../model/task.model.js";
 import { User } from "../model/user.model.js";
-import  mongoose from "mongoose";
+
 
 const registerUser =  async (req ,res) => {
     
@@ -57,7 +56,7 @@ const loginUser = async(req , res) => {
     try{
         const { username ,  email, password}  = req.body;
 
-        if(!username || !email || !password){
+        if((!username && !email ) || !password){
             return res.status(400).json({message:"Invalid Credentials"});
         }
         
@@ -113,8 +112,68 @@ const getUsersAll = async(req, res) => {
             message: `Internal Server Error ${e}`
         })
     }
-    
-    
-    
 }
-export { registerUser ,loginUser , getUsersAll};
+
+
+const updateUserByID = async (req, res) => {
+    
+    try{
+        
+        if(!req.body || Object.keys(req.body).length === 0){
+            return res.status(400).json({
+                message: `No data provided`
+            })
+        }
+        // to prevent mass assigment
+        const { username , email} = req.body;
+        const updateData = {};
+
+        if(username && email){
+            updateData.username.toLowerCase().trim();
+            updateData.email.toLowerCase().trim();
+        }
+        // check the keys if it been updated
+        if(Object.keys(updateData).length === 0){
+            return res.status(400).json({
+                message: `Only username and email can be updated here`
+            })
+        }
+
+        // 
+        const userToUpdate = await User.findByIdAndUpdate(req.params.id , req.body, {new: true , runValidators: true}).select("-password");
+
+        
+            if(!userToUpdate){
+                return res.status(400).json({
+                    message: `User not found`
+                })
+            }
+
+        res.status(200).json({
+            message: "User updated successfully",
+           userToUpdate
+        })
+    }catch(e){
+        if(e.name === "CastError"){
+             return res.status(400).json({ message: `Invalid user ID format` });
+        }
+        if(e.name === "ValidationError"){
+            return res.status(400).json({ message: e.message});
+        }
+        if(e.code === 11000){
+            return res.status(400).json({
+                message: `Username or email already exist`
+            });
+        }
+        return res.status(500).json({
+            message: `Internal Server Error ${e}`
+        });
+    }
+}
+// const deleteUsersAll = async(req ,res) => {
+    
+//     const allUsers = await User();
+    
+//     const deleted = await User.
+// }
+export { registerUser ,loginUser , getUsersAll , updateUserByID};

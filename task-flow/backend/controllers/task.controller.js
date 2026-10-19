@@ -29,7 +29,7 @@ const createTask = async(req , res ) => {
 
         res.status(201).json({
             message: "Task created successfully",
-            Task:  { id: newTask._id, taskTitle: task.taskTitle, taskDescription: task.taskDescription, status: task.status}
+            Task:  { id: newTask._id, taskTitle: task.taskTitleNorm, taskDescription: task.taskDescription, status: task.status}
         });
         
     }catch(e){
@@ -41,14 +41,7 @@ const createTask = async(req , res ) => {
         res.status(500).json({message: "Internal Server Error"});
     }
 }
-
-// const getTask = async  (req , res) => {
-    
-//     const { taskTitle , taskDescription, status}  = req.body;
-
-// }
-// const getTaskByID = async  (req , res) => {}
-    const getTaskAll = async (req ,res) => {
+const getTaskAll = async (req ,res) => {
         try{
            
                    
@@ -61,7 +54,7 @@ const createTask = async(req , res ) => {
                 message: `Internal Server Error ${e}`
             })
         }
-    }
+}
 // const updateTask = async (req, res) => {}
 // const deleteTask = async (req, res) => {}
 export { createTask ,getTaskAll}
