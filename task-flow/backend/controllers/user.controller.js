@@ -97,4 +97,24 @@ const loginUser = async(req , res) => {
         });
     }
 } 
-export { registerUser ,loginUser };
+// get all users
+
+
+const getUsersAll = async(req, res) => {
+    
+
+    try{
+        const allUsers = await User.find();
+        
+         res.status(200).json(allUsers);
+
+    }catch(e){
+        return res.status(500).json({
+            message: `Internal Server Error ${e}`
+        })
+    }
+    
+    
+    
+}
+export { registerUser ,loginUser , getUsersAll};

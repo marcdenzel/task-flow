@@ -17,16 +17,13 @@ app.use(cors());
 // Parse to json
 app.use(express.json());
 
-// Routes
+// user routes
 app.use("/api/users", userRouter);
+app.use("/api/users/getUsersAll", userRouter)
 
-
+// task routes
 app.use("/api/task" , taskRouter);
-
-// app.use("/api/v1/post" , postRouter);
-
-
-
+app.use("api/getTaskAll" ,taskRouter)
 
 
 export default app;

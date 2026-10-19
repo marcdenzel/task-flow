@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { createTask } from "../controllers/task.controller.js"
+import { createTask , getTaskAll} from "../controllers/task.controller.js"
 
 
 const taskRouter =  Router();
@@ -9,5 +9,6 @@ const taskRouter =  Router();
 
 taskRouter.route('/createTask').post(createTask);
 // taskRouter.route('/deleteTask').delete(deleteTask);
+taskRouter.route('/getTaskAll').get(getTaskAll);
 
 export default taskRouter;

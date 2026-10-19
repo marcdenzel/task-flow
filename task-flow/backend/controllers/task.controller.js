@@ -1,5 +1,5 @@
 import { task } from "../model/task.model.js";
-import mongoose from  "mongoose";
+
 
 
 const createTask = async(req , res ) => {
@@ -48,10 +48,23 @@ const createTask = async(req , res ) => {
 
 // }
 // const getTaskByID = async  (req , res) => {}
+    const getTaskAll = async (req ,res) => {
+        try{
+           
+                   
+            const allTask = await task.find();
+
+
+            res.status(200).json(allTask);
+        }catch(e){
+            return res.status(500).json({
+                message: `Internal Server Error ${e}`
+            })
+        }
+    }
 // const updateTask = async (req, res) => {}
 // const deleteTask = async (req, res) => {}
-export { createTask };
-
+export { createTask ,getTaskAll}
 
 
 
