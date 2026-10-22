@@ -8,7 +8,7 @@ const taskRouter =  Router();
 
 
 taskRouter.route('/createTask').post(createTask);
-// taskRouter.route('/deleteTask').delete(deleteTask);
+
 taskRouter.route('/getTaskAll').get(getTaskAll);
 
 export default taskRouter;

@@ -170,10 +170,5 @@ const updateUserByID = async (req, res) => {
         });
     }
 }
-// const deleteUsersAll = async(req ,res) => {
-    
-//     const allUsers = await User();
-    
-//     const deleted = await User.
-// }
+
 export { registerUser ,loginUser , getUsersAll , updateUserByID};

@@ -55,7 +55,62 @@ const getTaskAll = async (req ,res) => {
             })
         }
 }
-// const updateTask = async (req, res) => {}
+const updateTask = async (req, res) => {
+    try{
+        
+        const {taskTitle , taskDescription ,status} = req.body;
+        const updateTask = {};
+        
+
+        if(!taskTitle && status){
+            updateTask.taskTitle.toLowerCase().trim();
+            updateTask.taskDescription.toLowerCase().trim();
+            updateTask.status.toLowerCase().trim();
+            
+        }
+
+        if(Object.keys.length === 0){
+            return res.status(400).json({
+                message: "Title , Description , Status are the things that can be updated here"
+            })
+        }
+        
+        const taskToUpdate  = await task.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            {new: true, runValidators: true}
+        );
+
+        
+            if(!taskToUpdate){
+                return res.status(400).json({
+                    message: 'Task not found'
+                });
+            }
+
+            return res.status(200).json({
+                message: "Task updated successfully",
+                taskToUpdate
+            });
+    }catch(e){
+        if(e.name === "CastError"){
+            return res.status(400).json({
+                message: 'Invalid Task format'
+            });   
+        }
+        if(e.name === "ValidationError"){
+            return res.status(400).json({ message: e.message});
+        }
+        if(e.code === 11000){
+            return res.status(400).json({
+                message: `Username or email already exist`
+            });
+        }
+        return res.status(500).json({
+            message: `Internal Server Error ${e}`
+        });
+    }
+}
 // const deleteTask = async (req, res) => {}
 export { createTask ,getTaskAll}
 
