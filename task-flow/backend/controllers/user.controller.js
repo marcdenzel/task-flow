@@ -96,8 +96,6 @@ const loginUser = async(req , res) => {
         });
     }
 } 
-// get all users
-
 
 const getUsersAll = async(req, res) => {
     
@@ -128,9 +126,12 @@ const updateUserByID = async (req, res) => {
         const { username , email} = req.body;
         const updateData = {};
 
-        if(username && email){
-            updateData.username.toLowerCase().trim();
-            updateData.email.toLowerCase().trim();
+        if(username){
+            updateData.username = username.toLowerCase().trim();
+            
+        }
+        if(email){
+            updateData.email = email.toLowerCase().trim();
         }
         // check the keys if it been updated
         if(Object.keys(updateData).length === 0){
@@ -140,8 +141,7 @@ const updateUserByID = async (req, res) => {
         }
 
         // 
-        const userToUpdate = await User.findByIdAndUpdate(req.params.id , req.body, {new: true , runValidators: true}).select("-password");
-
+        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("-password");
         
             if(!userToUpdate){
                 return res.status(400).json({
@@ -153,6 +153,7 @@ const updateUserByID = async (req, res) => {
             message: "User updated successfully",
            userToUpdate
         })
+        
     }catch(e){
         if(e.name === "CastError"){
              return res.status(400).json({ message: `Invalid user ID format` });
@@ -171,4 +172,26 @@ const updateUserByID = async (req, res) => {
     }
 }
 
-export { registerUser ,loginUser , getUsersAll , updateUserByID};
+const deleteUserByID = async(req, res) => {
+    
+    try{
+        
+        const deleted = await User.findByIdAndDelete(req.params.id);
+
+            if(!deleted){
+                return res.status(404).json({
+                    message: 'User not found'
+                });
+            }
+
+        return res.status(200).json({
+            message: "User successfully deleted"
+        });
+
+    }catch(error){
+        console.log("error" ,error)
+    }
+}
+
+
+export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID};

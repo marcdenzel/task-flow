@@ -24,6 +24,4 @@ app.use("/api/users", userRouter);
 // task routes
 app.use("/api/task" , taskRouter);
 
-
-
 export default app;

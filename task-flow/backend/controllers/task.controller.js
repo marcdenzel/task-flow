@@ -62,10 +62,12 @@ const updateTask = async (req, res) => {
         const updateTask = {};
         
 
-        if(!taskTitle && status){
-            updateTask.taskTitle.toLowerCase().trim();
-            updateTask.taskDescription.toLowerCase().trim();
-            updateTask.status.toLowerCase().trim();
+        if((!taskTitle && taskDescription) || status){
+            
+            updateTask.taskTitle  = updateTask.taskTitle.toLowerCase().trim();
+            
+            updateTask.taskDescription = updateTask.taskDescription.toLowerCase().trim();
+            updateTask.status = updateTask.status.toLowerCase().trim();
             
         }
 
@@ -111,8 +113,28 @@ const updateTask = async (req, res) => {
         });
     }
 }
-// const deleteTask = async (req, res) => {}
-export { createTask ,getTaskAll}
+ const deleteTaskByID = async (req, res) => {
+    
+    try{
+        const deletedTask = await task.findByIdAndDelete(req.params.id);
+
+        if(!deletedTask){
+            return res.status(404).json({
+                message: 'Task not found'
+            });
+        }
+
+        return res.status(200).json({
+            message: "Task deleted successfully"
+        });
+    }catch(e){
+        return res.status(500).json({
+            message: `Internal Server Error ${e}` 
+        });
+    }
+    
+ }
+export { createTask ,getTaskAll, updateTask, deleteTaskByID}
 
 
 
