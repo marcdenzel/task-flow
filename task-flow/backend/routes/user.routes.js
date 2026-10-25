@@ -9,4 +9,5 @@ userRouter.route('/login').post(loginUser);
 userRouter.route('/getUsersAll').get(getUsersAll);
 userRouter.route('/updateUserByID/:id').patch(updateUserByID);
 userRouter.route('/deleteUserByID/:id').delete(deleteUserByID);
+
 export default userRouter;
