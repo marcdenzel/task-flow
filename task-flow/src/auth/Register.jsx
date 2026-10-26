@@ -1,5 +1,8 @@
 
 
-function Register(){}
+function Register(){
+
+    return<></>
+}
 
 export default Register

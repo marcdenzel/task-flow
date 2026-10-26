@@ -1,6 +1,6 @@
 
 
-function SidePanel(){
+function SidePanel({Teams, Users}){
     return<>
         <h2>Task Flow</h2>
         <ul>
@@ -22,6 +22,7 @@ function SidePanel(){
             <li>Kira</li>
             <li>Johnny Joestar</li>
         </ul>
+
     </>
 }
 

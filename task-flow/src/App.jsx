@@ -1,8 +1,10 @@
 // main
 import './App.css'
 
-function App() {
 
+// main panel
+function App() {
+    // routes for navigation
   return <h1>This is a kanban board</h1>
   
 }
