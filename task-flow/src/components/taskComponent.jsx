@@ -1,12 +1,15 @@
+import { useState} from 'react'
 
 // The task
 function taskComponent(){
+    
+    const [task , setTask] = useState();
 
     return<>
         <h1>Create Task</h1>
 
         <h2>Enter Title</h2>
-        <textarea name="" id=""></textarea>
+        <input name="" id="" />
         <br></br>
         
         <h2>Enter Description</h2>

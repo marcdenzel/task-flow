@@ -7,7 +7,6 @@ function Login(){
         <label htmlFor="">
             Login
         </label>
-        <input type="text" />
         <br />
 
         <label htmlFor="">
@@ -20,7 +19,7 @@ function Login(){
         <input type="password" />
 
         <Button name="Submit"/>
-
+        <Button name="Cancel"/>
     </>
 }
 

@@ -18,7 +18,7 @@ function Register(){
             <input type="password" />
     
             <Button name="Submit"/>
-    
+            <Button name="Cancel"/>
     </>
 }
 
