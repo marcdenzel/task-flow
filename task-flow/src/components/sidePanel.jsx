@@ -3,11 +3,16 @@
 function SidePanel({Teams, Users}){
     return<>
         <h2>Task Flow</h2>
-        <ul>
-            <li>Board</li>
-            <li>My Task</li>
-            <li>Team</li>
-        </ul>
+        <select name="" id="">
+            <option value="">
+                <ul>
+                    <li>Board</li>
+                    <li>My Task</li>
+                    <li>Team</li>
+                </ul>
+            </option>
+        </select>
+       
         <br></br>
         <p>Teams</p>
         <ul>

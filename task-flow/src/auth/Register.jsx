@@ -16,7 +16,8 @@ function Register(){
                 Password
             </label>
             <input type="password" />
-    
+            <input type="checkbox" name="" id="" />
+            Remember Password
             <Button name="Submit"/>
             <Button name="Cancel"/>
     </>

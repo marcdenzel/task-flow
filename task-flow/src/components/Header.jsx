@@ -29,6 +29,7 @@ function Header(){
             <option value="">Kira</option>
             <option value="">Kiro</option>
         </select>
+        
         <Button name="New Task"/>
     </>
 }

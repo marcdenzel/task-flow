@@ -1,9 +1,9 @@
 import { useState} from 'react'
 
 // The task
-function taskComponent(){
+function taskComponent({taskCategory}){
     
-    const [task , setTask] = useState();
+
 
     return<>
         <h1>Create Task</h1>

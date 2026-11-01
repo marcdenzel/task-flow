@@ -1,0 +1,174 @@
+/* ==========================================================================
+   task-flow — Tailwind-only style reference
+   ==========================================================================
+   This file documents the Tailwind utility classes that recreate the look of
+   the 4 UI model images (public/ui-model/). It contains NO React — copy the
+   class strings into your own .jsx files.
+
+   Design tokens are defined in src/index.css (@theme) and tailwind.config.js.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------------
+   UI 1 — Kanban Board (task-flow UI 1.png)
+   Layout: fixed left sidebar + main board with 4 status columns
+   ------------------------------------------------------------------------ */
+
+/* Outer shell: full-height flex, sidebar fixed width, main scrollable */
+/* Tailwind: flex h-screen */
+/* Sidebar: w-64 bg-[#f8fafc] border-r border-[#e5e4e7] p-4 overflow-y-auto */
+/* Main area: flex-1 overflow-y-auto bg-[#fff] p-6 */
+
+/* Top bar / board header */
+/* Tailwind: flex items-center justify-between mb-6 */
+/* Title: text-2xl font-semibold text-[#08060d] */
+/* Sprint chip: inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#e5e4e7] text-xs font-medium text-[#6b6375] */
+/* New Task button: inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#aa3bff] rounded-md hover:bg-[#9b33e6] */
+
+/* Board grid: 1 column mobile, 4 columns desktop */
+/* Tailwind: grid grid-cols-1 md:grid-cols-4 gap-4 */
+
+/* Column header (To Do / In Progress / To Review / Finished) */
+/* Tailwind: flex items-center gap-2 px-3 py-2 rounded-md text-sm font-semibold mb-2 */
+/*   To Do:       bg-blue-50 border border-blue-200 text-blue-700 */
+/*   In Progress: bg-indigo-50 border border-indigo-200 text-indigo-700 */
+/*   To Review:   bg-amber-50 border border-amber-200 text-amber-700 */
+/*   Finished:    bg-green-50 border border-green-200 text-green-700 */
+/*   Count badge: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-opacity-10 text-[10px] font-medium */
+
+/* Task card */
+/* Tailwind: bg-white border border-[#e5e4e7] rounded-lg p-4 shadow-sm mb-2 hover:shadow-md transition */
+/* Card header: flex items-center justify-between mb-2 */
+/*   Ticket id: text-[11px] font-bold text-[#6b6375] uppercase tracking-tighter */
+/*   Priority badge: inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium */
+/*     High: bg-red-50 border border-red-200 text-red-700 */
+/*     Normal: bg-blue-50 border border-blue-200 text-blue-700 */
+/*     Low: bg-gray-50 border border-gray-200 text-gray-700 */
+/* Card title: text-base font-semibold text-[#08060d] leading-tight */
+/* Card description: text-sm text-[#6b6375] mt-1 line-clamp-2 */
+/* Card meta: flex items-center gap-2 mt-3 text-xs text-[#6b6375] */
+/*   Assignee avatar: w-6 h-6 rounded-full border-2 border-white bg-[#e5e4e7] */
+/*   Team chip: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f4f3ec] text-[10px] font-medium text-[#6b6375] */
+/* Add task footer: flex items-center justify-center gap-1 px-4 py-2 border-t border-dashed border-[#e5e4e7] text-sm text-[#6b6375] hover:bg-[#f4f3ec] cursor-pointer rounded-b-lg */
+
+/* ------------------------------------------------------------------------
+   UI 2 & 3 — Team & User Management (task-flow UI 2.png / 3.png)
+   Layout: stats cards row + members table
+   ------------------------------------------------------------------------ */
+
+/* Stats strip: 4 cards side by side */
+/* Tailwind: grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 */
+/* Stat card: bg-white p-6 rounded-lg border border-[#e5e4e7] shadow-sm */
+/*   Big number: text-3xl font-bold text-[#08060d] */
+/*   Label: text-sm text-[#6b6375] mt-1 */
+/*   Sub-label (online now): flex items-center gap-1.5 text-xs font-medium text-green-600 mt-2 */
+/*     Online dot: w-1.5 h-1.5 rounded-full bg-green-500 */
+
+/* Members table */
+/* Tailwind: w-full border-collapse border border-[#e5e4e7] rounded-lg overflow-hidden shadow-sm */
+/* Table header: bg-[#f8fafc] */
+/*   th: px-4 py-3 text-left text-[10px] uppercase font-semibold text-[#6b6375] border-b border-[#e5e4e7] */
+/* Table rows: border-b border-[#e5e4e7] hover:bg-[#f8fafc] transition */
+/*   td: px-4 py-3 text-sm text-[#08060d] */
+/* Member avatar: w-8 h-8 rounded-full border-2 border-white bg-[#e5e4e7] shrink-0 */
+/* Role chip: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#e5e4e7] text-[10px] font-medium text-[#6b6375] border-l-2 pl-2 */
+/*   Admin: border-l-blue-500 text-blue-700 bg-blue-50 */
+/*   Engineer: border-l-indigo-500 text-indigo-700 bg-indigo-50 */
+/* Team chip: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f4f3ec] text-[10px] font-medium text-[#6b6375] */
+/* Online status dot: inline-flex items-center gap-1 */
+/*   dot: w-2 h-2 rounded-full (bg-green-500 online / bg-gray-400 offline) */
+/*   text: text-[11px] text-[#6b6375] font-medium */
+/* Action buttons row: flex items-center gap-2 */
+/*   Edit Role: text-[11px] font-medium text-blue-600 hover:underline px-2 py-1 rounded hover:bg-blue-50 */
+/*   Delete: text-[11px] font-medium text-red-600 hover:underline px-2 py-1 rounded hover:bg-red-50 */
+
+/* ------------------------------------------------------------------------
+   UI 4 — Team Sprint Page (task-flow UI 4.png)
+   Layout: stat strip + 3-column queue board
+   ------------------------------------------------------------------------ */
+
+/* Stat strip */
+/* Tailwind: grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 */
+/* Stat card: bg-white p-4 rounded-lg border border-[#e5e4e7] shadow-sm */
+/*   Value: text-2xl font-bold text-[#08060d] */
+/*   Label: text-xs text-[#6b6375] mt-1 */
+/*   Sub-value (e.g. 34 pts / sprint): text-[10px] text-[#6b6375] mt-0.5 font-medium */
+
+/* Progress bar (sprint burn-down / velocity) */
+/* Tailwind: w-full bg-[#e5e4e7] h-2 rounded-full overflow-hidden shadow-inner mb-1 */
+/*   fill: h-full bg-[#aa3bff] transition-all duration-500 */
+/*   width class: w-66 (66%) example */
+
+/* Three-column queue board */
+/* Tailwind: grid grid-cols-1 lg:grid-cols-3 gap-4 */
+/* Column card: bg-white rounded-lg border border-[#e5e4e7] shadow-sm p-4 flex flex-col */
+/*   Column header: flex items-center justify-between mb-4 */
+/*     Title: text-sm font-semibold text-[#08060d] */
+/*     Count badge: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#e5e4e7] text-[10px] font-medium text-[#6b6375] */
+/* Task item: flex items-center gap-2.5 p-3 rounded border border-transparent hover:bg-[#f8fafc] hover:border-[#e5e4e7] cursor-pointer transition mb-2 */
+/*   Avatar: w-6 h-6 rounded-full border-2 border-white bg-[#e5e4e7] shrink-0 */
+/*   Task info: flex-1 min-w-0 */
+/*     Title: text-sm font-medium text-[#08060d] truncate */
+/*     Label (e.g. Architecture): text-[10px] font-medium text-[#6b6375] uppercase tracking-tighter mt-0.5 */
+/*   Points badge: inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#f4f3ec] text-[10px] font-bold text-[#6b6375] shrink-0 */
+
+/* Member allocation card */
+/* Tailwind: flex items-center gap-3 p-3 border-b border-[#e5e4e7] last:border-0 */
+/*   Avatar: w-8 h-8 rounded-full border-2 border-white bg-[#e5e4e7] */
+/*   Name: text-sm font-medium text-[#08060d] */
+/*   Role: text-[11px] text-[#6b6375] */
+/*   Active chip: inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-50 text-[10px] font-medium text-green-700 border border-green-200 */
+/*     dot: w-1.5 h-1.5 rounded-full bg-green-500 */
+
+/* ------------------------------------------------------------------------
+   Reusable utility patterns (apply to any component)
+   ------------------------------------------------------------------------ */
+
+/* Primary button */
+.btn-primary {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#aa3bff] border border-transparent rounded-md shadow-sm hover:bg-[#9b33e6] focus:outline-none focus:ring-2 focus:ring-[#aa3bff] focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none transition;
+}
+
+/* Secondary / outline button */
+.btn-secondary {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-[#6b6375] bg-white border border-[#e5e4e7] rounded-md shadow-sm hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#e5e4e7] transition;
+}
+
+/* Input field */
+.input-field {
+  @apply block w-full px-3 py-2 text-sm text-[#08060d] bg-white border border-[#e5e4e7] rounded-md shadow-sm placeholder:text-[#9ca3af] focus:outline-none focus:ring-2 focus:ring-[#aa3bff] focus:border-[#aa3bff] transition;
+}
+
+/* Label */
+.field-label {
+  @apply block text-sm font-medium text-[#08060d] mb-1;
+}
+
+/* Card base */
+.card-base {
+  @apply bg-white border border-[#e5e4e7] rounded-lg shadow-sm;
+}
+
+/* Badge */
+.badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium;
+}
+
+/* Page shell */
+.page-shell {
+  @apply max-w-7xl mx-auto p-6;
+}
+
+/* Section heading */
+.section-heading {
+  @apply text-xl font-semibold text-[#08060d] mb-4;
+}
+
+/* Muted text */
+.muted {
+  @apply text-sm text-[#6b6375];
+}
+
+/* Divider */
+.divider {
+  @apply h-[1px] bg-[#e5e4e7] my-4 border-0;
+}
