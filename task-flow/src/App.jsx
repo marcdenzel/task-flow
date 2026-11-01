@@ -1,11 +1,20 @@
+
+
 // main
 import './App.css'
+import  { TaskBoard } from "./components/taskBoard.jsx"
+import { Header } from './components/Header.jsx'
+import { SidePanel } from './components/sidePanel.jsx'
 
 
 // main panel
 function App() {
     // routes for navigation
-  return <h1>This is a kanban board</h1>
+  return<>
+      <Header />
+      <SidePanel />
+      <TaskBoard />    
+  </>
   
 }
 

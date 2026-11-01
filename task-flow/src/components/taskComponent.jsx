@@ -1,10 +1,16 @@
+
+
 import { useState} from 'react'
+import  { Button } from "./Button"
+
 
 // The task
-function taskComponent({taskCategory}){
-    
-
-
+function taskComponent(){
+    const [task, setTask] = useState({
+        taskTitle: "",
+        category: "",
+        taskDescription: ""
+    });
     return<>
         <h1>Create Task</h1>
 
@@ -17,11 +23,14 @@ function taskComponent({taskCategory}){
         <br></br>
 
         <select name="" id="">
-            <option value="">In-Progress</option>
-            <option value="">To-do</option>
-            <option value="">To Review</option>
-            <option value="">Finished</option>
-        </select>        
+            <option value="inProgress">In-Progress</option>
+            <option value="toDo">To-do</option>
+            <option value="finished">Finished</option>
+        </select>
+        <Button 
+        
+        
+        />
     </>
 }
 

@@ -1,19 +1,22 @@
 
 
+import  { taskComponent } from './taskComponent'
 
 //main display for diff types of task
-function TaskBoard({taskCategory , task}){
+function TaskBoard(){
     return<table>
         <tr>
             {/* TAsks Catergory and display all task */}
             {/* Inprogress*/}
-            <td>{task}</td>
+            <td>
+                <taskComponent />
+            </td>
             {/* To-Do*/}
-            <td>{task}</td>
+            <td></td>
             {/* To Review*/}
-            <td>{task}</td>
+            <td></td>
             {/*Finished*/}
-            <td>{task}</td>
+            <td></td>
         </tr>
         
     </table>
