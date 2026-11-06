@@ -6,12 +6,32 @@ import  { Button } from "./Button"
 
 // The task
 function taskComponent(){
+    
+
+    // 
+    function createTaskComponent(){
+        
+        const newTask = {};
+
+        
+        setTask(() => {
+            taskTitle: "",
+            category: "",
+            taskDescription: ""
+        });
+        
+        const newJsonTask = JSON.stringify(
+            task
+        )
+
+        
+    }
     const [task, setTask] = useState({
         taskTitle: "",
         category: "",
         taskDescription: ""
     });
-    return<>
+    return<card>
         <h1>Create Task</h1>
 
         <h2>Enter Title</h2>
@@ -28,10 +48,10 @@ function taskComponent(){
             <option value="finished">Finished</option>
         </select>
         <Button 
-        
-        
+            type="submit"
+            onClick={{createTaskComponent}}
         />
-    </>
+    </card>
 }
 
 
