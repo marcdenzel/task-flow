@@ -29,7 +29,7 @@ const createTask = async(req , res ) => {
 
         res.status(201).json({
             message: "Task created successfully",
-            Task:  { id: newTask._id, taskTitle: task.taskTitleNorm, taskDescription: task.taskDescription, status: task.status}
+            Task:  { id: newTask._id, taskTitle: newTask.taskTitleNorm, taskDescription: newTask.taskDescription, status: newTask.status}
         });
         
     }catch(e){
@@ -59,19 +59,19 @@ const updateTask = async (req, res) => {
     try{
         
         const {taskTitle , taskDescription ,status} = req.body;
-        const updateTask = {};
+        const  updates= {};
         
 
         if((!taskTitle && taskDescription) || status){
             
-            updateTask.taskTitle  = updateTask.taskTitle.toLowerCase().trim();
+            updates.taskTitle  = updates.taskTitle.toLowerCase().trim();
             
-            updateTask.taskDescription = updateTask.taskDescription.toLowerCase().trim();
-            updateTask.status = updateTask.status.toLowerCase().trim();
+            updates.taskDescription = updates.taskDescription.toLowerCase().trim();
+            updates.status = updates.status.toLowerCase().trim();
             
         }
 
-        if(Object.keys.length === 0){
+        if(Object.keys(updates) === 0){
             return res.status(400).json({
                 message: "Title , Description , Status are the things that can be updated here"
             })

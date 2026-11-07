@@ -1,16 +1,14 @@
 // Rate limit config
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
 
-import { createClient } from "redis"
+import dotenv from "dotenv";
 
-const client = createClient({
-  url: process.env.REDIS_URL
+dotenv.config();
+
+const rateLimit = new Ratelimit({
+    redis: Redis.fromEnv(),
+    limiter: Ratelimit.slidingWindow(10, "10 s")
 });
 
-client.on("error", function(err) {
-  throw err;
-});
-await client.connect()
-await client.set('foo','bar');
-
-// Disconnect after usage
-await client.disconnect();
+export default rateLimit;
