@@ -6,9 +6,9 @@ const createTask = async(req , res ) => {
     
     try{
         
-        const  { taskTitle, taskDescription} = req.body;
+        const  { taskTitle, taskDescription , deadline} = req.body;
 
-        if(!taskTitle){
+        if(!taskTitle && !deadline){
             return res.status(400).json({message:  "Task title required"});
         }
                 
@@ -79,7 +79,7 @@ const updateTask = async (req, res) => {
         
         const taskToUpdate  = await task.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            updates,
             {new: true, runValidators: true}
         );
 

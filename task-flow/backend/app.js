@@ -5,7 +5,7 @@ import cors from "cors";
 // import rateLimit from "express-rate-limit";
 
 
-import { rateLimiter } from "./middlewares/rateLimiter.js"
+import rateLimiter from "./middlewares/rateLimiter.js";
 // Routes
 import userRouter from "./routes/user.routes.js";
 import taskRouter from "./routes/task.route.js";

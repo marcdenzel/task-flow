@@ -2,9 +2,9 @@
 
 // main
 import './App.css'
-import  { TaskBoard } from "./components/taskBoard.jsx"
-import { Header } from './components/Header.jsx'
-import { SidePanel } from './components/sidePanel.jsx'
+import   TaskBoard  from "./components/taskBoard.jsx"
+import  Header  from "./components/Header.jsx"
+import  SidePanel  from './components/sidePanel.jsx'
 
 
 // main panel

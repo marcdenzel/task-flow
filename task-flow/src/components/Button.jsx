@@ -1,15 +1,44 @@
-function Button({ children, className = "", type = "button", onClick , name}) {
+import { Button } from "@mui/material";
+
+function MuiButton({ children, onClick, type = "button", name }) {
   return (
-    <button
+    <Button
       type={type}
-      
       onClick={onClick}
       name={name}
-      className={`inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#aa3bff] border border-transparent rounded-md shadow-sm hover:bg-[#9b33e6] focus:outline-none focus:ring-2 focus:ring-[#aa3bff] focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none transition ${className}`}
+      sx={
+        (theme) => ({
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: 2.5,
+          py: 1,
+          fontSize: "sm",
+          fontWeight: 500,
+          color: "white",
+          bgcolor: theme.palette.custom.main || "#aa3bff",
+          border: "1px solid transparent",
+          borderRadius: "md",
+          boxShadow: "sm",
+          transition: "all 0.2s ease-in-out",
+          "&:hover": {
+            bgcolor: theme.palette.custom.dark || "#9b33e6",
+            cursor: "pointer",
+          },
+          "&:focus-visible": {
+            outline: "none",
+            boxShadow: `0 0 0 2px ${theme.palette.custom.main || "#aa3bff"}`,
+          },
+          "&:disabled": {
+            opacity: 0.5,
+            cursor: "not-allowed",
+          },
+        })
+      }
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
-export default Button;
+export default MuiButton;
