@@ -1,6 +1,6 @@
 
 // import {SidePanel} from './sidePanel.jsx'
-// import { MuiButton} from './Button.jsx';
+// import { miou} from './Button.jsx';
 
 function Header(){
 
@@ -30,7 +30,7 @@ function Header(){
             <option value="">Kiro</option>
         </select>
         
- 
+
     </>
 }
 

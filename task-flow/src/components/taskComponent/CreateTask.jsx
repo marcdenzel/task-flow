@@ -30,17 +30,30 @@ function CreateTask() {
                 fullWidth
             />
 
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                    slotProps={{textField:  {variant: 'outlined',
+                        fullWidth: true
+                    }}
+                }
+                label="Due Date"
+                value={dueDate}
+                inputFormat="DD/MM/YYYY"
+                >
+
+                </DatePicker>
+            </LocalizationProvider>
+
+
             <Button type="submit" variant="contained" sx={{ mt: 1 }}>
                 Create Task
             </Button>
             
-             <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker></DatePicker>
-            </LocalizationProvider>
+             
             {/* Cancel */}
             <Button variant="text">Cancel</Button>
             {/* Submit */}
-            <Button variant="outlined">Submit</Button>
+            <Button variant="outlined">Submit </Button>
         </form>
     );
 }

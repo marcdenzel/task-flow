@@ -8,12 +8,16 @@ const createTask = async(req , res ) => {
         
         const  { taskTitle, taskDescription , deadline} = req.body;
 
-        if(!taskTitle && !deadline){
-            return res.status(400).json({message:  "Task title required"});
+        if(!taskTitle ){
+            return res.status(400).json({message:  "Task title  required"});
         }
-                
-        const taskTitleNorm = taskTitle.toLowerCase().trim();
         
+        if(!deadline){
+            return res.status(400).json({message:  "Task deadline  required"});
+        }
+        
+        const taskTitleNorm = taskTitle.toLowerCase().trim();   
+
         const existing = await task.findOne({
             taskTitle: taskTitleNorm
         });
@@ -21,15 +25,27 @@ const createTask = async(req , res ) => {
             if(existing){
                 return res.status(409).json({message: "Task already exists"})
             }
-
+             const deadlineDate = new Date(deadline);
+            // compare dates
+            const today = new Date().toIsoString().slice(0, 10)
+            
+            if((taskDeadlineNorm === dateNow) || taskDeadlineNorm < dateNow ){
+                console.log("Date must be on this day onwards or not less than a day from noww")
+                return res.status(400).json({
+                    "Deadline must not be today or a future date"
+                });
+            }
         const newTask = await task.create({
             taskTitle,
             taskDescription,
+            deadline
         })
 
         res.status(201).json({
             message: "Task created successfully",
-            Task:  { id: newTask._id, taskTitle: newTask.taskTitleNorm, taskDescription: newTask.taskDescription, status: newTask.status}
+            Task:  { id: newTask._id, taskTitle: newTask.taskTitleNorm, taskDescription: newTask.taskDescription, status: newTask.status,
+                deadline: newTask.deadline
+            }
         });
         
     }catch(e){
