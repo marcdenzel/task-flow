@@ -25,16 +25,27 @@ const createTask = async(req , res ) => {
             if(existing){
                 return res.status(409).json({message: "Task already exists"})
             }
-             const deadlineDate = new Date(deadline);
-            // compare dates
-            const today = new Date().toIsoString().slice(0, 10)
-            
-            if((taskDeadlineNorm === dateNow) || taskDeadlineNorm < dateNow ){
-                console.log("Date must be on this day onwards or not less than a day from noww")
+            // deadline from the user
+            // store it 
+            const deadlineDate = new Date(deadline);
+
+            //dates
+            const today = new Date();
+            const oneHourFromNow = new Date(today.getTime() + 60 * 60 * 1000);
+
+
+            if(isNaN(deadlineDate.getTime())){
                 return res.status(400).json({
-                    "Deadline must not be today or a future date"
-                });
+                    message: "Invalid date format"
+                })
             }
+            
+            if(deadlineDate < oneHourFromNow){
+                return res.status(400).json({
+                    message: "Deadline must be at least 1 hour from now"
+                })
+            }
+
         const newTask = await task.create({
             taskTitle,
             taskDescription,
@@ -74,18 +85,22 @@ const getTaskAll = async (req ,res) => {
 const updateTask = async (req, res) => {
     try{
         
-        const {taskTitle , taskDescription ,status} = req.body;
+        const {taskTitle , taskDescription ,status, deadline} = req.body;
         const  updates= {};
         
 
-        if((!taskTitle && taskDescription) || status){
-            
-            updates.taskTitle  = updates.taskTitle.toLowerCase().trim();
-            
-            updates.taskDescription = updates.taskDescription.toLowerCase().trim();
-            updates.status = updates.status.toLowerCase().trim();
-            
+        if(taskTitle){
+            updates.taskTitle.toLowerCase().trim();
         }
+
+        if(taskDescription){
+            updates.taskDescription.toLowerCase().trim();
+        }
+
+        if(status){
+            updates.status.toLowerCase().trim();
+        }
+
 
         if(Object.keys(updates) === 0){
             return res.status(400).json({
