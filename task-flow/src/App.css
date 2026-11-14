@@ -1,8 +1,6 @@
-
-
-
-* {
-  margin: 0;
-  border: 0;
-  background-color: #ffffff;
+/* Global reset only — component styling lives in the MUI theme (sx + tokens). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }

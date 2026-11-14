@@ -1,23 +1,22 @@
-﻿
+﻿// main
+import './App.css';
 
-// main
-import './App.css'
 
-import   TaskBoard  from "./components/taskBoard.jsx"
-import  Header  from "./components/Header.jsx"
-import  SidePanel  from './components/sidePanel.jsx'
 
+import { Routes , Route} from "react-routes"
+
+// componentsa
+import Header from "./components/Header.jsx"
+import SidePanel from "./components/sidePanel.jsx"
 
 // main panel
 function App() {
-    // routes for navigation
-  return<>
-      <Header />
-      <SidePanel />
-      <TaskBoard />    
-      
-  </>
-  
+
+
+  return <Routes>
+    <Route path="/" element={<Header />}/>
+    <Route path="/" element={<SidePanel />}/>
+  </Routes>;
 }
 
-export default App
+export default App;
