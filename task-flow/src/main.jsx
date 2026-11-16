@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
@@ -11,8 +12,25 @@ import '@fontsource/roboto/latin-700.css'
 
 import './index.css'
 import App from './App.jsx'
+import RateLimitedInterface from './components/RateLimiterUI.jsx'
+import { RateLimitProvider, useRateLimit } from './context/RateLimitContext.jsx'
 import { appTheme, MODE_STORAGE_KEY } from './theme.js'
 import { BrowserRouter } from "react-router"
+
+function RateLimitHost() {
+  const { state, closeRateLimit } = useRateLimit();
+  return (
+    <RateLimitedInterface
+      open={state.open}
+      onClose={closeRateLimit}
+      onRetry={state.onRetry}
+      message={state.message}
+      retryAfter={state.retryAfter}
+      severity={state.severity}
+    />
+  );
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <StyledEngineProvider injectFirst>
@@ -24,7 +42,10 @@ createRoot(document.getElementById('root')).render(
       >
         <BrowserRouter>
           <CssBaseline enableColorScheme />
-          <App />
+          <RateLimitProvider>
+            <App />
+            <RateLimitHost />
+          </RateLimitProvider>
         </BrowserRouter>
       </ThemeProvider>
     </StyledEngineProvider>
