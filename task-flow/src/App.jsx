@@ -6,16 +6,17 @@ import './App.css';
 import { Routes , Route} from "react-routes"
 
 // componentsa
-import Header from "./components/Header.jsx"
-import SidePanel from "./components/sidePanel.jsx"
+
+
+
+//Board -> My Task -> Members
 
 // main panel
 function App() {
 
-
   return <Routes>
-    <Route path="/" element={<Header />}/>
-    <Route path="/" element={<SidePanel />}/>
+    <Route path="/" element={<Board />}/>
+    <Route path="/" element={<MyTask />}/>
   </Routes>;
 }
 
