@@ -1,6 +1,8 @@
 
 
-function addUsersPanel(){}
+function addUsersPanel(){
+
+}
 
 
 export default addUsersPanel;

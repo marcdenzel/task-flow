@@ -22,7 +22,6 @@ import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { alpha } from '@mui/material/styles';
 import { HEADER_HEIGHT } from '../theme.js';
 
 function initials(name = '') {
@@ -49,8 +48,8 @@ function Header({
   loading = false,
   notificationCount = 0,
 }) {
-  const { mode, setMode } = useColorScheme();
-  const isDark = mode === 'dark';
+  const { colorScheme, setMode } = useColorScheme();
+  const isDark = colorScheme === 'dark';
   const isXs = useMediaQuery((theme) => theme.breakpoints.down('sm'));
 
   const [anchorEl, setAnchorEl] = useState(null);
@@ -67,8 +66,8 @@ function Header({
         elevation={0}
         sx={{
           height: HEADER_HEIGHT,
-          bgcolor: (theme) => theme.palette.custom.header,
-          borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+          bgcolor: (theme) => theme.vars.palette.custom.header,
+          borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
           color: 'text.primary',
         }}
       />
@@ -81,9 +80,9 @@ function Header({
       elevation={0}
       sx={(theme) => ({
         height: HEADER_HEIGHT,
-        bgcolor: theme.palette.custom.header,
-        color: theme.palette.text.primary,
-        borderBottom: `1px solid ${theme.palette.divider}`,
+        bgcolor: theme.vars.palette.custom.header,
+        color: theme.vars.palette.text.primary,
+        borderBottom: `1px solid ${theme.vars.palette.divider}`,
         zIndex: theme.zIndex.appBar,
         backdropFilter: 'blur(8px)',
       })}
@@ -163,14 +162,14 @@ function Header({
                   px: 1.5,
                   py: 0.5,
                   borderRadius: 2,
-                  bgcolor: theme.palette.custom.searchBg,
-                  border: `1px solid ${theme.palette.custom.searchBorder}`,
+                  bgcolor: theme.vars.palette.custom.searchBg,
+                  border: `1px solid ${theme.vars.palette.custom.searchBorder}`,
                   transition: theme.transitions.create(['border-color', 'box-shadow', 'background-color'], {
                     duration: 150,
                   }),
                   '&:focus-within': {
-                    borderColor: theme.palette.primary.main,
-                    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}`,
+                    borderColor: theme.vars.palette.primary.main,
+                    boxShadow: (theme) => `0 0 0 3px ${theme.alpha(theme.vars.palette.primary.main, 0.12)}`,
                   },
                 })}
               >
@@ -182,7 +181,7 @@ function Header({
                     flex: 1,
                     fontSize: 13,
                     color: 'text.primary',
-                    '& input::placeholder': { color: (theme) => theme.palette.custom.placeholder, opacity: 1 },
+                    '& input::placeholder': { color: 'custom.placeholder', opacity: 1 },
                   }}
                   inputProps={{ 'aria-label': 'Search' }}
                 />
@@ -193,7 +192,7 @@ function Header({
                     px: 0.75,
                     py: 0.25,
                     borderRadius: 1,
-                    bgcolor: (theme) => alpha(theme.palette.text.primary, 0.06),
+                    bgcolor: (theme) => theme.alpha(theme.vars.palette.text.primary, 0.06),
                     color: 'text.secondary',
                     fontSize: 10,
                     fontWeight: 600,
@@ -228,7 +227,7 @@ function Header({
                 height: 6,
                 borderRadius: '50%',
                 bgcolor: 'success.main',
-                boxShadow: (theme) => `0 0 0 2px ${alpha(theme.palette.success.main, 0.2)}`,
+                boxShadow: (theme) => `0 0 0 2px ${theme.alpha(theme.vars.palette.success.main, 0.2)}`,
                 ml: 0.5,
               }}
             />
@@ -238,8 +237,8 @@ function Header({
             height: 24,
             fontSize: 11,
             fontWeight: 600,
-            bgcolor: (theme) => theme.palette.custom.statusBg,
-            border: (theme) => `1px solid ${theme.palette.custom.statusBorder}`,
+            bgcolor: (theme) => theme.vars.palette.custom.statusBg,
+            border: (theme) => `1px solid ${theme.vars.palette.custom.statusBorder}`,
             color: 'text.secondary',
             '& .MuiChip-icon': { ml: 0.5 },
           }}
@@ -253,7 +252,7 @@ function Header({
             sx={{
               color: 'text.secondary',
               transition: (theme) => theme.transitions.create(['color', 'background-color'], { duration: 150 }),
-              '&:hover': { color: 'primary.main', bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08) },
+              '&:hover': { color: 'primary.main', bgcolor: (theme) => theme.alpha(theme.vars.palette.primary.main, 0.08) },
             }}
           >
             {isDark ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
@@ -266,7 +265,7 @@ function Header({
             aria-label="Notifications"
             sx={{
               color: 'text.secondary',
-              '&:hover': { color: 'primary.main', bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08) },
+              '&:hover': { color: 'primary.main', bgcolor: (theme) => theme.alpha(theme.vars.palette.primary.main, 0.08) },
             }}
           >
             <Badge
@@ -299,7 +298,7 @@ function Header({
                 height: 30,
                 fontSize: 12,
                 fontWeight: 600,
-                bgcolor: theme.palette.custom.avatar,
+                bgcolor: theme.vars.palette.custom.avatar,
                 color: '#FFFFFF',
               })}
             >
@@ -350,8 +349,8 @@ function Header({
               top: HEADER_HEIGHT,
               px: 1.5,
               py: 1,
-              bgcolor: (theme) => theme.palette.custom.header,
-              borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+              bgcolor: (theme) => theme.vars.palette.custom.header,
+              borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
             }}
           >
             <Box
@@ -362,8 +361,8 @@ function Header({
                 px: 1.5,
                 py: 0.5,
                 borderRadius: 2,
-                bgcolor: theme.palette.custom.searchBg,
-                border: `1px solid ${theme.palette.custom.searchBorder}`,
+                bgcolor: theme.vars.palette.custom.searchBg,
+                border: `1px solid ${theme.vars.palette.custom.searchBorder}`,
               })}
             >
               <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />

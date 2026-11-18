@@ -18,7 +18,6 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import CloseIcon from '@mui/icons-material/Close';
 import CircleIcon from '@mui/icons-material/Circle';
-import { alpha } from '@mui/material/styles';
 import { DRAWER_WIDTH } from '../theme.js';
 import SidePanelSkeleton from './skeletons/SidePanelSkeleton.jsx';
 import {
@@ -49,7 +48,6 @@ function SectionLabel({ children }) {
         mt: 2,
         mb: 0.75,
         px: 1,
-        fontSize: 10.5,
         fontWeight: 700,
         letterSpacing: '0.1em',
         color: 'text.secondary',
@@ -99,7 +97,7 @@ function SidePanel({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        bgcolor: (theme) => theme.palette.custom.sidebar,
+        bgcolor: (theme) => theme.vars.palette.custom.sidebar,
         color: 'text.primary',
       }}
     >
@@ -125,8 +123,8 @@ function SidePanel({
             fontWeight: 700,
             fontSize: 13,
             color: '#FFFFFF',
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark || theme.palette.primary.main})`,
-            boxShadow: `0 4px 10px ${alpha(theme.palette.primary.main, 0.25)}`,
+            background: `linear-gradient(135deg, ${theme.vars.palette.primary.main}, ${theme.vars.palette.primary.dark || theme.vars.palette.primary.main})`,
+            boxShadow: `0 4px 10px ${theme.alpha(theme.vars.palette.primary.main, 0.25)}`,
             flexShrink: 0,
           })}
         >
@@ -146,10 +144,10 @@ function SidePanel({
             sx={{
               mt: 0.5,
               height: 16,
-              fontSize: 9.5,
+              fontSize: 10,
               fontWeight: 600,
-              bgcolor: (theme) => theme.palette.custom.versionBg,
-              color: (theme) => theme.palette.custom.versionText,
+              bgcolor: (theme) => theme.vars.palette.custom.versionBg,
+              color: (theme) => theme.vars.palette.custom.versionText,
               '& .MuiChip-label': { px: 0.75 },
             }}
           />
@@ -166,7 +164,7 @@ function SidePanel({
         )}
       </Box>
 
-      <Divider sx={{ borderColor: (theme) => theme.palette.divider }} />
+      <Divider sx={{ borderColor: (theme) => theme.vars.palette.divider }} />
 
       {/* Scrollable middle */}
       <Box
@@ -179,7 +177,7 @@ function SidePanel({
           scrollbarWidth: 'thin',
           '&::-webkit-scrollbar': { width: 6 },
           '&::-webkit-scrollbar-thumb': {
-            bgcolor: (theme) => alpha(theme.palette.text.primary, 0.18),
+            bgcolor: (theme) => theme.alpha(theme.vars.palette.text.primary, 0.18),
             borderRadius: 3,
           },
         }}
@@ -201,21 +199,21 @@ function SidePanel({
                     borderRadius: 2,
                     py: 0.85,
                     px: 1.25,
-                    color: theme.palette.custom.nameText,
+                    color: theme.vars.palette.custom.nameText,
                     transition: theme.transitions.create(['background-color', 'color', 'transform'], {
                       duration: 150,
                     }),
                     position: 'relative',
                     '&:hover': {
-                      bgcolor: theme.palette.custom.hover,
-                      color: theme.palette.text.primary,
+                      bgcolor: theme.vars.palette.custom.hover,
+                      color: theme.vars.palette.text.primary,
                       transform: 'translateX(2px)',
                     },
                     '&.active': {
-                      bgcolor: theme.palette.custom.activeBg,
-                      color: theme.palette.custom.activeText,
+                      bgcolor: theme.vars.palette.custom.activeBg,
+                      color: theme.vars.palette.custom.activeText,
                       fontWeight: 600,
-                      '& .MuiListItemIcon-root': { color: theme.palette.custom.activeText },
+                      '& .MuiListItemIcon-root': { color: theme.vars.palette.custom.activeText },
                     },
                     '&.active::before': {
                       content: '""',
@@ -225,7 +223,7 @@ function SidePanel({
                       bottom: 8,
                       width: 3,
                       borderRadius: 2,
-                      bgcolor: theme.palette.primary.main,
+                      bgcolor: theme.vars.palette.primary.main,
                     },
                   })}
                 >
@@ -263,9 +261,9 @@ function SidePanel({
                   borderRadius: 2,
                   py: 0.6,
                   px: 1.25,
-                  color: theme.palette.custom.nameText,
+                  color: theme.vars.palette.custom.nameText,
                   transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                  '&:hover': { bgcolor: theme.palette.custom.hover, transform: 'translateX(2px)' },
+                  '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
                 })}
               >
                 <ListItemIcon sx={{ minWidth: 24 }}>
@@ -274,7 +272,7 @@ function SidePanel({
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      bgcolor: theme.palette.custom[team.colorToken] || theme.palette.primary.main,
+                      bgcolor: theme.vars.palette.custom[team.colorToken] || theme.vars.palette.primary.main,
                     })}
                   />
                 </ListItemIcon>
@@ -298,9 +296,9 @@ function SidePanel({
                     borderRadius: 2,
                     py: 0.6,
                     px: 1.25,
-                    color: theme.palette.custom.nameText,
+                    color: theme.vars.palette.custom.nameText,
                     transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                    '&:hover': { bgcolor: theme.palette.custom.hover, transform: 'translateX(2px)' },
+                    '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
                   })}
                 >
                   <ListItemAvatar sx={{ minWidth: 36 }}>
@@ -311,9 +309,9 @@ function SidePanel({
                       sx={{
                         '& .MuiBadge-badge': {
                           bgcolor: isOnline
-                            ? (theme) => theme.palette.custom.online
-                            : (theme) => theme.palette.text.disabled,
-                          boxShadow: (theme) => `0 0 0 2px ${theme.palette.custom.sidebar}`,
+                            ? (theme) => theme.vars.palette.custom.online
+                            : (theme) => theme.vars.palette.text.disabled,
+                          boxShadow: (theme) => `0 0 0 2px ${theme.vars.palette.custom.sidebar}`,
                           width: 8,
                           height: 8,
                           minWidth: 8,
@@ -327,8 +325,8 @@ function SidePanel({
                           height: 28,
                           fontSize: 11,
                           fontWeight: 600,
-                          bgcolor: theme.palette.custom.avatarSoft,
-                          color: theme.palette.custom.avatarSoftText,
+                          bgcolor: theme.vars.palette.custom.avatarSoft,
+                          color: theme.vars.palette.custom.avatarSoftText,
                         })}
                       >
                         {eng.initials || initials(eng.name)}
@@ -343,7 +341,7 @@ function SidePanel({
                   />
                   {isOnline && (
                     <Tooltip title="Online">
-                      <CircleIcon sx={{ fontSize: 8, color: (theme) => theme.palette.custom.online, ml: 0.5 }} />
+                      <CircleIcon sx={{ fontSize: 8, color: (theme) => theme.vars.palette.custom.online, ml: 0.5 }} />
                     </Tooltip>
                   )}
                 </ListItemButton>
@@ -353,7 +351,7 @@ function SidePanel({
         </List>
       </Box>
 
-      <Divider sx={{ borderColor: (theme) => theme.palette.divider }} />
+      <Divider sx={{ borderColor: (theme) => theme.vars.palette.divider }} />
 
       {/* Footer */}
       <Box sx={{ px: 1.25, py: 1.25 }}>
@@ -373,9 +371,9 @@ function SidePanel({
                     borderRadius: 2,
                     py: 0.6,
                     px: 1.25,
-                    color: theme.palette.custom.nameText,
+                    color: theme.vars.palette.custom.nameText,
                     transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                    '&:hover': { bgcolor: theme.palette.custom.hover, transform: 'translateX(2px)' },
+                    '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
                   })}
                 >
                   {Icon ? (
@@ -396,12 +394,12 @@ function SidePanel({
             mt: 1,
             p: 1.25,
             borderRadius: 2,
-            bgcolor: theme.palette.custom.userCard,
+            bgcolor: theme.vars.palette.custom.userCard,
             display: 'flex',
             alignItems: 'center',
             gap: 1.25,
             transition: theme.transitions.create(['background-color'], { duration: 150 }),
-            '&:hover': { bgcolor: theme.palette.custom.hover },
+            '&:hover': { bgcolor: theme.vars.palette.custom.hover },
           })}
         >
           <Avatar
@@ -410,7 +408,7 @@ function SidePanel({
               height: 32,
               fontSize: 12,
               fontWeight: 600,
-              bgcolor: theme.palette.custom.avatar,
+              bgcolor: theme.vars.palette.custom.avatar,
               color: '#FFFFFF',
             })}
           >
@@ -440,8 +438,8 @@ function SidePanel({
         sx: {
           width: drawerWidth,
           boxSizing: 'border-box',
-          borderRight: (theme) => `1px solid ${theme.palette.divider}`,
-          bgcolor: (theme) => theme.palette.custom.sidebar,
+          borderRight: (theme) => `1px solid ${theme.vars.palette.divider}`,
+          bgcolor: (theme) => theme.vars.palette.custom.sidebar,
         },
       }}
       sx={{

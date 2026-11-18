@@ -81,7 +81,19 @@ export const appTheme = createTheme({
   typography: {
     fontFamily: '"Roboto", "Segoe UI", system-ui, -apple-system, sans-serif',
     fontSize: 14,
-    button: { textTransform: 'none', fontWeight: 500 },
+    body2: { fontSize: 13, lineHeight: 1.45 },
+    caption: { fontSize: 12, lineHeight: 1.5 },
+    overline: { fontSize: 11, lineHeight: 1.6, letterSpacing: '0.08em' },
+    button: { textTransform: 'none', fontWeight: 600, fontSize: 13.5 },
+  },
+  components: {
+    MuiInputBase: {
+      styleOverrides: {
+        input: {
+          '&::placeholder': { color: 'var(--mui-palette-custom-placeholder)', opacity: 1 },
+        },
+      },
+    },
   },
   colorSchemes: {
     light: {

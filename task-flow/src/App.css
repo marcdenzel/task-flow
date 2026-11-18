@@ -1,6 +1,0 @@
-/* Global reset only — component styling lives in the MUI theme (sx + tokens). */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}

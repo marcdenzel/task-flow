@@ -14,8 +14,8 @@ function SidePanelSkeleton() {
         flexDirection: 'column',
         p: 2,
         gap: 1.5,
-        bgcolor: (theme) => theme.palette.custom.sidebar,
-        borderRight: (theme) => `1px solid ${theme.palette.divider}`,
+        bgcolor: (theme) => theme.vars.palette.custom.sidebar,
+        borderRight: (theme) => `1px solid ${theme.vars.palette.divider}`,
       }}
     >
       <Stack direction="row" spacing={1.5} alignItems="center">

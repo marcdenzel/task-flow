@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography';
 import HourglassTopIcon from '@mui/icons-material/HourglassTop';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
-import { alpha } from '@mui/material/styles';
 import { ZoomIn } from './transitions/DialogTransitions.jsx';
 
 function formatSeconds(s) {
@@ -75,18 +74,18 @@ function RateLimitedInterface({
       maxWidth="xs"
       fullWidth
       PaperProps={{
-        sx: (theme) => ({
+        sx: {
           borderRadius: 2,
           overflow: 'hidden',
-          border: `1px solid ${alpha(theme.palette.warning.main, 0.24)}`,
-        }),
+          border: (theme) => `1px solid ${theme.alpha(theme.vars.palette.warning.main, 0.24)}`,
+        },
       }}
     >
       <Box
-        sx={(theme) => ({
+        sx={{
           height: 4,
-          background: `linear-gradient(90deg, ${theme.palette.warning.main}, ${theme.palette.error.main})`,
-        })}
+          background: (theme) => `linear-gradient(90deg, ${theme.vars.palette.warning.main}, ${theme.vars.palette.error.main})`,
+        }}
       />
       <DialogTitle id="rate-limited-title" sx={{ pb: 0.5 }}>
         <Stack direction="row" spacing={1.25} alignItems="center">
@@ -98,8 +97,8 @@ function RateLimitedInterface({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: alpha(theme.palette.warning.main, 0.12),
-              color: theme.palette.warning.main,
+              bgcolor: theme.alpha(theme.vars.palette.warning.main, 0.12),
+              color: theme.vars.palette.warning.main,
             })}
           >
             <HourglassTopIcon />

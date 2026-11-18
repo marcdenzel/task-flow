@@ -13,8 +13,8 @@ function HeaderSkeleton() {
         alignItems: 'center',
         gap: 1.5,
         px: { xs: 1.5, sm: 2.5 },
-        bgcolor: (theme) => theme.palette.custom.header,
-        borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+        bgcolor: (theme) => theme.vars.palette.custom.header,
+        borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
       }}
     >
       <Skeleton variant="circular" width={32} height={32} animation="wave" />
