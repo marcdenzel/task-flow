@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { TextField, Button, Box, Alert, Stack } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -105,7 +105,6 @@ function CreateTask() {
         placeholder="Task Description"
         variant="outlined"
         multiline
-        rows={3}
         maxRows={3}
         fullWidth
         value={task.description}
@@ -136,7 +135,7 @@ function CreateTask() {
         />
       </LocalizationProvider>
 
-      <Stack direction="row" spacing={1} justifyContent="flex-end">
+      <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
         <Button
           type="button"
           variant="outlined"
@@ -151,7 +150,7 @@ function CreateTask() {
           variant="contained"
           disabled={loading}
         >
-          {loading ? 'Creating…' : 'Create'}
+          {loading ? 'Creatingâ€¦' : 'Create'}
         </Button>
       </Stack>
     </Box>
@@ -159,3 +158,4 @@ function CreateTask() {
 }
 
 export default CreateTask;
+

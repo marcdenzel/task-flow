@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -68,18 +68,20 @@ function RateLimitedInterface({
       open={open}
       onClose={handleDismiss}
       slots={{ transition: ZoomIn }}
-      slotProps={{ transition: { timeout: 220 } }}
+      slotProps={{
+        transition: { timeout: 220 },
+        paper: {
+          sx: {
+            borderRadius: 2,
+            overflow: 'hidden',
+            border: (theme) => `1px solid ${theme.alpha(theme.vars.palette.warning.main, 0.24)}`,
+          },
+        },
+      }}
       aria-labelledby="rate-limited-title"
       aria-describedby="rate-limited-description"
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          overflow: 'hidden',
-          border: (theme) => `1px solid ${theme.alpha(theme.vars.palette.warning.main, 0.24)}`,
-        },
-      }}
     >
       <Box
         sx={{
@@ -113,7 +115,7 @@ function RateLimitedInterface({
           {message}
         </DialogContentText>
         <Box sx={{ mt: 2.5 }}>
-          <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.75 }}>
+          <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.75 }}>
             <Typography variant="caption" color="text.secondary">
               Cooldown
             </Typography>
@@ -162,3 +164,6 @@ function RateLimitedInterface({
 
 export default RateLimitedInterface;
 export { RateLimitedInterface };
+
+
+

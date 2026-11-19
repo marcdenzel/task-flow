@@ -240,11 +240,7 @@ function SidePanel({
                   ) : null}
                   <ListItemText
                     primary={item.label}
-                    primaryTypographyProps={{
-                      variant: 'body2',
-                      fontWeight: 'inherit',
-                      noWrap: true,
-                    }}
+                    slotProps={{ primary: { variant: 'body2', fontWeight: 'inherit', sx: { whiteSpace: 'nowrap' } } }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -278,7 +274,7 @@ function SidePanel({
                 </ListItemIcon>
                 <ListItemText
                   primary={team.name}
-                  primaryTypographyProps={{ variant: 'body2', noWrap: true }}
+                  slotProps={{ primary: { variant: 'body2', sx: { whiteSpace: 'nowrap' } } }}
                 />
               </ListItemButton>
             </ListItem>
@@ -336,8 +332,7 @@ function SidePanel({
                   <ListItemText
                     primary={eng.name}
                     secondary={eng.role}
-                    primaryTypographyProps={{ variant: 'body2', fontWeight: 500, noWrap: true }}
-                    secondaryTypographyProps={{ variant: 'caption', noWrap: true }}
+                    slotProps={{ primary: { variant: 'body2', fontWeight: 500, sx: { whiteSpace: 'nowrap' } }, secondary: { variant: 'caption', sx: { whiteSpace: 'nowrap' } } }}
                   />
                   {isOnline && (
                     <Tooltip title="Online">
@@ -381,7 +376,7 @@ function SidePanel({
                       <Icon fontSize="small" />
                     </ListItemIcon>
                   ) : null}
-                  <ListItemText primary={item.label} primaryTypographyProps={{ variant: 'body2' }} />
+                  <ListItemText primary={item.label} slotProps={{ primary: { variant: 'body2' } }} />
                 </ListItemButton>
               </ListItem>
             );
@@ -433,7 +428,7 @@ function SidePanel({
       open={isMobile ? mobileOpen : true}
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
-      PaperProps={{
+      slotProps={{ paper: {
         elevation: 0,
         sx: {
           width: drawerWidth,
@@ -441,7 +436,7 @@ function SidePanel({
           borderRight: (theme) => `1px solid ${theme.vars.palette.divider}`,
           bgcolor: (theme) => theme.vars.palette.custom.sidebar,
         },
-      }}
+      }}}
       sx={{
         width: { md: drawerWidth },
         flexShrink: { md: 0 },
