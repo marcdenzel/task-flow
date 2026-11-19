@@ -23,7 +23,9 @@ const taskSchema  = new Schema({
         default: "to-do",
         trim: true,
         lowercase: true
-    }
+    },
+    deadline: {},
+    
 })
 
 
