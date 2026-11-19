@@ -1,64 +1,70 @@
 import { useState } from 'react';
-import { TextField, Button, ButtonGroup, Box , Alert} from '@mui/material';
+import { TextField, Button, Box, Alert, Stack } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-
+import dayjs from 'dayjs';
 
 import { taskApi } from '../../services/api.js';
 
+const emptyTask = { title: '', description: '', deadline: null };
+
 function CreateTask() {
-  // const [title, setTitle] = useState('');
-  // const [description, setDescription] = useState('');
-  // const [startDate, setStartDate] = useState(null);
-  // const [endDate, setEndDate] = useState(null);
-  // const [error, setError] = useState(false);
+  const [task, setTask] = useState({ ...emptyTask });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-
-  const [task, setTask] = useState({
-    title: "",
-    description: "",
-    startDate: null,
-    endDate: null,
-    error: false,
-    loading: false
-  });
+  const clearError = (field) => {
+    setFieldErrors((prev) => ({ ...prev, [field]: '' }));
+    setSubmitError('');
+  };
 
   // create task
   const handleCreateTask = async (e) => {
     e.preventDefault();
-      
-    if (!task.title) {
-        setTask.error(true);
-        return;
-      }
+
+    const nextErrors = {};
+    if (!task.title.trim()) nextErrors.title = 'Title is required';
+    if (!task.deadline) nextErrors.deadline = 'Deadline is required';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setSubmitError('Please fill in the highlighted fields.');
+      return;
+    }
+
+    setLoading(true);
+    setSubmitError('');
 
     try {
+      await taskApi.createTask({
+        taskTitle: task.title.trim(),
+        taskDescription: task.description.trim(),
+        deadline: task.deadline.toDate(),
+      });
 
-      await taskApi.createTask(task);
-      console.log("Task created: ", task)
-
+      setTask({ ...emptyTask });
+      setFieldErrors({});
     } catch {
-      setTask.error(true);
+      setSubmitError('Could not create the task. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
+
   // cancel
   const handleCancelTask = () => {
-    setTask({
-      title: "",
-      description: "",
-      startDate: null,
-      deadline: null,
-      error: false,
-      loading: false
-    })
-  }
+    setTask({ ...emptyTask });
+    setFieldErrors({});
+    setSubmitError('');
+  };
 
-  
   return (
     <Box
       component="form"
       onSubmit={handleCreateTask}
+      noValidate
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -68,9 +74,14 @@ function CreateTask() {
         mx: 'auto',
       }}
     >
-      {task.error && (<Alert severity="error">Please fill in title and deadline</Alert>)}
+      {submitError && (
+        <Alert severity="error" role="alert">
+          {submitError}
+        </Alert>
+      )}
+
       <TextField
-        id="outlined-basic"
+        id="task-title"
         label="Task Title"
         name="title"
         variant="outlined"
@@ -78,62 +89,71 @@ function CreateTask() {
         placeholder="Task Title"
         fullWidth
         value={task.title}
-        onChange={(e) => setTask({...task, title: e.target.value})}
-        error={task.error}
-        helperText={task.error ? 'Title is required' : ''}
+        onChange={(e) => {
+          setTask((prev) => ({ ...prev, title: e.target.value }));
+          clearError('title');
+        }}
+        error={Boolean(fieldErrors.title)}
+        helperText={fieldErrors.title}
+        inputProps={{ maxLength: 80 }}
       />
+
       <TextField
-        id="outlined-textarea"
+        id="task-description"
         label="Description"
         name="description"
         placeholder="Task Description"
         variant="outlined"
         multiline
         rows={3}
-        fullWidth
         maxRows={3}
+        fullWidth
         value={task.description}
-        onChange={(e) => setTask({...task , description: e.target.value})}
+        onChange={(e) => {
+          setTask((prev) => ({ ...prev, description: e.target.value }));
+        }}
+        inputProps={{ maxLength: 80 }}
       />
-      {/* Date picker */}
+
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
-          label="Start date"
-          value={task.startDate}
-          onChange={(newValue) => setTask.startDate(newValue)}
-          fullWidth
-          margin="normal"
-          inputVariant="outlined"
+          label="Deadline"
+          name="deadline"
+          value={task.deadline}
+          onChange={(value) => {
+            setTask((prev) => ({ ...prev, deadline: value }));
+            clearError('deadline');
+          }}
+          minDate={dayjs().add(1, 'hour')}
+          slotProps={{
+            textField: {
+              fullWidth: true,
+              required: true,
+              error: Boolean(fieldErrors.deadline),
+              helperText: fieldErrors.deadline,
+            },
+          }}
         />
-        <DatePicker
-          label="End date"
-          value={task.endDate}
-          onChange={(newValue) => setTask.endDate(newValue)}
-          fullWidth
-          margin="normal"
-          inputVariant="outlined"
-        />
-
       </LocalizationProvider>
-      <ButtonGroup>
+
+      <Stack direction="row" spacing={1} justifyContent="flex-end">
         <Button
           type="button"
           variant="outlined"
-          size="medium"
           onClick={handleCancelTask}
+          disabled={loading}
         >
           Cancel
         </Button>
+
         <Button
           type="submit"
           variant="contained"
-          onClick={handleCreateTask}
-          disabled={!task.title}
-          size="large"
+          disabled={loading}
         >
-          Create
+          {loading ? 'Creating…' : 'Create'}
         </Button>
-      </ButtonGroup>
+      </Stack>
     </Box>
   );
 }

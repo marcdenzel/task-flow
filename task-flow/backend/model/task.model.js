@@ -12,9 +12,9 @@ const taskSchema  = new Schema({
     },
     taskDescription: {
         type: String,
-        required: true,
         minLength: 5,
-        maxLength: 80
+        maxLength: 80,
+        trim: true
     },
     status:  {
         type: String,
@@ -24,8 +24,17 @@ const taskSchema  = new Schema({
         trim: true,
         lowercase: true
     },
-    deadline: {},
-    
+    // Set by the server on creation only — never taken from the client.
+    startDate: {
+        type: Date,
+        default: Date.now,
+        immutable: true
+    },
+    deadline: {
+        type: Date,
+        required: [true, "Deadline is required"]
+    },
+
 })
 
 

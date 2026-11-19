@@ -1,19 +1,11 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 
 import { createTask , getTaskAll , updateTask, deleteTaskByID} from "../controllers/task.controller.js";
 
 const taskRouter = Router();
 
-// Stricter limiter for task creation (prevent spam)
-const createTaskLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20,                  // 20 task creations per 15 minutes per IP
-  message: "You are creating tasks too quickly. Please slow down.",
-});
-
-// create task
-taskRouter.route('/createTask').post(createTaskLimiter, createTask);
+// create task (rate limited globally by the middleware in app.js)
+taskRouter.route('/createTask').post(createTask);
 // get all task
 taskRouter.route('/getTaskAll').get(getTaskAll);
 // update

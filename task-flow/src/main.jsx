@@ -10,6 +10,12 @@ import '@fontsource/roboto/latin-500.css'
 import '@fontsource/roboto/latin-600.css'
 import '@fontsource/roboto/latin-700.css'
 
+// Auth pages use Plus Jakarta Sans (scoped to the auth subtree in AuthLayout).
+import '@fontsource/plus-jakarta-sans/400.css'
+import '@fontsource/plus-jakarta-sans/500.css'
+import '@fontsource/plus-jakarta-sans/600.css'
+import '@fontsource/plus-jakarta-sans/700.css'
+
 import './index.css'
 import App from './App.jsx'
 import RateLimitedInterface from './components/RateLimiterUI.jsx'

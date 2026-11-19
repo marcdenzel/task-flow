@@ -1,9 +1,10 @@
 import axios from "axios";
 import { emitRateLimit } from "./rateLimitEvents.js";
 
-// Vite only exposes variables prefixed with VITE_ to the browser.
-// This falls back to localhost:5000 if the env var is missing.
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+// Relative by default: in dev the Vite proxy forwards /api to Express, so there is
+// no CORS involvement. Set VITE_API_BASE_URL to a full origin (e.g.
+// https://api.example.com) to bypass the proxy.
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 const api = axios.create({
   baseURL: `${API_BASE_URL}/api/v1/task`,

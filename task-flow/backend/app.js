@@ -1,8 +1,8 @@
 
 
+/* global process */
 import express from "express";
 import cors from "cors";
-// import rateLimit from "express-rate-limit";
 
 
 import rateLimiter from "./middlewares/rateLimiter.js";
@@ -12,18 +12,36 @@ import taskRouter from "./routes/task.route.js";
 
 const app = express();
 
-// // --- Rate Limiter ---
-// // General limiter: 100 requests per 15 minutes per IP (applies to all routes)
-// const generalLimiter = rateLimit({
-//   windowMs: 15 * 60 * 1000, // 15 minutes
-//   max: 100,                 // limit each IP to 100 requests per window
-//   message: "Too many requests, please try again later.",
-//   standardHeaders: true,
-//   legacyHeaders: false,
-// });
+// --- CORS ---
+// Origin allowlist comes from CORS_ORIGIN so dev and prod can be configured
+// without a code change. Comma separated, e.g.
+//   CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Same-origin / non-browser requests carry no Origin header — allow them.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      // Omitting the ACAO header makes the browser block the response.
+      // (CORS is not an auth layer — protect your routes with auth middleware.)
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
+// Behind a reverse proxy (Render/Vercel/Nginx) so rate limiting keys on the real client IP.
+app.set("trust proxy", 1);
 
 // Middleware
-app.use(cors({origin: "https://localhost:5173"}));
 app.use(express.json());
 app.use(rateLimiter);
 

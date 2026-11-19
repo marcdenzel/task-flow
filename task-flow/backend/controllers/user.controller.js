@@ -60,11 +60,12 @@ const loginUser = async(req , res) => {
             return res.status(400).json({message:"Invalid Credentials"});
         }
         
-        const usernameNorm = username.toLowerCase().trim();
-        const emailNorm = email.toLowerCase().trim();
+        // Login accepts either username or email — normalize once so a missing
+        // one cannot crash on `.toLowerCase()`.
+        const identifier = (username || email || "").toLowerCase().trim();
 
         const user = await User.findOne({
-            $or: [{email: emailNorm}, {username: usernameNorm}]
+            $or: [{email: identifier}, {username: identifier}]
         }).select("+password");
             // check if the user exist
             if(!user){
@@ -144,7 +145,7 @@ const updateUserByID = async (req, res) => {
         const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("-password");
         
             if(!userToUpdate){
-                return res.status(400).json({
+                return res.status(404).json({
                     message: `User not found`
                 })
             }
@@ -189,7 +190,10 @@ const deleteUserByID = async(req, res) => {
         });
 
     }catch(error){
-        console.log("error" ,error)
+        console.log("error" ,error);
+        return res.status(500).json({
+            message: `Internal Server Error ${error}`
+        });
     }
 }
 

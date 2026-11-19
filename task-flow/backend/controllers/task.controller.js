@@ -11,51 +11,50 @@ const createTask = async(req , res ) => {
         if(!taskTitle ){
             return res.status(400).json({message:  "Task title  required"});
         }
-        
+
         if(!deadline){
             return res.status(400).json({message:  "Task deadline  required"});
         }
-        
-        const taskTitleNorm = taskTitle.toLowerCase().trim();   
+
+        const taskTitleNorm = taskTitle.toLowerCase().trim();
+        // Description is optional — drop it entirely when left empty.
+        const taskDescriptionNorm = (taskDescription ?? "").trim() || undefined;
 
         const existing = await task.findOne({
             taskTitle: taskTitleNorm
         });
-    
+
             if(existing){
                 return res.status(409).json({message: "Task already exists"})
             }
-            // deadline from the user
-            // store it 
+
             const deadlineDate = new Date(deadline);
 
-            //dates
-            const today = new Date();
-            const oneHourFromNow = new Date(today.getTime() + 60 * 60 * 1000);
-
+            const oneHourFromNow = new Date(Date.now() + 60 * 60 * 1000);
 
             if(isNaN(deadlineDate.getTime())){
                 return res.status(400).json({
                     message: "Invalid date format"
                 })
             }
-            
+
             if(deadlineDate < oneHourFromNow){
                 return res.status(400).json({
                     message: "Deadline must be at least 1 hour from now"
                 })
             }
 
+        // startDate is stamped here, never read from req.body.
         const newTask = await task.create({
-            taskTitle,
-            taskDescription,
-            deadline
+            taskTitle: taskTitleNorm,
+            ...(taskDescriptionNorm ? { taskDescription: taskDescriptionNorm } : {}),
+            deadline: deadlineDate
         })
 
         res.status(201).json({
             message: "Task created successfully",
-            Task:  { id: newTask._id, taskTitle: newTask.taskTitleNorm, taskDescription: newTask.taskDescription, status: newTask.status,
-                deadline: newTask.deadline
+            Task:  { id: newTask._id, taskTitle: newTask.taskTitle, taskDescription: newTask.taskDescription, status: newTask.status,
+                startDate: newTask.startDate, deadline: newTask.deadline
             }
         });
         
@@ -87,24 +86,36 @@ const updateTask = async (req, res) => {
         
         const {taskTitle , taskDescription ,status, deadline} = req.body;
         const  updates= {};
-        
+
 
         if(taskTitle){
-            updates.taskTitle.toLowerCase().trim();
+            updates.taskTitle = taskTitle.toLowerCase().trim();
         }
 
-        if(taskDescription){
-            updates.taskDescription.toLowerCase().trim();
+        if(taskDescription && taskDescription.trim()){
+            updates.taskDescription = taskDescription.trim();
         }
 
         if(status){
-            updates.status.toLowerCase().trim();
+            updates.status = status.toLowerCase().trim();
+        }
+
+        if(deadline){
+            const deadlineDate = new Date(deadline);
+
+            if(isNaN(deadlineDate.getTime())){
+                return res.status(400).json({
+                    message: "Invalid date format"
+                })
+            }
+
+            updates.deadline = deadlineDate;
         }
 
 
-        if(Object.keys(updates) === 0){
+        if(Object.keys(updates).length === 0){
             return res.status(400).json({
-                message: "Title , Description , Status are the things that can be updated here"
+                message: "Title , Description , Status or Deadline are the things that can be updated here"
             })
         }
         
@@ -116,7 +127,7 @@ const updateTask = async (req, res) => {
 
         
             if(!taskToUpdate){
-                return res.status(400).json({
+                return res.status(404).json({
                     message: 'Task not found'
                 });
             }
@@ -135,8 +146,8 @@ const updateTask = async (req, res) => {
             return res.status(400).json({ message: e.message});
         }
         if(e.code === 11000){
-            return res.status(400).json({
-                message: `Username or email already exist`
+            return res.status(409).json({
+                message: `Task already exists`
             });
         }
         return res.status(500).json({

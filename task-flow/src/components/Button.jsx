@@ -1,11 +1,24 @@
 import { Button } from "@mui/material";
 
-function MuiButton({ children, onClick, type = "button", name }) {
+function MuiButton({
+  children,
+  onClick,
+  type = "button",
+  name,
+  disabled,
+  variant = "contained",
+  size = "medium",
+  ...rest
+}) {
   return (
     <Button
       type={type}
       onClick={onClick}
       name={name}
+      disabled={disabled}
+      variant={variant}
+      size={size}
+      {...rest}
       sx={
         (theme) => ({
           display: "inline-flex",
