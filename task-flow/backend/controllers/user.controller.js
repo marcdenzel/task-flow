@@ -1,5 +1,5 @@
 import { User } from "../model/user.model.js";
-
+import bcrypt from "bcrypt"
 
 const registerUser =  async (req ,res) => {
     
@@ -22,11 +22,12 @@ const registerUser =  async (req ,res) => {
             if(existing){
                 return res.status(409).json({message: "User already exist"});
             }
-
+        
+        const hashedPassword = await bcrypt.hash(password , 12)
         const user = await User.create({
             username: usernameNorm,
             email: emailNorm,
-            password,
+            password: hashedPassword
         });
         
         //user created

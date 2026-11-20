@@ -1,6 +1,7 @@
 import axios from "axios";
 import { emitRateLimit } from "./rateLimitEvents.js";
 
+
 // Relative by default: in dev the Vite proxy forwards /api to Express, so there is
 // no CORS involvement. Set VITE_API_BASE_URL to a full origin (e.g.
 // https://api.example.com) to bypass the proxy.
@@ -44,3 +45,14 @@ export const taskApi = {
   // DELETE /api/v1/task/deleteTaskByID/:id
   deleteTask: (id) => api.delete(`/deleteTaskByID/${id}`),
 };
+
+
+export const usersApi = {
+    register:  (userData) => api.post("/register" , userData),
+    login: (userData) => api.post("/login", userData),
+    getUsersAll: () => api.get("/getUsersAll"),
+    
+    updateUserById: (id, userData) => api.updateUserById(`/updateTask/${id}`, userData),
+    
+    deleteUserByID:(id, userData) => api.delete(`/deleteUserByID/${id}`, userData)
+}
