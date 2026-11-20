@@ -26,7 +26,12 @@ const userSchema  = new Schema({
         lowercase: true,
         match : [/^\S+@\S+\.\S+$/, "Invalid email format"],
         index: true
-     }
+     },
+    role: {
+        type: String,
+        enum: ["user", "manager" , "admin"],
+        default: "user"
+    }  
 },
     {
         timestamps: true

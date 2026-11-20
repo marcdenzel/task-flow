@@ -17,15 +17,3 @@ function App() {
 
 export default App;
 
-// TODO: wire your auth (Login/Register routes + ProtectedRoute) here.
-// Example:
-//
-//   import ProtectedRoute from './auth/ProtectedRoute.jsx';
-//   import Login from './auth/Login.jsx';
-//   import Register from './auth/Register.jsx';
-//
-//   <Route path="/login" element={<Login />} />
-//   <Route path="/register" element={<Register />} />
-//   <Route element={<ProtectedRoute />}>
-//     <Route path="/" ... />
-//   </Route>
