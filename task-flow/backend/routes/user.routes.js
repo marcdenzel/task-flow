@@ -1,13 +1,16 @@
 import { Router } from "express"
 import { registerUser ,  loginUser , getUsersAll , updateUserByID, deleteUserByID} from "../controllers/user.controller.js";
 
-
+import { authenticateToken , authorizeRoles} from "../middlewares/authMiddlewares.js"
 const userRouter = Router();
 
 userRouter.route('/register').post(registerUser);
 userRouter.route('/login').post(loginUser);
-userRouter.route('/getUsersAll').get(getUsersAll);
-userRouter.route('/updateUserByID/:id').patch(updateUserByID);
-userRouter.route('/deleteUserByID/:id').delete(deleteUserByID);
+
+// protected routes
+userRouter.route('/getUsersAll').get(authenticateToken ,getUsersAll);
+userRouter.route('/updateUserByID/:id').patch(authenticateToken, updateUserByID);
+
+userRouter.route('/deleteUserByID/:id').delete(authenticateToken, authorizeRoles("admin"),deleteUserByID);
 
 export default userRouter;
