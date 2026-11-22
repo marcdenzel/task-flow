@@ -1,10 +1,9 @@
-// MUST be first — loads process.env before any other module reads it.
-import "./config/env.js";
+
 
 /* global process */
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
+
 
 import rateLimiter from "./middlewares/rateLimiter.js";
 // Routes
@@ -39,48 +38,18 @@ app.use(
   }),
 );
 
-// Behind a reverse proxy (Render/Vercel/Nginx) so rate limiting keys on the real client IP
-// and `secure` cookies work behind TLS termination.
+// Behind a reverse proxy (Render/Vercel/Nginx) so rate limiting keys on the real client IP.
 app.set("trust proxy", 1);
 
-// --- Parsers ---
+// Middleware
 app.use(express.json());
-app.use(cookieParser()); // MUST run before any route that reads req.cookies
-
-// --- Optional CSRF hardening ---
-// CORS protects *reading* responses; it does NOT stop a cross-site request from
-// being sent with cookies. SameSite=Lax already blocks most of this, but this
-// is cheap insurance for SameSite=None in production.
-// Non-browser clients (Postman, curl) send no Origin and are unaffected.
-app.use((req, res, next) => {
-  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-
-  const origin = req.headers.origin;
-  if (origin && !allowedOrigins.includes(origin)) {
-    return res.status(403).json({ message: "Bad origin" });
-  }
-  next();
-});
-
-// --- Rate limiting ---
 app.use(rateLimiter);
 
-// --- Routes ---
+// user routes
 app.use("/api/v1/users", userRouter);
-app.use("/api/v1/task", taskRouter);
 
-// --- 404 ---
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
 
-// --- Central error handler ---
-// Express identifies error handlers by the 4-argument signature.
-// Never leak the error object to the client.
-app.use((err, req, res, next) => {
-  console.error("Unhandled error:", err);
-  if (res.headersSent) return next(err);
-  return res.status(500).json({ message: "Internal server error" });
-});
+// task routes
+app.use("/api/v1/task" , taskRouter);
 
 export default app;

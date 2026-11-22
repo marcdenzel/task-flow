@@ -34,15 +34,7 @@ const taskSchema  = new Schema({
         type: Date,
         required: [true, "Deadline is required"]
     },
-    // Ownership: set from the verified token, never from req.body.
-    // immutable means no update can reassign a task to another user.
-    createdBy: {
-        type: Schema.Types.ObjectId,
-        ref: "User",
-        required: [true, "Task owner is required"],
-        index: true,
-        immutable: true,
-    },
+
 })
 
 
