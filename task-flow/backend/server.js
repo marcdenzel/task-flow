@@ -1,4 +1,5 @@
 
+import "./config/env.js"
 import app from "./app.js"
 
 import connectDB from "./config/connectDatabase.js"
@@ -14,11 +15,14 @@ const startServer = async () => {
             throw error;
         });
 
-        app.listen(process.env.PORT || 6000, () => {
-            console.log(`Listening to PORT: ${process.env.PORT || 6000}`)
+        const PORT = process.env.PORT || 5000;
+        
+        app.listen(PORT , () => {
+            console.log(`Listening to PORT: ${PORT}`)
         })
     } catch (e) {
-        console.log(`Error connecting to the server!!! ${e}`)
+        console.log(`Error connecting to the server!!! ${e}`);
+        process.exit(1);
     }
 }
 
