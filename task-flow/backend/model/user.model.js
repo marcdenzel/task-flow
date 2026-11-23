@@ -53,4 +53,13 @@ userSchema.methods.comparePassword = async function(password){
     return await bcrypt.compare(password, this.password);
 }
 
+userSchema.set("toJson" ,{
+    transform(_doc ,ret){
+        delete ret.password;
+        delete ret._v;
+        return ret;
+    }
+});
+
+
 export const User =  mongoose.model("User" , userSchema);
