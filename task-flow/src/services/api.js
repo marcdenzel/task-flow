@@ -46,16 +46,3 @@ export const taskApi = {
   deleteTask: (id) => api.delete(`/deleteTaskByID/${id}`),
 };
 
-
-export const usersApi = {
-    // register
-    register:  (userData) => api.post("/register" , userData),
-    // login 
-    login: (userData) => api.post("/login", userData),
-    // get users all
-    getUsersAll: () => api.get("/getUsersAll"),
-    // update user
-    updateUserById: (id, userData) => api.updateUserById(`/updateTask/${id}`, userData),
-    // deleteuser
-    deleteUserByID:(id, userData) => api.delete(`/deleteUserByID/${id}`, userData)
-}

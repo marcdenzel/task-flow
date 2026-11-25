@@ -1,36 +1,53 @@
+import { User } from "../model/user.model";
+import { verifyAccessToken } from "../utils/jwtUtils";
+import { ACCESS_TOKEN_COOKIE } from "../utils/cookieUtils";
+
+
 import jwt from "jsonwebtoken";
 
 
-export function authenticateToken(req, res, next){
-    const authHeader  = req.headers["authorization"];
+export async function authenticateToken(req, res, next){
+   try{
 
-    const token = authHeader && authHeader.startsWith("Bearer") ? authHeader.split(" ")[1]: null;
-    
-        if(!token){
-            return res.status(401).json({
-                message: "Access Token required"
-            })
+        const header = req.headers.authorization || "";
+        const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
+
+
+            if(!token){
+                return res.status(401).json({
+                    message: "Authentication required"
+                })
+            }
+        // vverify signgature + the expiry
+        let payload;
+        try{
+            payload = verifyAccessToken(token);
+        }catch(error){
+            const message = error.name === "TokenExpiredError" ? "Session Expired" : "Invalid Token";
+            return res.status(401).json({message})
         }
 
+    //  Re-read the user from the DB.
+    //    WHY: the `role` inside the JWT is a snapshot. If you demote an admin,
+    //    their old token still says "admin" until it expires. Loading from the
+        const user  = await User.findById(payload.sub).select("username email role")
+        
+        if(!user){
+            return res.status(401).json({message: "Account no longer exists"})
+        }
 
-    try{
-        const decoded = jwt.verify(token. process.env.JWT_SUPER_DUPER_SECRET_KEY);
-
+        // attaching the trusted identity
         req.user = {
-            userID: decoded.userId,
-            username: decoded.username,
-            email: decoded.email,
-            role: decoded.role,
-        };
-        next();
-    }catch(e){
-        if(e.name === "TokenExpiredError"){
-            return res.status(401).json({message:"Token expired"});
+            id: user._id.toString(),
+            username: user.username,
+            email: user.email,
+            role: user.role,
         }
-        return res.status(401).json({
-            message: "Invalid Token"
-        })
-    }
+        return next();
+   }catch(error){
+        // DB outage is 500 the bug sometimes mask it as 401 that look like  a bad credentials
+        return next(error)
+   }
 }
 
 export function authorizeRoles(...allowedRoles) {
