@@ -58,3 +58,20 @@ export function authorizeRoles(...allowedRoles) {
     next();
   };
 }
+
+
+export function authorizeSelforRoles(...allowedRoles){
+    return (req, res ,next) => {
+        if(!req.user){
+            return res.status(401).json({message: "Authentication Required!!!"})
+        }
+        
+        const isSelf = req.user.id ===  req.params.id;
+        
+            if(isSelf  || allowedRoles.includes(req.user.role)){
+                return next();
+            }
+        
+            return res.status(402).json({message: "Insufficient Permission"})
+    }
+}
