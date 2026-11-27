@@ -1,6 +1,8 @@
 import { User } from "../model/user.model.js";
 
+import { signAccessToken} from "../utils/jwtUtils.js"
 
+import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils"
 const registerUser =  async (req ,res) => {
     
     try{
@@ -21,13 +23,18 @@ const registerUser =  async (req ,res) => {
                 return res.status(409).json({message: "User already exist"});
             }
         
-      
+        // create new user
         const user = await User.create({
             username: usernameNorm,
             email: emailNorm,
             password,
         });
+
+        //registration logs the user in
+        const token = signAccessToken(user);
         
+        setAccessTokenCookie(res , token)
+
         //user created
         res.status(201).json({
             message: "Account created successfully",
@@ -100,9 +107,8 @@ const loginUser = async(req , res) => {
 
 const getUsersAll = async(req, res) => {
     
-
     try{
-        const allUsers = await User.find();
+        const allUsers = await User.find().select("username email role createdAt");
         
          res.status(200).json(allUsers);
 
@@ -129,14 +135,11 @@ const updateUserByID = async (req, res) => {
 
         if(username){
             updateData.username = username.toLowerCase().trim();
-            
         }
         if(email){
             updateData.email = email.toLowerCase().trim();
         }
 
-
-    
         // check the keys if it been updated
         if(Object.keys(updateData).length === 0){
             return res.status(400).json({
@@ -179,7 +182,10 @@ const updateUserByID = async (req, res) => {
 const deleteUserByID = async(req, res) => {
     
     try{
-        
+        if(req.user.id === req.params.id){
+            return res.status(400).json({message: "You cant delete your own account"})
+        }
+
         const deleted = await User.findByIdAndDelete(req.params.id);
 
             if(!deleted){
@@ -200,5 +206,17 @@ const deleteUserByID = async(req, res) => {
     }
 }
 
+const logoutUser = (req ,res ) => {
+    clearAccessTokenCookie(res);
+    return res.status(200).json({message: "Logged out"})
+}
 
-export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID};
+// get the curr user
+const getCurrentUser = (req, res) => {
+    return res.status(200).json({user: req.user})
+}
+
+
+
+
+export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID , logoutUser, getCurrentUser};
