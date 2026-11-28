@@ -2,7 +2,8 @@ import { User } from "../model/user.model.js";
 
 import { signAccessToken} from "../utils/jwtUtils.js"
 
-import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils"
+import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils";
+
 const registerUser =  async (req ,res) => {
     
     try{
@@ -53,7 +54,7 @@ const registerUser =  async (req ,res) => {
                 message: "User already exist"
             })
         }
-        res.status(500).json({message: `Internal server error ${error}` });    
+        res.status(500).json({message: `Internal server error` });    
     }
 };
 
@@ -74,21 +75,16 @@ const loginUser = async(req , res) => {
         const user = await User.findOne({
             $or: [{email: identifier}, {username: identifier}]
         }).select("+password");
-            // check if the user exist
-            if(!user){
-                return res.status(400).json({
-                    message: "User not found"
+            
+        // check if the user exist and check the bcrypt hash
+        const isMatch  =  user ? await user.comparePassword(password) : false;
+
+            if(!user || !isMatch){
+                return res.status(401).json({
+                    message: "Invalid username or password"
                 })
             }
 
-        // check the bcrypt
-        const isMatch  = await user.comparePassword(password);
-
-            if(!isMatch){
-                return res.status(400).json({
-                    message: "Invalid password"
-                })
-            }
         // password is correct
         res.status(200).json({
             message: "Login successfully",
@@ -105,6 +101,8 @@ const loginUser = async(req , res) => {
     }
 } 
 
+
+
 const getUsersAll = async(req, res) => {
     
     try{
@@ -114,7 +112,7 @@ const getUsersAll = async(req, res) => {
 
     }catch(e){
         return res.status(500).json({
-            message: `Internal Server Error ${e}`
+            message: `Internal Server Error `
         })
     }
 }
@@ -148,7 +146,7 @@ const updateUserByID = async (req, res) => {
         }
 
         // 
-        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("-password");
+        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("username email role createdAt");
         
             if(!userToUpdate){
                 return res.status(404).json({
@@ -173,8 +171,9 @@ const updateUserByID = async (req, res) => {
                 message: `Username or email already exist`
             });
         }
+        console.error("updateUserById: failed " , e);
         return res.status(500).json({
-            message: `Internal Server Error ${e}`
+            message: `Internal Server Error`
         });
     }
 }
@@ -182,6 +181,8 @@ const updateUserByID = async (req, res) => {
 const deleteUserByID = async(req, res) => {
     
     try{
+
+
         if(req.user.id === req.params.id){
             return res.status(400).json({message: "You cant delete your own account"})
         }
@@ -215,8 +216,5 @@ const logoutUser = (req ,res ) => {
 const getCurrentUser = (req, res) => {
     return res.status(200).json({user: req.user})
 }
-
-
-
 
 export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID , logoutUser, getCurrentUser};

@@ -1,7 +1,9 @@
 import { Router } from "express"
 import rateLimit from "express-rate-limit"
 
-import { registerUser ,  loginUser , getUsersAll , updateUserByID, deleteUserByID, logoutUser, getCurrentUser} from "../controllers/user.controller.js";
+import { registerUser ,  loginUser , getUsersAll ,
+     updateUserByID, deleteUserByID, 
+     logoutUser, getCurrentUser} from "../controllers/user.controller.js";
 
 import { authenticateToken , authorizeRoles} from "../middlewares/authMiddlewares.js"
 const userRouter = Router();
@@ -19,16 +21,19 @@ const loginLimiter = rateLimit({
 userRouter.route('/register').post(registerUser);
 userRouter.route('/login').post(loginUser);
 
-// protected routes
-userRouter.route('/getUsersAll').get(authenticateToken ,getUsersAll);
-userRouter.route('/updateUserByID/:id').patch(authenticateToken, updateUserByID);
-
 // authenticated users
-userRouter.route('/logoutUser' , authenticateToken, logoutUser)
+userRouter.route('/logoutUser').post(authenticateToken, logoutUser)
+userRouter.router('/me').get(authenticateToken, getCurrentUser);
+
+// admin
+userRouter.route('/getUsersAll').get(authenticateToken , authorizeRoles("admin"), getUsersAll);
 
 userRouter.route('/deleteUserByID/:id').delete(authenticateToken, authorizeRoles("admin"),deleteUserByID);
 
+// self or admin
+// without this the authenticated user could edit other credenttials
 
+userRouter.route('/updateUserByaID/id: ',).patch(authenticateToken, authorizeSelfOrRoles("admin"), updateUserByID);
 
 
 

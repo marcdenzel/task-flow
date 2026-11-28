@@ -3,13 +3,14 @@ import { verifyAccessToken } from "../utils/jwtUtils";
 import { ACCESS_TOKEN_COOKIE } from "../utils/cookieUtils";
 
 
-import jwt from "jsonwebtoken";
+
 
 
 export async function authenticateToken(req, res, next){
    try{
 
         const header = req.headers.authorization || "";
+
         const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
 
 
@@ -53,14 +54,14 @@ export async function authenticateToken(req, res, next){
 export function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: "Insufficient permissions" });
+      return res.status(401).json({ message: "Insufficient permissions" });
     }
     next();
   };
 }
 
 
-export function authorizeSelforRoles(...allowedRoles){
+export function authorizeSelfOrRoles(...allowedRoles){
     return (req, res ,next) => {
         if(!req.user){
             return res.status(401).json({message: "Authentication Required!!!"})
@@ -72,6 +73,6 @@ export function authorizeSelforRoles(...allowedRoles){
                 return next();
             }
         
-            return res.status(402).json({message: "Insufficient Permission"})
+            return res.status(403).json({message: "Insufficient Permission"})
     }
 }

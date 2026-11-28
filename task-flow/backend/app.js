@@ -3,6 +3,7 @@
 /* global process */
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser"
 
 
 import rateLimiter from "./middlewares/rateLimiter.js";
@@ -44,12 +45,37 @@ app.set("trust proxy", 1);
 // Middleware
 app.use(express.json());
 app.use(rateLimiter);
+// parsers
+app.use(express.json());
+app.user(cookieParser())
+
+
+// --- CSRF hardening for cookie-based auth ---
+// CORS stops cross-site READS; it does not stop a cross-site POST from being sent
+// with cookies. SameSite=Lax blocks most of it, but this is cheap insurance for
+// SameSite=None in production. Non-browser clients (Postman, curl) send no Origin
+// and are unaffected.
+
+app.use((req ,res , next) => {
+    if(["GET" . "HEAD" , "OPTIONS"
+    ].includes(req.method)) return next();
+    
+    const origin  = req.headers.origin;
+    
+      if(origin && !allowedOrigins.includes(origin)){
+          return res.status(403).json({message: "Bad origin"})
+      }
+    next();
+})
+
 
 // user routes
 app.use("/api/v1/users", userRouter);
-
-
 // task routes
 app.use("/api/v1/task" , taskRouter);
+
+app.use((req, res) => {
+    res.status(404).json({message: "Route not found"})
+})
 
 export default app;
