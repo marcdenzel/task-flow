@@ -1,6 +1,6 @@
-import { User } from "../model/user.model";
-import { verifyAccessToken } from "../utils/jwtUtils";
-import { ACCESS_TOKEN_COOKIE } from "../utils/cookieUtils";
+import { User } from "../model/user.model.js";
+import { verifyAccessToken } from "../utils/jwtUtils.js";
+import { ACCESS_TOKEN_COOKIE } from "../utils/cookieUtils.js";
 
 
 

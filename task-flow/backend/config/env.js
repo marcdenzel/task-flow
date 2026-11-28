@@ -15,6 +15,7 @@ dotenv.config({
 
 
 // will fail fast at boot when a missing secret used to make jswwt sign couldnt be verified
+const REQUIRED = ["MONGODB_URI", "JWT_SUPER_DUPER_SECRET_KEY"];
 
 for(const key of REQUIRED){
     if(!process.env[key]){

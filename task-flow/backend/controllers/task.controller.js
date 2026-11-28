@@ -2,6 +2,12 @@ import { task } from "../model/task.model.js";
 
 
 
+
+function taskScope(user){
+    if(user.role === "admin"){
+        return {owner: user.id}
+    } 
+}
 const createTask = async(req , res ) => {
     
     try{
@@ -48,7 +54,8 @@ const createTask = async(req , res ) => {
         const newTask = await task.create({
             taskTitle: taskTitleNorm,
             ...(taskDescriptionNorm ? { taskDescription: taskDescriptionNorm } : {}),
-            deadline: deadlineDate
+            deadline: deadlineDate,
+            owner: req.user.id
         })
 
         res.status(201).json({
@@ -71,7 +78,7 @@ const getTaskAll = async (req ,res) => {
         try{
            
                    
-            const allTask = await task.find();
+            const allTask = await task.find(taskScope(req.user)).sort({createdAt: -1})
 
 
             res.status(200).json(allTask);
@@ -121,6 +128,7 @@ const updateTask = async (req, res) => {
         
         const taskToUpdate  = await task.findByIdAndUpdate(
             req.params.id,
+            ...taskScope(req.user),
             updates,
             {new: true, runValidators: true}
         );
@@ -158,7 +166,10 @@ const updateTask = async (req, res) => {
  const deleteTaskByID = async (req, res) => {
     
     try{
-        const deletedTask = await task.findByIdAndDelete(req.params.id);
+        const deletedTask = await task.findByIdAndDelete(
+            req.params.id,
+            ...taskScope(req.user)
+        );
 
         if(!deletedTask){
             return res.status(404).json({
@@ -175,7 +186,8 @@ const updateTask = async (req, res) => {
         });
     }
     
- }
+    }
+
 export { createTask ,getTaskAll, updateTask, deleteTaskByID}
 
 

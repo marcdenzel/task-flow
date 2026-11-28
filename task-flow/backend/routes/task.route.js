@@ -3,7 +3,8 @@ import rateLimit from "express-rate-limit";
 
 import { createTask , getTaskAll , updateTask, deleteTaskByID} from "../controllers/task.controller.js";
 
-import {authenticateToken } from "../middlewares/authMiddlewares";
+// Every task route requires a valid session.
+import {authenticateToken } from "../middlewares/authMiddlewares.js";
 
 const taskRouter = Router();
 

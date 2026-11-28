@@ -47,7 +47,7 @@ app.use(express.json());
 app.use(rateLimiter);
 // parsers
 app.use(express.json());
-app.user(cookieParser())
+app.use(cookieParser())
 
 
 // --- CSRF hardening for cookie-based auth ---
@@ -57,7 +57,7 @@ app.user(cookieParser())
 // and are unaffected.
 
 app.use((req ,res , next) => {
-    if(["GET" . "HEAD" , "OPTIONS"
+    if(["GET" , "HEAD" , "OPTIONS"
     ].includes(req.method)) return next();
     
     const origin  = req.headers.origin;

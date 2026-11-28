@@ -2,7 +2,7 @@ import { User } from "../model/user.model.js";
 
 import { signAccessToken} from "../utils/jwtUtils.js"
 
-import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils";
+import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils.js";
 
 const registerUser =  async (req ,res) => {
     
