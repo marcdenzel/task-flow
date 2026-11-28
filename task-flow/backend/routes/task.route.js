@@ -3,7 +3,11 @@ import rateLimit from "express-rate-limit";
 
 import { createTask , getTaskAll , updateTask, deleteTaskByID} from "../controllers/task.controller.js";
 
+import {authenticateToken } from "../middlewares/authMiddlewares";
+
 const taskRouter = Router();
+
+taskRouter.use(authenticateToken)
 
 // Stricter limiter for task creation (prevent spam)
 const createTaskLimiter = rateLimit({

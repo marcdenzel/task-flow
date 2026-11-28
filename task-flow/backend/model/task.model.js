@@ -1,6 +1,16 @@
 import mongoose , { Schema} from "mongoose";
 const taskSchema  = new Schema({
     
+    //Ownership
+
+    owner: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref : "User",
+        required: true,
+        index: true,
+        immutable: true
+    },
+
     taskTitle: {
         type: String,
         required: [true, "Title is required"],
