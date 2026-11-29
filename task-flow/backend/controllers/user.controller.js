@@ -84,6 +84,9 @@ const loginUser = async(req , res) => {
                     message: "Invalid username or password"
                 })
             }
+        
+        const token = signAccessToken(user);
+        setAccessToken(res, token)
 
         // password is correct
         res.status(200).json({
@@ -111,6 +114,7 @@ const getUsersAll = async(req, res) => {
          res.status(200).json(allUsers);
 
     }catch(e){
+        console.error("Error:" ,e);
         return res.status(500).json({
             message: `Internal Server Error `
         })

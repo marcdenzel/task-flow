@@ -13,8 +13,9 @@ export async function authenticateToken(req, res, next){
 
         const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
 
+        const token = req.cookies?.[ACCESS_TOKEN_COOKIE] || bearer;
 
-            if(!token){
+        if(!token){
                 return res.status(401).json({
                     message: "Authentication required"
                 })
