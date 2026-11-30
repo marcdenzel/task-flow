@@ -8,7 +8,7 @@ import { registerUser ,  loginUser , getUsersAll ,
 import { authenticateToken , authorizeRoles, authorizeSelfOrRoles} from "../middlewares/authMiddlewares.js"
 const userRouter = Router();
 
-
+// rate limiter for the login
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
@@ -18,7 +18,7 @@ const loginLimiter = rateLimit({
 
 // for public
 userRouter.route('/register').post(registerUser);
-userRouter.route('/login').post(loginUser);
+userRouter.route('/login').post(loginLimiter, loginUser);
 
 // authenticated users
 userRouter.route('/logoutUser').post(authenticateToken, logoutUser)

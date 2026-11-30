@@ -2,12 +2,16 @@ import { task } from "../model/task.model.js";
 
 
 
-
+// task scope
+// the admin get all the task or see all
 function taskScope(user){
     if(user.role === "admin"){
-        return {owner: user.id}
-    } 
+        return {}
+    }
+    // return the owner id or the owner task
+    return {owner: user.id}
 }
+
 const createTask = async(req , res ) => {
     
     try{
@@ -27,7 +31,8 @@ const createTask = async(req , res ) => {
         const taskDescriptionNorm = (taskDescription ?? "").trim() || undefined;
 
         const existing = await task.findOne({
-            taskTitle: taskTitleNorm
+            taskTitle: taskTitleNorm,
+            owner: req.user.id
         });
 
             if(existing){

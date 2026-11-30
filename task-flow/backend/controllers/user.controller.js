@@ -39,7 +39,9 @@ const registerUser =  async (req ,res) => {
         //user created
         res.status(201).json({
             message: "Account created successfully",
-            user: { id: user._id, email: user.email, username: user.username}
+            user: { id: user._id, email: user.email, username: user.username,
+                role: user.role
+            }
         })
 
     }catch(error){
@@ -86,7 +88,7 @@ const loginUser = async(req , res) => {
             }
         
         const token = signAccessToken(user);
-        setAccessToken(res, token)
+        setAccessTokenCookie(res, token)
 
         // password is correct
         res.status(200).json({
@@ -94,13 +96,14 @@ const loginUser = async(req , res) => {
             user: {
                 id: user._id,
                 username: user.username,
-                email: user.email
+                email: user.email,
             }
         });
     }catch(e){
         return res.status(500).json({
             message: `Internal Server Error ${e}`
         });
+        console.error("Login failed" , e)
     }
 } 
 

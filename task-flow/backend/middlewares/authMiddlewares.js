@@ -53,9 +53,20 @@ export async function authenticateToken(req, res, next){
 }
 
 export function authorizeRoles(...allowedRoles) {
+
   return (req, res, next) => {
-    if (!req.user || !allowedRoles.includes(req.user.role)) {
-      return res.status(401).json({ message: "Insufficient permissions" });
+
+
+    if (!req.user) {
+      return res.status(401).json({
+        message: "Authentication required"
+      });
+    }
+
+    if(!allowedRoles.includes(req.user.role)){
+        return res.status(401).json({
+            message: "Insufficient permissions"
+        })
     }
     next();
   };
