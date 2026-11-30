@@ -1,7 +1,10 @@
 
 
+import "./config/env.js";
+
 /* global process */
 import express from "express";
+
 import cors from "cors";
 import cookieParser from "cookie-parser"
 
@@ -42,19 +45,21 @@ app.use(
 // Behind a reverse proxy (Render/Vercel/Nginx) so rate limiting keys on the real client IP.
 app.set("trust proxy", 1);
 
-// Middleware
-app.use(express.json());
-app.use(rateLimiter);
+
+
 // parsers
 app.use(express.json());
 app.use(cookieParser())
 
+// rate limiting
+app.use(rateLimiter);
 
 // --- CSRF hardening for cookie-based auth ---
 // CORS stops cross-site READS; it does not stop a cross-site POST from being sent
 // with cookies. SameSite=Lax blocks most of it, but this is cheap insurance for
 // SameSite=None in production. Non-browser clients (Postman, curl) send no Origin
 // and are unaffected.
+
 
 app.use((req ,res , next) => {
     if(["GET" , "HEAD" , "OPTIONS"
@@ -67,6 +72,17 @@ app.use((req ,res , next) => {
       }
     next();
 })
+
+// Cental control error handler
+app.use((err ,req, res , next) => {
+  
+  console.error("Unhandled error:", err);
+  if(res.headersSent)  return next(err);
+  
+    return res.status(500).json({message: "Internal Server Error"})
+});
+
+
 
 
 // user routes

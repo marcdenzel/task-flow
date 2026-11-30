@@ -52,6 +52,7 @@ const registerUser =  async (req ,res) => {
         }
 
         if(error.code===11000){
+
             return res.status(409).json({
                 message: "User already exist"
             })
@@ -100,10 +101,13 @@ const loginUser = async(req , res) => {
             }
         });
     }catch(e){
+        
+        console.error("Login failed" , e);
+        
         return res.status(500).json({
             message: `Internal Server Error ${e}`
         });
-        console.error("Login failed" , e)
+        
     }
 } 
 

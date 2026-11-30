@@ -12,6 +12,7 @@ const sameSite = (process.env.COOKIE_SAME_SITE || (isProd? "none" : "lax")).toLo
 const cookieOptions = {
     httpOnly: true,
     secure: isProd || sameSite === "none",
+    sameSite,
     path: "/"
      // sent to every API path
     // No maxAge => session cookie: gone when the browser closes.

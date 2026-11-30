@@ -56,7 +56,7 @@ userSchema.methods.comparePassword = async function(password){
 userSchema.set("toJson" ,{
     transform(_doc ,ret){
         delete ret.password;
-        delete ret._v;
+        delete ret.__v;
         return ret;
     }
 });

@@ -42,6 +42,7 @@ const createTask = async(req , res ) => {
             const deadlineDate = new Date(deadline);
 
             const oneHourFromNow = new Date(Date.now() + 60 * 60 * 1000);
+            
 
             if(isNaN(deadlineDate.getTime())){
                 return res.status(400).json({
@@ -54,7 +55,8 @@ const createTask = async(req , res ) => {
                     message: "Deadline must be at least 1 hour from now"
                 })
             }
-
+        
+    
         // startDate is stamped here, never read from req.body.
         const newTask = await task.create({
             taskTitle: taskTitleNorm,
@@ -131,9 +133,11 @@ const updateTask = async (req, res) => {
             })
         }
         
-        const taskToUpdate  = await task.findByIdAndUpdate(
-            req.params.id,
-            ...taskScope(req.user),
+        const taskToUpdate  = await task.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                ...taskScope(req.user)
+            },
             updates,
             {new: true, runValidators: true}
         );
@@ -171,10 +175,11 @@ const updateTask = async (req, res) => {
  const deleteTaskByID = async (req, res) => {
     
     try{
-        const deletedTask = await task.findByIdAndDelete(
-            req.params.id,
-            ...taskScope(req.user)
-        );
+
+        const deletedTask = await task.findByOneAndDelete({
+            _id: req.params.id,
+            ...taskScope(req.user),
+        });
 
         if(!deletedTask){
             return res.status(404).json({
@@ -187,7 +192,7 @@ const updateTask = async (req, res) => {
         });
     }catch(e){
         return res.status(500).json({
-            message: `Internal Server Error ${e}` 
+            message: `Internal Server Error ${e}`
         });
     }
     
