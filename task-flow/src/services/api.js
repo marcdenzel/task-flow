@@ -1,5 +1,6 @@
 import axios from "axios";
 import { emitRateLimit } from "./rateLimitEvents.js";
+import { deleteUserByID } from "../../backend/controllers/user.controller.js";
 
 
 // Relative by default: in dev the Vite proxy forwards /api to Express, so there is
@@ -14,11 +15,16 @@ const api = axios.create({
   },
 });
 
+// 401 from endpoints are expected and must not trigger a global logout
+const AUTH_ENDPOINTS=  ["/users/login", "/users/register", "/users/me"];
+
 // Surface rate-limit responses (429) to the global RateLimited dialog.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    
     const status = error?.response?.status;
+    //handle rate limit
     if (status === 429) {
       const data = error?.response?.data || {};
       const headerRetry = error?.response?.headers?.['retry-after'];
@@ -28,6 +34,18 @@ api.interceptors.response.use(
         retryAfter,
       });
     }
+
+     // A 401 anywhere else means the session died (expired/cleared).
+    // Tell AuthProvider; it clears state and ProtectedRoute redirects.
+
+    const url = error?.config?.url || "";
+    
+    const isAuthEndpoint = AUTH_ENDPOINTS.some((p) => url.includes(p))
+    
+      if(status === 401 && isAuthEndpoint){
+          window.dispatchEvent(new Event("tf:unauthorized"))
+      }
+
     return Promise.reject(error);
   },
 );
@@ -46,3 +64,20 @@ export const taskApi = {
   deleteTask: (id) => api.delete(`/deleteTaskByID/${id}`),
 };
 
+export const usersApi = {
+  // register
+  register: (userData) => api.post("/users/register" , userData),
+  // login
+  login: (credentials) => api.post("/users/login" , credentials),
+  //logout
+  logout: () => api.post("/users/logoutUser"),
+  // me 
+  me: () => api.get("/users/me"),
+  // getAll
+  getAllUser: () => api.get("/users/getAllUsers"),
+  // updateByID
+  updateUserById: (id, userData) => api.patch(`/users/updateUserByID/${id}`, userData),
+  deleteUserById: (id) => api.delete(`/users/deleteUserByID/${id}`)
+
+
+}
