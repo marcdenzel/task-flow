@@ -85,9 +85,9 @@ const register = useCallback( async(payload) => {
 const logout =  useCallback( async() => {
 
     try{
-        
         // clears the http only cookiee
-        await usersApi.logout();        
+        await usersApi.logout();
+            
     }catch{
         //will ignorte the network 401 error
     }finally{
@@ -95,5 +95,32 @@ const logout =  useCallback( async() => {
         setStatus("anonymous")
     }
 })
+
+const value = useMemo(() => ({
+    user,
+    status,
+    authenticated: status === "authenticated",
+    // ui helper only 
+    hasRole: (...roles) => Boolean(user && roles.includes(user.roles)),
+    login, 
+    register,
+    logout,
+    refresh,
+
+}),
+    [user ,status, login, register, logout, refresh]
+);
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+
+// hooking with guard
+
+export function useAuth(){
+    const ctx  = useContext(AuthContext);
     
+        if(!ctx){
+            throw new Error("useAuth must be use in AuthProvider");
+        }
+    return ctx
 }

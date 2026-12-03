@@ -3,6 +3,9 @@
 import AppLayout from './components/AppLayout.jsx';
 import Board from './components/Board.jsx';
 import MyTask from './components/MyTask.jsx';
+import Login from './auth/Login.jsx';
+import Register from './auth/Register.jsx';
+import ProtectedRoute from './auth/ProtectedRoute.jsx';
 
 function App() {
   return (

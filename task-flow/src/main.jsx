@@ -22,6 +22,9 @@ import RateLimitedInterface from './components/RateLimiterUI.jsx'
 import { RateLimitProvider, useRateLimit } from './context/RateLimitContext.jsx'
 import { appTheme, MODE_STORAGE_KEY } from './theme.js'
 import { BrowserRouter } from "react-router"
+import {AuthProvider} from "./auth/AuthContext.js"
+
+
 
 function RateLimitHost() {
   const { state, closeRateLimit } = useRateLimit();
@@ -47,11 +50,12 @@ createRoot(document.getElementById('root')).render(
         disableTransitionOnChange
       >
         <BrowserRouter>
-          <CssBaseline enableColorScheme />
-          <RateLimitProvider>
-            <App />
-            <RateLimitHost />
-          </RateLimitProvider>
+          <AuthProvider>
+            <RateLimitProvider>
+              <App />
+              <RateLimitHost />
+            </RateLimitProvider>
+          </AuthProvider>
         </BrowserRouter>
       </ThemeProvider>
     </StyledEngineProvider>
