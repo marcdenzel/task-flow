@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link as RouterLink, Navigate } from 'react-router';
+import { Link as RouterLink, Navigate , useNavigate} from 'react-router';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -40,7 +40,11 @@ function validate(values) {
   return errors;
 }
 
-function Register({ onAuthenticated }) {
+function Register() {
+  
+  const { register , status  } = useAuth();
+  const navigate  = useNavigate();
+
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -82,8 +86,8 @@ function Register({ onAuthenticated }) {
         password: values.password,
       });
 
-      // TODO: hand `data` (token + user) to your auth storage/context here.
-      onAuthenticated?.(data, false);
+      navigate('/', { replace: true });
+
     } catch (err) {
       const message = err?.response?.data?.message || 'Unable to create your account. Please try again.';
       setFormError(message);

@@ -47,6 +47,7 @@ function Header({
   actions,
   loading = false,
   notificationCount = 0,
+  onLogout
 }) {
   const { colorScheme, setMode } = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -329,9 +330,14 @@ function Header({
             </Typography>
           </Box>
           <Divider />
-          <MenuItem onClick={() => setAnchorEl(null)} dense>
-            <SettingsIcon fontSize="small" sx={{ mr: 1.25, color: 'text.secondary' }} />
-            Settings
+          {/* logoiut */}
+          <MenuItem 
+          onClick={() => {setAnchorEl(null)
+            onLogout?.();}}
+            dense
+            sx={{color: 'error.main'}} 
+          >
+           
           </MenuItem>
           <MenuItem onClick={() => setAnchorEl(null)} dense sx={{ color: 'error.main' }}>
             <LogoutIcon fontSize="small" sx={{ mr: 1.25 }} />

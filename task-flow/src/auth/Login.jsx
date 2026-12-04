@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react';
-import { Link as RouterLink, Navigate } from 'react-router';
+
+import { Link as RouterLink, Navigate, useLocation, useNavigate } from 'react-router';
+
+// material ui components
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -12,8 +15,11 @@ import Typography from '@mui/material/Typography';
 import AuthAlert from './components/AuthAlert.jsx';
 import PasswordField from './components/PasswordField.jsx';
 import AuthLayout from './AuthLayout.jsx';
-import { userApi } from '../services/authApi.js';
-import { isAuthenticated } from './authStatus.js';
+
+// auth
+import { useAuth } from "./AuthContext.js" 
+
+
 
 const emptyValues = { identifier: '', password: '', remember: false };
 
@@ -24,16 +30,25 @@ function validate(values) {
   return errors;
 }
 
-function Login({ onAuthenticated }) {
+function Login() {
+  
+  const {login, status }  = useAuth();
+  
+  const location = useLocation();
+  const navigate = useNavigate();
+
+
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
   const summaryRef = useRef(null);
 
-  if (isAuthenticated()) {
-    return <Navigate to="/" replace />;
-  }
+
+    if(status === 'authenticated'){
+        return  <Navigate to="/" replace/>
+    }
+
 
   const update = (field) => (e) => {
     const next = field === 'remember' ? e.target.checked : e.target.value;
@@ -61,13 +76,15 @@ function Login({ onAuthenticated }) {
     setFormError('');
 
     try {
-      const { data } = await userApi.login({
-        username: values.identifier.trim(),
-        password: values.password,
-      });
 
-      // TODO: hand `data` (token + user) to your auth storage/context here.
-      onAuthenticated?.(data, values.remember);
+      const  { data } = await userApi.login({
+         username: values.identifier.trim(),
+         password:  values.password
+      })
+      // Return the user to the page they originally wanted.
+      const from = location.state?.from?.pathname || '/';
+      navigate(from, {replace: true});
+      
     } catch (err) {
       const message = err?.response?.data?.message || 'Unable to sign in. Please try again.';
       setFormError(message);
