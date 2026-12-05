@@ -10,8 +10,7 @@ import Typography from '@mui/material/Typography';
 import AuthAlert from './components/AuthAlert.jsx';
 import PasswordField from './components/PasswordField.jsx';
 import AuthLayout from './AuthLayout.jsx';
-import { userApi } from '../services/authApi.js';
-import { isAuthenticated } from './authStatus.js';
+import { useAuth } from './AuthContext.jsx';
 
 const emptyValues = {
   username: '',
@@ -51,7 +50,7 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const summaryRef = useRef(null);
 
-  if (isAuthenticated()) {
+  if (status === 'authenticated') {
     return <Navigate to="/" replace />;
   }
 
@@ -80,7 +79,7 @@ function Register() {
     setFormError('');
 
     try {
-      const { data } = await userApi.register({
+      await register({
         username: values.username.trim(),
         email: values.email.trim(),
         password: values.password,

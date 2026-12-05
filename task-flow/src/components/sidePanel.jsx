@@ -1,5 +1,7 @@
 ﻿import { useState } from 'react';
 import { NavLink } from 'react-router';
+
+
 import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
 import Badge from '@mui/material/Badge';
@@ -27,6 +29,11 @@ import {
   DEFAULT_USER,
   DEFAULT_FOOTER_ITEMS,
 } from './navigation/navConfig.js';
+
+// 
+import  { useAuth } from "../auth/AuthContext.jsx";
+
+
 
 function initials(name = '') {
   return name
@@ -75,9 +82,11 @@ function SidePanel({
 }) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down('md'));
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-
+  const { user: currentUser } = useAuth();
   const controlled = open !== undefined;
   const mobileOpen = controlled ? Boolean(open) : uncontrolledOpen;
+
+ 
   const handleClose = () => {
     if (controlled) {
       if (typeof onClose === 'function') onClose();
@@ -85,12 +94,17 @@ function SidePanel({
       setUncontrolledOpen(false);
     }
   };
+  
+  const visibleNav = navItems.filter(
+    (item) => !item.roles || item.roles.includes(currentUser?.role),
+  );
 
   if (loading) {
     return isMobile ? null : <SidePanelSkeleton />;
   }
 
   const drawerContent = (
+  
     <Box
       sx={{
         width: drawerWidth,
@@ -183,7 +197,7 @@ function SidePanel({
         }}
       >
         <List dense disablePadding sx={{ py: 0 }}>
-          {navItems.map((item) => {
+          {visibleNav.map((item) => {
             const Icon = item.icon;
             return (
               <ListItem key={item.id} disablePadding sx={{ mb: 0.5 }}>

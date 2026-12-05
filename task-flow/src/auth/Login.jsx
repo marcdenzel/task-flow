@@ -17,7 +17,7 @@ import PasswordField from './components/PasswordField.jsx';
 import AuthLayout from './AuthLayout.jsx';
 
 // auth
-import { useAuth } from "./AuthContext.js" 
+import { useAuth } from "./AuthContext.jsx"
 
 
 
@@ -76,11 +76,10 @@ function Login() {
     setFormError('');
 
     try {
-
-      const  { data } = await userApi.login({
-         username: values.identifier.trim(),
-         password:  values.password
-      })
+      await login({
+        username: values.identifier.trim(),
+        password: values.password,
+      });
       // Return the user to the page they originally wanted.
       const from = location.state?.from?.pathname || '/';
       navigate(from, {replace: true});

@@ -8,6 +8,7 @@ export const DEFAULT_NAV_ITEMS = [
   { id: 'board', label: 'Board', path: '/', icon: SpaceDashboardIcon },
   { id: 'my-tasks', label: 'My Tasks', path: '/my-tasks', icon: TaskAltIcon },
   { id: 'team', label: 'Team', path: '/team', icon: GroupsIcon },
+  { id: 'users', label: 'Users', path: '/admin/users', icon: GroupsIcon, roles: ['admin'] }
 ];
 
 export const DEFAULT_TEAMS = [

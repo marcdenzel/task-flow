@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { useAuth } from "../auth/AuthContext.js";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { useLocation } from 'react-router';
 import Box from '@mui/material/Box';
-import { DRAWER_WIDTH } from '../theme.js';
 import Header from './Header.jsx';
 import SidePanel from './sidePanel.jsx';
 import PageTransition from './transitions/PageTransition.jsx';
@@ -11,6 +10,7 @@ function titleForPath(pathname) {
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
   if (pathname.startsWith('/team')) return 'Team';
   if (pathname.startsWith('/settings')) return 'Settings';
+  if (pathname.startsWith('/admin/users')) return 'Users';
   return 'Board';
 }
 
@@ -24,7 +24,7 @@ function AppLayout({ children }) {
       <SidePanel open={mobileOpen} onClose={() => setMobileOpen(false)} 
         
         user={{
-          username: user?.username || 'User',
+          name: user?.username || 'User',
           role: user?.role || ''
         }}
         />
@@ -37,7 +37,6 @@ function AppLayout({ children }) {
           minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
-          ml: { md: `${DRAWER_WIDTH}px` },
         }}
       >
         <Header
@@ -45,7 +44,7 @@ function AppLayout({ children }) {
           onMenuClick={() => setMobileOpen((v) => !v)}
           drawerOpen={mobileOpen}
           user={{
-            username: user?.username || 'User',
+            name: user?.username || 'User',
             role: user?.role || '',
             avatarUrl: '',
 

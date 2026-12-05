@@ -20,7 +20,6 @@ import SearchIcon from '@mui/icons-material/Search';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
-import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { HEADER_HEIGHT } from '../theme.js';
 
@@ -65,12 +64,18 @@ function Header({
       <AppBar
         position="sticky"
         elevation={0}
-        sx={{
+        sx={(theme) => ({
           height: HEADER_HEIGHT,
-          bgcolor: (theme) => theme.vars.palette.custom.header,
-          borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
+          mx: { xs: 2, sm: 3 },
+          mt: { xs: 2, sm: 3 },
+          width: 'auto',
+          boxSizing: 'border-box',
+          bgcolor: theme.vars.palette.custom.header,
+          border: `1px solid ${theme.vars.palette.divider}`,
+          borderRadius: 3,
+          boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
           color: 'text.primary',
-        }}
+        })}
       />
     );
   }
@@ -81,11 +86,18 @@ function Header({
       elevation={0}
       sx={(theme) => ({
         height: HEADER_HEIGHT,
+        mx: { xs: 2, sm: 3 },
+        mt: { xs: 2, sm: 3 },
+        width: 'auto',
+        boxSizing: 'border-box',
         bgcolor: theme.vars.palette.custom.header,
         color: theme.vars.palette.text.primary,
-        borderBottom: `1px solid ${theme.vars.palette.divider}`,
+        border: `1px solid ${theme.vars.palette.divider}`,
+        borderRadius: 3,
+        boxShadow: `0 2px 12px ${theme.alpha(theme.vars.palette.text.primary, 0.06)}`,
         zIndex: theme.zIndex.appBar,
         backdropFilter: 'blur(8px)',
+        top: { xs: 8, sm: 12 },
       })}
     >
       <Toolbar
@@ -330,16 +342,14 @@ function Header({
             </Typography>
           </Box>
           <Divider />
-          {/* logoiut */}
-          <MenuItem 
-          onClick={() => {setAnchorEl(null)
-            onLogout?.();}}
+          <MenuItem
+            onClick={() => {
+              setAnchorEl(null);
+              onLogout?.();
+            }}
             dense
-            sx={{color: 'error.main'}} 
+            sx={{ color: 'error.main' }}
           >
-           
-          </MenuItem>
-          <MenuItem onClick={() => setAnchorEl(null)} dense sx={{ color: 'error.main' }}>
             <LogoutIcon fontSize="small" sx={{ mr: 1.25 }} />
             Sign out
           </MenuItem>

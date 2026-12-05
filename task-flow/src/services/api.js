@@ -1,7 +1,5 @@
 import axios from "axios";
 import { emitRateLimit } from "./rateLimitEvents.js";
-import { deleteUserByID } from "../../backend/controllers/user.controller.js";
-
 
 // Relative by default: in dev the Vite proxy forwards /api to Express, so there is
 // no CORS involvement. Set VITE_API_BASE_URL to a full origin (e.g.
@@ -9,7 +7,8 @@ import { deleteUserByID } from "../../backend/controllers/user.controller.js";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 const api = axios.create({
-  baseURL: `${API_BASE_URL}/api/v1/task`,
+  baseURL: `${API_BASE_URL}/api/v1`,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -42,7 +41,7 @@ api.interceptors.response.use(
     
     const isAuthEndpoint = AUTH_ENDPOINTS.some((p) => url.includes(p))
     
-      if(status === 401 && isAuthEndpoint){
+      if(status === 401 && !isAuthEndpoint){
           window.dispatchEvent(new Event("tf:unauthorized"))
       }
 
@@ -52,16 +51,16 @@ api.interceptors.response.use(
 
 export const taskApi = {
   // POST /api/v1/task/createTask
-  createTask: (taskData) => api.post("/createTask", taskData),
+  createTask: (taskData) => api.post("/task/createTask", taskData),
 
   // GET /api/v1/task/getTaskAll
-  getAllTasks: () => api.get("/getTaskAll"),
+  getAllTasks: () => api.get("/task/getTaskAll"),
 
   // PATCH /api/v1/task/updateTask/:id
-  updateTask: (id, taskData) => api.patch(`/updateTask/${id}`, taskData),
+  updateTask: (id, taskData) => api.patch(`/task/updateTask/${id}`, taskData),
 
   // DELETE /api/v1/task/deleteTaskByID/:id
-  deleteTask: (id) => api.delete(`/deleteTaskByID/${id}`),
+  deleteTask: (id) => api.delete(`/task/deleteTaskByID/${id}`),
 };
 
 export const usersApi = {

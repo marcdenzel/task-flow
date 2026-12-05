@@ -20,7 +20,7 @@ const AuthContext = createContext(null);
  *   "authenticated" -> user is set
  *   "anonymous"     -> no valid session
  */
-
+    
 export function AuthProvider({children}){
     const[user, setUser] = useState(null);
     const [status, setStatus] = useState("loading");
@@ -30,32 +30,35 @@ export function AuthProvider({children}){
    * lives in an httpOnly cookie (JS cannot read it).
    */
     
-    const refresh = useCallback(async() => {
-        try{
+    const refresh = useCallback(async () => {
+        try {
             const { data } = await usersApi.me();
-            
+
             setUser(data.user);
             setStatus("authenticated");
 
-                return data.user;
-        }catch(e){
+            return data.user;
+        } catch {
             // 401 expected if theres no session
             setUser(null),
             setStatus("anonymous");
-            
-                return null;
+
+            return null;
         }
-    });
+    }, []);
 
 // Bootstrap once on mount. StrictMode runs this twice in dev; /me is safe to repeat.
 
 useEffect(() => {
-    refresh
+    const bootstrap = async () => {
+        await refresh();
+    };
+    void bootstrap();
 }, [refresh]);
 
 
 useEffect(() =>  {
-    const onUnauthorized = () => {a
+    const onUnauthorized = () => {
         setUser(null),
         setStatus("anonymous")
     }
@@ -64,44 +67,44 @@ useEffect(() =>  {
         return () => window.removeEventListener("tf:unauthorized" , onUnauthorized)
 }, []);
 
-const login = useCallback( async(credentials) => {
+const login = useCallback(async (credentials) => {
     const { data } = await usersApi.login(credentials);
-    
+
     setUser(data.user);
     setStatus("authenticated");
-    
-        return data.user;
-})
 
-const register = useCallback( async(payload) => {
+    return data.user;
+}, []);
+
+const register = useCallback(async (payload) => {
     const { data } = await usersApi.register(payload);
 
     setUser(data.user);
     setStatus("authenticated");
-    
-        return data.user;
-});
 
-const logout =  useCallback( async() => {
+    return data.user;
+}, []);
 
-    try{
+const logout = useCallback(async () => {
+
+    try {
         // clears the http only cookiee
         await usersApi.logout();
-            
-    }catch{
-        //will ignorte the network 401 error
-    }finally{
+
+    } catch {
+        // will ignorte the network 401 error
+    } finally {
         setUser(null);
         setStatus("anonymous")
     }
-})
+}, []);
 
 const value = useMemo(() => ({
     user,
     status,
     authenticated: status === "authenticated",
     // ui helper only 
-    hasRole: (...roles) => Boolean(user && roles.includes(user.roles)),
+    hasRole: (...roles) => Boolean(user && roles.includes(user.role)),
     login, 
     register,
     logout,
@@ -122,5 +125,5 @@ export function useAuth(){
         if(!ctx){
             throw new Error("useAuth must be use in AuthProvider");
         }
-    return ctx
+    return ctx;
 }

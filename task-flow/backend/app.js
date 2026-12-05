@@ -2,7 +2,6 @@
 
 import "./config/env.js";
 
-/* global process */
 import express from "express";
 
 import cors from "cors";
@@ -73,18 +72,6 @@ app.use((req ,res , next) => {
     next();
 })
 
-// Cental control error handler
-app.use((err ,req, res , next) => {
-  
-  console.error("Unhandled error:", err);
-  if(res.headersSent)  return next(err);
-  
-    return res.status(500).json({message: "Internal Server Error"})
-});
-
-
-
-
 // user routes
 app.use("/api/v1/users", userRouter);
 // task routes
@@ -93,5 +80,14 @@ app.use("/api/v1/task" , taskRouter);
 app.use((req, res) => {
     res.status(404).json({message: "Route not found"})
 })
+
+// Cental control error handler
+app.use((err ,req, res , next) => {
+  
+  console.error("Unhandled error:", err);
+  if(res.headersSent)  return next(err);
+  
+    return res.status(500).json({message: "Internal Server Error"})
+});
 
 export default app;
