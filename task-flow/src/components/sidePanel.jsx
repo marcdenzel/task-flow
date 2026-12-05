@@ -1,38 +1,35 @@
-﻿import { useState } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router';
 
 
 import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
-import Badge from '@mui/material/Badge';
 import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Tooltip from '@mui/material/Tooltip';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import CloseIcon from '@mui/icons-material/Close';
-import CircleIcon from '@mui/icons-material/Circle';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { DRAWER_WIDTH } from '../theme.js';
 import SidePanelSkeleton from './skeletons/SidePanelSkeleton.jsx';
 import {
   DEFAULT_NAV_ITEMS,
-  DEFAULT_TEAMS,
-  DEFAULT_ENGINEERS,
   DEFAULT_USER,
-  DEFAULT_FOOTER_ITEMS,
 } from './navigation/navConfig.js';
 
 // 
 import  { useAuth } from "../auth/AuthContext.jsx";
-
+import { useTeams } from "../context/TeamsContext.jsx";
+import { formatRole } from "../utils/formatRole.js";
 
 
 function initials(name = '') {
@@ -70,23 +67,31 @@ function SidePanel({
   open,
   onClose,
   navItems = DEFAULT_NAV_ITEMS,
-  teams = DEFAULT_TEAMS,
-  onlineEngineers = DEFAULT_ENGINEERS,
   activePath, // eslint-disable-line no-unused-vars
   onNavigate,
   user = DEFAULT_USER,
   version = 'v1.4',
-  footerItems = DEFAULT_FOOTER_ITEMS,
   loading = false,
   drawerWidth = DRAWER_WIDTH,
 }) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down('md'));
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, logout } = useAuth();
   const controlled = open !== undefined;
   const mobileOpen = controlled ? Boolean(open) : uncontrolledOpen;
 
- 
+  const { teams: apiTeams, loading: teamsLoading } = useTeams();
+
+  const sortedTeams = useMemo(
+    () =>
+      [...apiTeams].sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', undefined, {
+          sensitivity: 'base',
+        }),
+      ),
+    [apiTeams],
+  );
+
   const handleClose = () => {
     if (controlled) {
       if (typeof onClose === 'function') onClose();
@@ -94,17 +99,23 @@ function SidePanel({
       setUncontrolledOpen(false);
     }
   };
-  
+
   const visibleNav = navItems.filter(
     (item) => !item.roles || item.roles.includes(currentUser?.role),
   );
+
+  // Sidebar profile menu state
+  const [profileAnchorEl, setProfileAnchorEl] = useState(null);
+  const profileMenuOpen = Boolean(profileAnchorEl);
+
+  const displayName = currentUser?.username || user?.name || 'User';
+  const displayRole = currentUser?.role || user?.role || '';
 
   if (loading) {
     return isMobile ? null : <SidePanelSkeleton />;
   }
 
   const drawerContent = (
-  
     <Box
       sx={{
         width: drawerWidth,
@@ -264,175 +275,134 @@ function SidePanel({
 
         <SectionLabel>Teams</SectionLabel>
         <List dense disablePadding>
-          {teams.map((team) => (
-            <ListItem key={team.id} disablePadding sx={{ mb: 0.25 }}>
-              <ListItemButton
-                sx={(theme) => ({
-                  borderRadius: 2,
-                  py: 0.6,
-                  px: 1.25,
-                  color: theme.vars.palette.custom.nameText,
-                  transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                  '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
-                })}
-              >
-                <ListItemIcon sx={{ minWidth: 24 }}>
-                  <Box
+          {teamsLoading ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
+              Loading teams…
+            </Typography>
+          ) : sortedTeams.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
+              No teams yet.
+            </Typography>
+          ) : (
+            sortedTeams.map((team) => {
+              const isAvailable = team.isAvailable !== false;
+              return (
+                <ListItem key={team._id || team.id} disablePadding sx={{ mb: 0.25 }}>
+                  <ListItemButton
                     sx={(theme) => ({
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      bgcolor: theme.vars.palette.custom[team.colorToken] || theme.vars.palette.primary.main,
+                      borderRadius: 2,
+                      py: 0.6,
+                      px: 1.25,
+                      color: theme.vars.palette.custom.nameText,
+                      transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
+                      '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
                     })}
-                  />
-                </ListItemIcon>
-                <ListItemText
-                  primary={team.name}
-                  slotProps={{ primary: { variant: 'body2', sx: { whiteSpace: 'nowrap' } } }}
-                />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-
-        <SectionLabel>Online Engineers</SectionLabel>
-        <List dense disablePadding>
-          {onlineEngineers.map((eng) => {
-            const isOnline = eng.status === 'online';
-            return (
-              <ListItem key={eng.id} disablePadding sx={{ mb: 0.5 }}>
-                <ListItemButton
-                  sx={(theme) => ({
-                    borderRadius: 2,
-                    py: 0.6,
-                    px: 1.25,
-                    color: theme.vars.palette.custom.nameText,
-                    transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                    '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
-                  })}
-                >
-                  <ListItemAvatar sx={{ minWidth: 36 }}>
-                    <Badge
-                      overlap="circular"
-                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                      variant="dot"
-                      sx={{
-                        '& .MuiBadge-badge': {
-                          bgcolor: isOnline
-                            ? (theme) => theme.vars.palette.custom.online
-                            : (theme) => theme.vars.palette.text.disabled,
-                          boxShadow: (theme) => `0 0 0 2px ${theme.vars.palette.custom.sidebar}`,
+                  >
+                    <ListItemIcon sx={{ minWidth: 24 }}>
+                      <Box
+                        sx={(theme) => ({
                           width: 8,
                           height: 8,
-                          minWidth: 8,
                           borderRadius: '50%',
-                        },
-                      }}
-                    >
-                      <Avatar
-                        sx={(theme) => ({
-                          width: 28,
-                          height: 28,
-                          fontSize: 11,
-                          fontWeight: 600,
-                          bgcolor: theme.vars.palette.custom.avatarSoft,
-                          color: theme.vars.palette.custom.avatarSoftText,
+                          bgcolor: isAvailable
+                            ? theme.vars.palette.custom.online
+                            : theme.vars.palette.text.disabled,
                         })}
-                      >
-                        {eng.initials || initials(eng.name)}
-                      </Avatar>
-                    </Badge>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={eng.name}
-                    secondary={eng.role}
-                    slotProps={{ primary: { variant: 'body2', fontWeight: 500, sx: { whiteSpace: 'nowrap' } }, secondary: { variant: 'caption', sx: { whiteSpace: 'nowrap' } } }}
-                  />
-                  {isOnline && (
-                    <Tooltip title="Online">
-                      <CircleIcon sx={{ fontSize: 8, color: (theme) => theme.vars.palette.custom.online, ml: 0.5 }} />
-                    </Tooltip>
-                  )}
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
+                      />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={team.name}
+                      secondary={team.department || 'Unassigned'}
+                      slotProps={{
+                        primary: { variant: 'body2', sx: { whiteSpace: 'nowrap' } },
+                        secondary: { variant: 'caption', sx: { whiteSpace: 'nowrap' } },
+                      }}
+                    />
+                  </ListItemButton>
+                </ListItem>
+              );
+            })
+          )}
         </List>
       </Box>
 
       <Divider sx={{ borderColor: (theme) => theme.vars.palette.divider }} />
 
-      {/* Footer */}
-      <Box sx={{ px: 1.25, py: 1.25 }}>
-        <List dense disablePadding>
-          {footerItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <ListItem key={item.id} disablePadding sx={{ mb: 0.25 }}>
-                <ListItemButton
-                  component={NavLink}
-                  to={item.path}
-                  onClick={() => {
-                    onNavigate?.(item);
-                    if (isMobile) handleClose();
-                  }}
-                  sx={(theme) => ({
-                    borderRadius: 2,
-                    py: 0.6,
-                    px: 1.25,
-                    color: theme.vars.palette.custom.nameText,
-                    transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                    '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
-                  })}
-                >
-                  {Icon ? (
-                    <ListItemIcon sx={{ minWidth: 32, color: 'inherit' }}>
-                      <Icon fontSize="small" />
-                    </ListItemIcon>
-                  ) : null}
-                  <ListItemText primary={item.label} slotProps={{ primary: { variant: 'body2' } }} />
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
-        </List>
-
-        {/* User card */}
-        <Box
+      {/* User card with profile menu */}
+      <Box
+        sx={(theme) => ({
+          mt: 1,
+          p: 1.25,
+          borderRadius: 2,
+          bgcolor: theme.vars.palette.custom.userCard,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+          cursor: 'pointer',
+          transition: theme.transitions.create(['background-color'], { duration: 150 }),
+          '&:hover': { bgcolor: theme.vars.palette.custom.hover },
+        })}
+        onClick={(event) => setProfileAnchorEl(event.currentTarget)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') setProfileAnchorEl(event.currentTarget);
+        }}
+      >
+        <Avatar
           sx={(theme) => ({
-            mt: 1,
-            p: 1.25,
-            borderRadius: 2,
-            bgcolor: theme.vars.palette.custom.userCard,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.25,
-            transition: theme.transitions.create(['background-color'], { duration: 150 }),
-            '&:hover': { bgcolor: theme.vars.palette.custom.hover },
+            width: 32,
+            height: 32,
+            fontSize: 12,
+            fontWeight: 600,
+            bgcolor: theme.vars.palette.custom.avatar,
+            color: '#FFFFFF',
           })}
         >
-          <Avatar
-            sx={(theme) => ({
-              width: 32,
-              height: 32,
-              fontSize: 12,
-              fontWeight: 600,
-              bgcolor: theme.vars.palette.custom.avatar,
-              color: '#FFFFFF',
-            })}
-          >
-            {user.initials || initials(user.name)}
-          </Avatar>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }} noWrap>
-              {user.name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {user.role}
-            </Typography>
-          </Box>
+          {initials(displayName)}
+        </Avatar>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }} noWrap>
+            {displayName}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>
+            {formatRole(displayRole)}
+          </Typography>
         </Box>
       </Box>
+
+      <Menu
+        anchorEl={profileAnchorEl}
+        open={profileMenuOpen}
+        onClose={() => setProfileAnchorEl(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        slotProps={{
+          paper: { sx: { minWidth: 200, mb: 1, borderRadius: 2 } },
+        }}
+      >
+        <Box sx={{ px: 2, py: 1.25 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
+            {displayName}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {formatRole(displayRole)}
+          </Typography>
+        </Box>
+        <Divider />
+        <MenuItem
+          onClick={() => {
+            setProfileAnchorEl(null);
+            handleClose();
+            logout();
+          }}
+          dense
+          sx={{ color: 'error.main' }}
+        >
+          <LogoutIcon fontSize="small" sx={{ mr: 1.25 }} />
+          Sign out
+        </MenuItem>
+      </Menu>
     </Box>
   );
 

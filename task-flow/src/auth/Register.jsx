@@ -121,7 +121,7 @@ function Register() {
           onBlur={handleBlur('username')}
           error={Boolean(errors.username)}
           helperText={errors.username}
-          inputProps={{ minLength: 4 }}
+          slotProps={{ htmlInput: { minLength: 4 } }}
         />
 
         <TextField

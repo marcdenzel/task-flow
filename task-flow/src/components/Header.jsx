@@ -22,6 +22,7 @@ import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { HEADER_HEIGHT } from '../theme.js';
+import { formatRole } from '../utils/formatRole.js';
 
 function initials(name = '') {
   return name
@@ -106,7 +107,9 @@ function Header({
           height: '100%',
           px: { xs: 1.25, sm: 2, md: 2.5 },
           gap: 1,
-          minHeight: HEADER_HEIGHT,
+          minHeight: 0,
+          alignItems: 'center',
+          py: 0.75,
         }}
       >
         {/* Mobile menu */}
@@ -173,7 +176,9 @@ function Header({
                   maxWidth: { md: 420 },
                   ml: { md: 2 },
                   px: 1.5,
-                  py: 0.5,
+                  py: 0,
+                  height: 36,
+                  flexShrink: 0,
                   borderRadius: 2,
                   bgcolor: theme.vars.palette.custom.searchBg,
                   border: `1px solid ${theme.vars.palette.custom.searchBorder}`,
@@ -196,7 +201,7 @@ function Header({
                     color: 'text.primary',
                     '& input::placeholder': { color: 'custom.placeholder', opacity: 1 },
                   }}
-                  inputProps={{ 'aria-label': 'Search' }}
+                  slotProps={{ input: { 'aria-label': 'Search' } }}
                 />
                 <Typography
                   variant="caption"
@@ -247,7 +252,7 @@ function Header({
           }
           sx={{
             display: { xs: 'none', md: 'inline-flex' },
-            height: 24,
+            height: 32,
             fontSize: 11,
             fontWeight: 600,
             bgcolor: (theme) => theme.vars.palette.custom.statusBg,
@@ -338,7 +343,7 @@ function Header({
               {user.name}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {user.role}
+              {formatRole(user.role)}
             </Typography>
           </Box>
           <Divider />
@@ -387,7 +392,7 @@ function Header({
                 placeholder={searchPlaceholder}
                 onChange={(e) => onSearch?.(e.target.value)}
                 sx={{ flex: 1, fontSize: 13 }}
-                inputProps={{ 'aria-label': 'Search' }}
+                slotProps={{ input: { 'aria-label': 'Search' } }}
               />
             </Box>
           </Box>

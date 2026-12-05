@@ -29,9 +29,25 @@ const userSchema  = new Schema({
      },
     role: {
         type: String,
-        enum: ["user", "manager" , "admin"],
-        default: "user"
-    }  
+        enum: ["admin", "engineer", "team_leader", "supervisor"],
+        default: "engineer",
+        trim: true,
+    },
+
+    department: {
+        type: String,
+        trim: true,
+        maxLength: 80,
+        default: "Unassigned",
+    },
+
+    status: {
+        type: String,
+        enum: ["employed", "resigned"],
+        default: "employed",
+        trim: true,
+        lowercase: true,
+    },
 },
     {
         timestamps: true

@@ -73,10 +73,17 @@ export const usersApi = {
   // me 
   me: () => api.get("/users/me"),
   // getAll
-  getAllUser: () => api.get("/users/getAllUsers"),
+  getAllUser: () => api.get("/users/getUsersAll"),
+  // create by admin
+  createUser: (userData) => api.post("/users/createUser", userData),
   // updateByID
   updateUserById: (id, userData) => api.patch(`/users/updateUserByID/${id}`, userData),
   deleteUserById: (id) => api.delete(`/users/deleteUserByID/${id}`)
 
 
 }
+
+export const teamApi = {
+  createTeam: (teamData) => api.post("/team/createTeam", teamData),
+  getAllTeams: () => api.get("/team/getTeamAll"),
+};

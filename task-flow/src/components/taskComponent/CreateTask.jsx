@@ -25,8 +25,26 @@ function CreateTask() {
     e.preventDefault();
 
     const nextErrors = {};
-    if (!task.title.trim()) nextErrors.title = 'Title is required';
-    if (!task.deadline) nextErrors.deadline = 'Deadline is required';
+    const title = task.title.trim();
+    const description = task.description.trim();
+
+    if (!title) {
+      nextErrors.title = 'Title is required';
+    } else if (title.length < 5) {
+      nextErrors.title = 'Title must be at least 5 characters';
+    } else if (title.length > 80) {
+      nextErrors.title = 'Title must be 80 characters or fewer';
+    }
+
+    if (description && description.length < 5) {
+      nextErrors.description = 'Description must be at least 5 characters';
+    } else if (description.length > 80) {
+      nextErrors.description = 'Description must be 80 characters or fewer';
+    }
+
+    if (!task.deadline) {
+      nextErrors.deadline = 'Deadline is required';
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
@@ -39,15 +57,17 @@ function CreateTask() {
 
     try {
       await taskApi.createTask({
-        taskTitle: task.title.trim(),
-        taskDescription: task.description.trim(),
+        taskTitle: title,
+        taskDescription: description || undefined,
         deadline: task.deadline.toDate(),
       });
 
       setTask({ ...emptyTask });
       setFieldErrors({});
-    } catch {
-      setSubmitError('Could not create the task. Please try again.');
+    } catch (err) {
+      setSubmitError(
+        err?.response?.data?.message || 'Could not create the task. Please try again.',
+      );
     } finally {
       setLoading(false);
     }
@@ -95,7 +115,7 @@ function CreateTask() {
         }}
         error={Boolean(fieldErrors.title)}
         helperText={fieldErrors.title}
-        inputProps={{ maxLength: 80 }}
+        slotProps={{ htmlInput: { maxLength: 80 } }}
       />
 
       <TextField
@@ -110,8 +130,11 @@ function CreateTask() {
         value={task.description}
         onChange={(e) => {
           setTask((prev) => ({ ...prev, description: e.target.value }));
+          clearError('description');
         }}
-        inputProps={{ maxLength: 80 }}
+        error={Boolean(fieldErrors.description)}
+        helperText={fieldErrors.description}
+        slotProps={{ htmlInput: { maxLength: 80 } }}
       />
 
       <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -150,7 +173,7 @@ function CreateTask() {
           variant="contained"
           disabled={loading}
         >
-          {loading ? 'Creatingâ€¦' : 'Create'}
+          {loading ? 'Creating…' : 'Create'}
         </Button>
       </Stack>
     </Box>

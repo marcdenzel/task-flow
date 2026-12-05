@@ -114,10 +114,62 @@ const loginUser = async(req , res) => {
 
 
 
+const createUserByAdmin = async (req, res) => {
+    try {
+        const { username, email, password, department, role, status } = req.body;
+
+        if (!username || !email || !password) {
+            return res.status(400).json({ message: "Username, email, and password are required" });
+        }
+
+        const usernameNorm = username.toLowerCase().trim();
+        const emailNorm = email.toLowerCase().trim();
+
+        const existing = await User.findOne({
+            $or: [{ email: emailNorm }, { username: usernameNorm }],
+        });
+
+        if (existing) {
+            return res.status(409).json({ message: "User already exists" });
+        }
+
+        const user = await User.create({
+            username: usernameNorm,
+            email: emailNorm,
+            password,
+            department: department?.trim() || "Unassigned",
+            role: role || "engineer",
+            status: status || "employed",
+        });
+
+        return res.status(201).json({
+            message: "User created successfully",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                role: user.role,
+                department: user.department,
+                status: user.status,
+            },
+        });
+    } catch (error) {
+        if (error.name === "ValidationError") {
+            return res.status(400).json({ message: error.message });
+        }
+        if (error.code === 11000) {
+            return res.status(409).json({ message: "User already exists" });
+        }
+        console.error("createUserByAdmin error:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 const getUsersAll = async(req, res) => {
     
     try{
-        const allUsers = await User.find().select("username email role createdAt");
+        const allUsers = await User.find()
+            .select("username email role department status createdAt");
         
          res.status(200).json(allUsers);
 
@@ -229,4 +281,4 @@ const getCurrentUser = (req, res) => {
     return res.status(200).json({user: req.user})
 }
 
-export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID , logoutUser, getCurrentUser};
+export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID , logoutUser, getCurrentUser, createUserByAdmin};

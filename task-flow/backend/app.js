@@ -12,6 +12,7 @@ import rateLimiter from "./middlewares/rateLimiter.js";
 // Routes
 import userRouter from "./routes/user.routes.js";
 import taskRouter from "./routes/task.route.js";
+import teamRouter from "./routes/team.route.js";
 
 const app = express();
 
@@ -76,6 +77,8 @@ app.use((req ,res , next) => {
 app.use("/api/v1/users", userRouter);
 // task routes
 app.use("/api/v1/task" , taskRouter);
+// team routes
+app.use("/api/v1/team", teamRouter);
 
 app.use((req, res) => {
     res.status(404).json({message: "Route not found"})

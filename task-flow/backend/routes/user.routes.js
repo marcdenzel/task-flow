@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit"
 
 import { registerUser ,  loginUser , getUsersAll ,
      updateUserByID, deleteUserByID, 
-     logoutUser, getCurrentUser} from "../controllers/user.controller.js";
+     logoutUser, getCurrentUser, createUserByAdmin} from "../controllers/user.controller.js";
 
 import { authenticateToken , authorizeRoles, authorizeSelfOrRoles} from "../middlewares/authMiddlewares.js"
 const userRouter = Router();
@@ -25,6 +25,7 @@ userRouter.route('/logoutUser').post(authenticateToken, logoutUser)
 userRouter.route('/me').get(authenticateToken, getCurrentUser);
 
 // admin
+userRouter.route('/createUser').post(authenticateToken, authorizeRoles("admin"), createUserByAdmin);
 userRouter.route('/getUsersAll').get(authenticateToken , authorizeRoles("admin"), getUsersAll);
 
 userRouter.route('/deleteUserByID/:id').delete(authenticateToken, authorizeRoles("admin"),deleteUserByID);

@@ -8,8 +8,7 @@ import PageTransition from './transitions/PageTransition.jsx';
 
 function titleForPath(pathname) {
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
-  if (pathname.startsWith('/team')) return 'Team';
-  if (pathname.startsWith('/settings')) return 'Settings';
+  if (pathname.startsWith('/team')) return 'Teams';
   if (pathname.startsWith('/admin/users')) return 'Users';
   return 'Board';
 }
