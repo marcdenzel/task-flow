@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from "../auth/AuthContext.js";
 import { useLocation } from 'react-router';
 import Box from '@mui/material/Box';
 import { DRAWER_WIDTH } from '../theme.js';
@@ -16,11 +17,20 @@ function titleForPath(pathname) {
 function AppLayout({ children }) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user,  logout } = useAuth();
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
-      <SidePanel open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <SidePanel open={mobileOpen} onClose={() => setMobileOpen(false)} 
+        
+        user={{
+          username: user?.username || 'User',
+          role: user?.role || ''
+        }}
+        />
+
       <Box
+
         component="main"
         sx={{
           flexGrow: 1,
@@ -34,6 +44,13 @@ function AppLayout({ children }) {
           title={titleForPath(location.pathname)}
           onMenuClick={() => setMobileOpen((v) => !v)}
           drawerOpen={mobileOpen}
+          user={{
+            username: user?.username || 'User',
+            role: user?.role || '',
+            avatarUrl: '',
+
+          }}
+          onLogout={logout}
         />
         <Box
           sx={{

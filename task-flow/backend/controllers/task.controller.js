@@ -17,10 +17,12 @@ const createTask = async(req , res ) => {
     try{
         
         const  { taskTitle, taskDescription , deadline} = req.body;
+            
 
         if(!taskTitle ){
             return res.status(400).json({message:  "Task title  required"});
         }
+        
 
         if(!deadline){
             return res.status(400).json({message:  "Task deadline  required"});
@@ -81,6 +83,7 @@ const createTask = async(req , res ) => {
         res.status(500).json({message: "Internal Server Error"});
     }
 }
+
 const getTaskAll = async (req ,res) => {
         try{
            
