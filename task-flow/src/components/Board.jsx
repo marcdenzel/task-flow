@@ -12,6 +12,7 @@ import {
 } from '@dnd-kit/core';
 
 import AddIcon from '@mui/icons-material/Add';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -28,9 +29,12 @@ import {
   TASK_STATUS_COLORS,
   TASK_STATUS_LABELS,
 } from '../utils/taskTime.js';
+import { computeTaskStats } from '../utils/taskStats.js';
+import { canViewAllBoards, canMarkTaskFinished } from '../utils/privileges.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskCard from './taskComponent/TaskCard.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
@@ -97,26 +101,47 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
       </Box>
 
       <Box sx={{ mt: 1 }}>
-        <Button
-          fullWidth
-          variant="outlined"
-          startIcon={<AddIcon />}
-          onClick={() => onAddTask(status)}
-          sx={{
-            justifyContent: 'center',
-            borderStyle: 'dashed',
-            borderColor: 'divider',
-            color: 'text.secondary',
-            '&:hover': {
+        {onAddTask ? (
+          <Button
+            fullWidth
+            variant="outlined"
+            startIcon={<AddIcon />}
+            onClick={() => onAddTask(status)}
+            sx={{
+              justifyContent: 'center',
               borderStyle: 'dashed',
-              borderColor: 'primary.main',
-              color: 'primary.main',
-              bgcolor: 'action.hover',
-            },
-          }}
-        >
-          Add task
-        </Button>
+              borderColor: 'divider',
+              color: 'text.secondary',
+              '&:hover': {
+                borderStyle: 'dashed',
+                borderColor: 'primary.main',
+                color: 'primary.main',
+                bgcolor: 'action.hover',
+              },
+            }}
+          >
+            Add task
+          </Button>
+        ) : (
+          <Button
+            fullWidth
+            variant="outlined"
+            disabled
+            sx={{
+              justifyContent: 'center',
+              borderStyle: 'dashed',
+              borderColor: 'divider',
+              color: 'text.disabled',
+              '&:hover': {
+                borderStyle: 'dashed',
+                borderColor: 'divider',
+                color: 'text.disabled',
+              },
+            }}
+          >
+            Add task
+          </Button>
+        )}
       </Box>
     </Paper>
   );
@@ -124,10 +149,12 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
 
 export default function Board() {
   const { tasks, setTasks, loading, error, refresh } = useTasks();
+  const { user } = useAuth();
 
   const [createState, setCreateState] = useState({ open: false, status: 'to-do' });
   const [detailsTask, setDetailsTask] = useState(null);
   const [moveError, setMoveError] = useState('');
+  const [selectedDepartment, setSelectedDepartment] = useState(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -140,20 +167,39 @@ export default function Board() {
   const closeCreate = () =>
     setCreateState((prev) => ({ ...prev, open: false }));
 
+  // Distinct departments from task owners (admin view filter).
+  const departments = useMemo(() => {
+    const set = new Set();
+    tasks.forEach((t) => {
+      const dept = t.owner?.department || t.department;
+      if (dept) set.add(dept);
+    });
+    return [...set].sort();
+  }, [tasks]);
+
+  const canManageAll = canViewAllBoards(user);
+
+  const filteredTasks = useMemo(() => {
+    if (!selectedDepartment) return tasks;
+    return tasks.filter(
+      (t) => (t.owner?.department || t.department) === selectedDepartment,
+    );
+  }, [tasks, selectedDepartment]);
+
+  const stats = useMemo(() => computeTaskStats(filteredTasks), [filteredTasks]);
+
   const columns = useMemo(() => {
     const grouped = {
       'to-do': [],
       'in-progress': [],
       done: [],
     };
-
-    tasks.forEach((task) => {
+    filteredTasks.forEach((task) => {
       const status = grouped[task.status] ? task.status : 'to-do';
       grouped[status].push(task);
     });
-
     return grouped;
-  }, [tasks]);
+  }, [filteredTasks]);
 
   const handleDragEnd = async ({ active, over }) => {
     if (!over) return;
@@ -163,6 +209,14 @@ export default function Board() {
 
     if (!task || !TASK_STATUSES.includes(nextStatus)) return;
     if (task.status === nextStatus) return;
+
+    // Pre-check so we don't optimistically move a card the user can't finish.
+    if (nextStatus === 'done' && !canMarkTaskFinished(user)) {
+      setMoveError(
+        'Only team leaders, supervisors, or admins can mark a task as finished',
+      );
+      return;
+    }
 
     setMoveError('');
 
@@ -199,6 +253,11 @@ export default function Board() {
     }
   };
 
+  const handleExit = () => {
+    setSelectedDepartment(null);
+    setMoveError('');
+  };
+
   return (
     <Box>
       {loading && tasks.length === 0 && (
@@ -219,17 +278,79 @@ export default function Board() {
         </Alert>
       )}
 
+      {/* Header: exit + department filter */}
+      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+        {selectedDepartment && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+              Department:
+            </Typography>
+            <Chip
+              label={selectedDepartment}
+              color="primary"
+              variant="outlined"
+              onDelete={handleExit}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              sx={{ cursor: 'default' }}
+            />
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={handleExit}
+              startIcon={<ArrowDropDownIcon />}
+            >
+              Exit to all departments
+            </Button>
+          </Box>
+        )}
+        {!selectedDepartment && canManageAll && departments.length > 0 && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+              Filter by department:
+            </Typography>
+            <Chip
+              label="All departments"
+              color="default"
+              onClick={handleExit}
+              sx={{ cursor: 'pointer' }}
+            />
+            {departments.map((dept) => (
+              <Chip
+                key={dept}
+                label={dept}
+                color={selectedDepartment === dept ? 'primary' : 'default'}
+                onClick={() => setSelectedDepartment(dept)}
+                sx={{ cursor: 'pointer' }}
+              />
+            ))}
+          </Box>
+        )}
+      </Box>
+
+      {/* Stats cards */}
+      <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap' }}>
+        <StatCard label="Total" value={stats.total} color="primary" />
+        <StatCard label="Finished" value={stats.finished} color="success" />
+        <StatCard label="Remaining" value={stats.remaining} color="warning" />
+        <StatCard label="Critical (1 day)" value={stats.critical} color="error" />
+        <StatCard label="Warning (3 days)" value={stats.warning} color="warning" />
+      </Stack>
+
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
         <Button variant="outlined" onClick={refresh}>
           Refresh
         </Button>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => openCreate('to-do')}
-        >
-          New Task
-        </Button>
+        {canManageAll && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => openCreate('to-do')}
+          >
+            New Task
+          </Button>
+        )}
       </Stack>
 
       <DndContext
@@ -251,7 +372,7 @@ export default function Board() {
               key={status}
               status={status}
               tasks={columns[status]}
-              onAddTask={openCreate}
+              onAddTask={canManageAll ? openCreate : undefined}
               onOpenDetails={setDetailsTask}
             />
           ))}
@@ -259,14 +380,7 @@ export default function Board() {
 
         {active && (
           <DragOverlay>
-            <Box
-              sx={{
-                width: 300,
-                maxWidth: '90vw',
-                p: 0,
-                transform: CSS.Translate.toString(active.transform),
-              }}
-            >
+            <Box sx={{ width: 300, maxWidth: '90vw', p: 0 }}>
               <TaskCard
                 task={active.data.current?.task}
                 onOpenDetails={() => {}}
@@ -289,5 +403,28 @@ export default function Board() {
         onCreated={refresh}
       />
     </Box>
+  );
+}
+
+function StatCard({ label, value, color }) {
+  return (
+    <Paper
+      variant="outlined"
+      sx={{
+        p: 2,
+        borderRadius: 3,
+        minWidth: 140,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0.5,
+      }}
+    >
+      <Typography variant="body2" color="text.secondary">
+        {label}
+      </Typography>
+      <Typography variant="h5" sx={{ fontWeight: 700, color: `${color}.main` }}>
+        {value}
+      </Typography>
+    </Paper>
   );
 }

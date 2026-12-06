@@ -10,6 +10,8 @@ function titleForPath(pathname) {
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
   if (pathname.startsWith('/team')) return 'Teams';
   if (pathname.startsWith('/admin/users')) return 'Users';
+  if (pathname.startsWith('/admin/audit-logs')) return 'Audit Log';
+  if (pathname.startsWith('/admin/privileges')) return 'Privileges';
   return 'Board';
 }
 

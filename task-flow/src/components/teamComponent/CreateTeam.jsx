@@ -12,8 +12,8 @@ import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
-import { usersApi } from '../../services/api.js';
 import { teamApi } from '../../services/api.js';
+import { userApiExtensions } from '../../services/api.js';
 
 
 export default function CreateTeam({ open, onClose, onCreated }) {
@@ -41,7 +41,7 @@ export default function CreateTeam({ open, onClose, onCreated }) {
     const fetchLeaders = async () => {
       setLoadingLeaders(true);
       try {
-        const { data } = await usersApi.getAllUser();
+        const { data } = await userApiExtensions.getTeamLeaders();
         const all = Array.isArray(data) ? data : [];
         const teamLeaders = all.filter((user) => user.role === 'team_leader');
         setLeaders(teamLeaders);

@@ -4,6 +4,12 @@ import { signAccessToken} from "../utils/jwtUtils.js"
 
 import { setAccessTokenCookie, clearAccessTokenCookie} from "../utils/cookieUtils.js";
 
+import { recordAuditLog } from "../utils/auditLog.js";
+import {
+  effectivePrivileges,
+  PRIVILEGE_KEYS,
+} from "../utils/permissions.js";
+
 const registerUser =  async (req ,res) => {
     
     try{
@@ -39,8 +45,13 @@ const registerUser =  async (req ,res) => {
         //user created
         res.status(201).json({
             message: "Account created successfully",
-            user: { id: user._id, email: user.email, username: user.username,
-                role: user.role
+            user: {
+              id: user._id,
+              email: user.email,
+              username: user.username,
+              role: user.role,
+              department: user.department,
+              privileges: effectivePrivileges(user),
             }
         })
 
@@ -89,7 +100,12 @@ const loginUser = async(req , res) => {
             }
         
         const token = signAccessToken(user);
-        setAccessTokenCookie(res, token)
+        setAccessTokenCookie(res, token);
+
+        void recordAuditLog(req, {
+          action: "login",
+          actor: { id: user._id, username: user.username, role: user.role },
+        });
 
         // password is correct
         res.status(200).json({
@@ -99,6 +115,8 @@ const loginUser = async(req , res) => {
                 username: user.username,
                 email: user.email,
                 role: user.role,
+                department: user.department,
+                privileges: effectivePrivileges(user),
             }
         });
     }catch(e){
@@ -122,6 +140,17 @@ const createUserByAdmin = async (req, res) => {
             return res.status(400).json({ message: "Username, email, and password are required" });
         }
 
+        const requestedRole = String(role || "engineer").toLowerCase().trim();
+
+        if (
+          req.user.role !== "admin" &&
+          !["engineer", "team_leader"].includes(requestedRole)
+        ) {
+          return res.status(403).json({
+            message: "Only an admin can create supervisor or admin accounts",
+          });
+        }
+
         const usernameNorm = username.toLowerCase().trim();
         const emailNorm = email.toLowerCase().trim();
 
@@ -138,9 +167,11 @@ const createUserByAdmin = async (req, res) => {
             email: emailNorm,
             password,
             department: department?.trim() || "Unassigned",
-            role: role || "engineer",
+            role: requestedRole,
             status: status || "employed",
         });
+
+        void recordAuditLog(req, { action: "user_created" });
 
         return res.status(201).json({
             message: "User created successfully",
@@ -151,6 +182,7 @@ const createUserByAdmin = async (req, res) => {
                 role: user.role,
                 department: user.department,
                 status: user.status,
+                privileges: effectivePrivileges(user),
             },
         });
     } catch (error) {
@@ -169,9 +201,15 @@ const getUsersAll = async(req, res) => {
     
     try{
         const allUsers = await User.find()
-            .select("username email role department status createdAt");
-        
-         res.status(200).json(allUsers);
+            .select("username email role department status privileges createdAt")
+            .lean();
+
+         return res.status(200).json(
+            allUsers.map((entry) => ({
+                ...entry,
+                privileges: effectivePrivileges(entry),
+            }))
+         );
 
     }catch(e){
         console.error("Error:" ,e);
@@ -180,6 +218,19 @@ const getUsersAll = async(req, res) => {
         })
     }
 }
+
+const getTeamLeaders = async (req, res) => {
+  try {
+    const leaders = await User.find({ role: "team_leader" })
+      .select("username email role department")
+      .sort({ username: 1 })
+      .lean();
+
+    return res.status(200).json(leaders);
+  } catch {
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
 
 
 const updateUserByID = async (req, res) => {
@@ -202,6 +253,13 @@ const updateUserByID = async (req, res) => {
         if (wantsPrivileged && req.user.role !== "admin") {
             return res.status(403).json({
                 message: "Only an admin can change department, role, or status",
+            });
+        }
+
+        const existingUser = await User.findById(req.params.id);
+        if (!existingUser) {
+            return res.status(404).json({
+                message: `User not found`
             });
         }
 
@@ -236,19 +294,38 @@ const updateUserByID = async (req, res) => {
             })
         }
 
-        // 
-        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("username email role department status createdAt");
-        
-            if(!userToUpdate){
-                return res.status(404).json({
-                    message: `User not found`
-                })
-            }
+        const updateOperation = { $set: updateData };
 
+        // When the role changes, drop stored privilege overrides so they
+        // re-inherit the new role's defaults.
+        if (updateData.role && updateData.role !== existingUser.role) {
+            updateOperation.$unset = Object.fromEntries(
+                PRIVILEGE_KEYS.map((key) => [`privileges.${key}`, ""]),
+            );
+        }
+
+        const userToUpdate = await User.findByIdAndUpdate(
+            req.params.id,
+            updateOperation,
+            { new: true, runValidators: true },
+        ).select("username email role department status privileges createdAt");
+
+        if (!userToUpdate) {
+            return res.status(404).json({
+                message: `User not found`
+            });
+        }
+
+        void recordAuditLog(req, { action: "user_updated" });
+
+        const updated = userToUpdate.toObject();
         res.status(200).json({
             message: "User updated successfully",
-           userToUpdate
-        })
+            userToUpdate: {
+                ...updated,
+                privileges: effectivePrivileges(userToUpdate),
+            },
+        });
         
     }catch(e){
         if(e.name === "CastError"){
@@ -286,6 +363,8 @@ const deleteUserByID = async(req, res) => {
                 });
             }
 
+        void recordAuditLog(req, { action: "user_deleted" });
+
         return res.status(200).json({
             message: "User successfully deleted"
         });
@@ -299,6 +378,7 @@ const deleteUserByID = async(req, res) => {
 }
 
 const logoutUser = (req ,res ) => {
+    void recordAuditLog(req, { action: "logout" });
     clearAccessTokenCookie(res);
     return res.status(200).json({message: "Logged out"})
 }
@@ -308,4 +388,63 @@ const getCurrentUser = (req, res) => {
     return res.status(200).json({user: req.user})
 }
 
-export { registerUser ,loginUser , getUsersAll , updateUserByID, deleteUserByID , logoutUser, getCurrentUser, createUserByAdmin};
+const updatePrivilegesByID = async (req, res) => {
+  try {
+    const existingUser = await User.findById(req.params.id);
+    if (!existingUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (existingUser.role === "admin") {
+      return res.status(400).json({
+        message: "Admin privileges cannot be changed",
+      });
+    }
+
+    const incoming =
+      req.body?.privileges && typeof req.body.privileges === "object"
+        ? req.body.privileges
+        : req.body || {};
+
+    const updates = {};
+    for (const key of PRIVILEGE_KEYS) {
+      if (typeof incoming[key] === "boolean") {
+        updates[`privileges.${key}`] = incoming[key];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        message: "Provide at least one privilege boolean",
+      });
+    }
+
+    const userToUpdate = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: updates },
+      { new: true, runValidators: true },
+    ).select("username email role department status privileges createdAt");
+
+    if (!userToUpdate) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    void recordAuditLog(req, { action: "privileges_updated" });
+
+    return res.status(200).json({
+      message: "Privileges updated successfully",
+      userToUpdate: {
+        ...userToUpdate.toObject(),
+        privileges: effectivePrivileges(userToUpdate),
+      },
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({ message: "Invalid user ID format" });
+    }
+    console.error("updatePrivilegesByID failed:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export { registerUser ,loginUser , getUsersAll , getTeamLeaders, updateUserByID, deleteUserByID , logoutUser, getCurrentUser, createUserByAdmin, updatePrivilegesByID};

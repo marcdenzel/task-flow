@@ -1,5 +1,6 @@
 import { Team } from "../model/team.model.js";
 import { User } from "../model/user.model.js";
+import { recordAuditLog } from "../utils/auditLog.js";
 
 const createTeam = async (req, res) => {
     try {
@@ -32,6 +33,8 @@ const createTeam = async (req, res) => {
         });
 
         const populated = await team.populate("leader", "username email role department");
+
+        void recordAuditLog(req, { action: "team_created" });
 
         return res.status(201).json({
             message: "Team created successfully",

@@ -48,6 +48,13 @@ const userSchema  = new Schema({
         trim: true,
         lowercase: true,
     },
+
+    privileges: {
+        viewAllBoards: { type: Boolean },
+        createTeams: { type: Boolean },
+        createUsers: { type: Boolean },
+        markTaskDone: { type: Boolean },
+    },
 },
     {
         timestamps: true

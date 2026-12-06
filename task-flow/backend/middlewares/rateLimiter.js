@@ -12,11 +12,14 @@ const rateLimiter = async (req, res, next) => {
     const key = req.ip || (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "global";
 
     try{
-        const { success } = await rateLimit.limit(key);
+        const { success, reset } = await rateLimit.limit(key);
 
         if(!success){
+            const retryAfter = Math.max(0, Math.ceil((reset - Date.now()) / 1000));
+            res.set("Retry-After", String(retryAfter));
             return res.status(429).json({
-                message: "Too many requests, please try again later"
+                message: "Too many requests, please try again later",
+                retryAfter,
             })
         }
         next();

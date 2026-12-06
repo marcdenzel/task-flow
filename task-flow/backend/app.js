@@ -13,6 +13,7 @@ import rateLimiter from "./middlewares/rateLimiter.js";
 import userRouter from "./routes/user.routes.js";
 import taskRouter from "./routes/task.route.js";
 import teamRouter from "./routes/team.route.js";
+import auditLogRouter from "./routes/auditLog.route.js";
 
 const app = express();
 
@@ -79,6 +80,8 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/task" , taskRouter);
 // team routes
 app.use("/api/v1/team", teamRouter);
+// audit log routes (admin only)
+app.use("/api/v1/audit-logs", auditLogRouter);
 
 app.use((req, res) => {
     res.status(404).json({message: "Route not found"})

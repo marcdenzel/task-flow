@@ -1,13 +1,32 @@
 import { task, TASK_STATUSES } from "../model/task.model.js";
+import { User } from "../model/user.model.js";
+import { recordAuditLog } from "../utils/auditLog.js";
 
 // task scope
-// the admin get all the task or see all
-function taskScope(user) {
-  if (user.role === "admin") {
+// the admin (or anyone granted viewAllBoards) sees everything;
+// supervisors and team leaders see their own department's tasks;
+// everyone else sees only their own tasks.
+async function taskScope(user) {
+  if (user.role === "admin" || user.privileges?.viewAllBoards) {
     return {};
   }
-  // return the owner id or the owner task
+
+  if (
+    (user.role === "supervisor" || user.role === "team_leader") &&
+    user.department
+  ) {
+    const departmentUserIds = await User.find({
+      department: user.department,
+    }).distinct("_id");
+
+    return { owner: { $in: departmentUserIds } };
+  }
+
   return { owner: user.id };
+}
+
+function canMarkFinished(user) {
+  return user.role === "admin" || Boolean(user.privileges?.markTaskDone);
 }
 
 const createTask = async (req, res) => {
@@ -28,6 +47,13 @@ const createTask = async (req, res) => {
 
     if (!TASK_STATUSES.includes(normalizedStatus)) {
       return res.status(400).json({ message: "Invalid task status" });
+    }
+
+    if (normalizedStatus === "done" && !canMarkFinished(req.user)) {
+      return res.status(403).json({
+        message:
+          "Only team leaders, supervisors, or admins can mark a task as finished",
+      });
     }
 
     const taskTitleNorm = taskTitle.toLowerCase().trim();
@@ -89,19 +115,24 @@ const createTask = async (req, res) => {
         checkpoints: newTask.checkpoints,
       },
     });
-  } catch (e) {
-    console.log("Error: ", e);
 
-    if (e.name === "ValidationError") {
-      return res.status(400).json({ message: e.message });
+    void recordAuditLog(req, { action: "task_created" });
+  } catch (e) {
+      console.log("Error: ", e);
+
+      if (e.name === "ValidationError") {
+        return res.status(400).json({ message: e.message });
+      }
+      res.status(500).json({ message: "Internal Server Error" });
     }
-    res.status(500).json({ message: "Internal Server Error" });
-  }
-};
+  };
 
 const getTaskAll = async (req, res) => {
   try {
-    const allTask = await task.find(taskScope(req.user)).sort({ createdAt: -1 });
+    const allTask = await task
+      .find(await taskScope(req.user))
+      .populate("owner", "username department role")
+      .sort({ createdAt: -1 });
 
     res.status(200).json(allTask);
   } catch (e) {
@@ -149,7 +180,7 @@ const updateTask = async (req, res) => {
 
     const existingTask = await task.findOne({
       _id: req.params.id,
-      ...taskScope(req.user),
+      ...(await taskScope(req.user)),
     });
 
     if (!existingTask) {
@@ -163,6 +194,17 @@ const updateTask = async (req, res) => {
       updates.status !== existingTask.status &&
       TASK_STATUSES.includes(updates.status)
     ) {
+      if (
+        updates.status === "done" &&
+        existingTask.status !== "done" &&
+        !canMarkFinished(req.user)
+      ) {
+        return res.status(403).json({
+          message:
+            "Only team leaders, supervisors, or admins can mark a task as finished",
+        });
+      }
+
       const changedAt = new Date();
       const checkpoints = existingTask.checkpoints || [];
       const lastCheckpoint =
@@ -186,6 +228,12 @@ const updateTask = async (req, res) => {
 
     existingTask.set(updates);
     const taskToUpdate = await existingTask.save();
+
+    await taskToUpdate.populate("owner", "username department role");
+
+    void recordAuditLog(req, {
+      action: updates.status ? `task_status_${updates.status}` : "task_updated",
+    });
 
     return res.status(200).json({
       message: "Task updated successfully",
@@ -213,9 +261,9 @@ const updateTask = async (req, res) => {
 
 const deleteTaskByID = async (req, res) => {
   try {
-    const deletedTask = await task.findByOneAndDelete({
+    const deletedTask = await task.findOneAndDelete({
       _id: req.params.id,
-      ...taskScope(req.user),
+      ...(await taskScope(req.user)),
     });
 
     if (!deletedTask) {
@@ -223,6 +271,8 @@ const deleteTaskByID = async (req, res) => {
         message: "Task not found",
       });
     }
+
+    void recordAuditLog(req, { action: "task_deleted" });
 
     return res.status(200).json({
       message: "Task deleted successfully",

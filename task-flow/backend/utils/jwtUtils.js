@@ -10,7 +10,7 @@ const JWT_SECRET = process.env.JWT_SUPER_DUPER_SECRET_KEY;
         throw new Error("JWT_SECRET must be set atleast 32char long")
     }
 
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ||  "15m"
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ||  "30m"
 
 
 // Sign a short-lived access token for a user document.

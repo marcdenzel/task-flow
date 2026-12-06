@@ -3,12 +3,16 @@ import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import { useAuth } from "./AuthContext.jsx";
+import { effectivePrivileges } from "../utils/privileges.js";
 
 /**
  * Route guard.
+ *
+ * `roles`   — any listed role grants access (OR).
+ * `privileges` — any listed effective privilege grants access (OR).
+ * When both are provided, access is granted if either matches.
  */
- function ProtectedRoute({ roles }) {
-
+function ProtectedRoute({ roles, privileges, redirectTo = "/" }) {
   const { status, user } = useAuth();
   const location = useLocation();
 
@@ -24,8 +28,17 @@ import { useAuth } from "./AuthContext.jsx";
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (roles?.length && !roles.includes(user.role)) {
-    return <Navigate to="/" replace />;
+  const granted = effectivePrivileges(user);
+
+  const hasRoles = Boolean(roles?.length);
+  const hasPrivileges = Boolean(privileges?.length);
+  const roleOk = hasRoles && roles.includes(user.role);
+  const privilegeOk =
+    hasPrivileges && privileges.some((key) => Boolean(granted[key]));
+
+  if (hasRoles || hasPrivileges) {
+    const allowed = roleOk || privilegeOk;
+    if (!allowed) return <Navigate to={redirectTo} replace />;
   }
 
   return <Outlet />;

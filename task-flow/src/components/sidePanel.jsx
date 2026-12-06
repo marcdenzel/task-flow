@@ -30,6 +30,7 @@ import {
 import  { useAuth } from "../auth/AuthContext.jsx";
 import { useTeams } from "../context/TeamsContext.jsx";
 import { formatRole } from "../utils/formatRole.js";
+import { effectivePrivileges } from "../utils/privileges.js";
 
 
 function initials(name = '') {
@@ -100,8 +101,12 @@ function SidePanel({
     }
   };
 
+  const granted = effectivePrivileges(currentUser);
+
   const visibleNav = navItems.filter(
-    (item) => !item.roles || item.roles.includes(currentUser?.role),
+    (item) =>
+      (!item.roles || item.roles.includes(currentUser?.role)) &&
+      (!item.privileges || item.privileges.some((p) => Boolean(granted[p]))),
   );
 
   // Sidebar profile menu state

@@ -87,3 +87,13 @@ export const teamApi = {
   createTeam: (teamData) => api.post("/team/createTeam", teamData),
   getAllTeams: () => api.get("/team/getTeamAll"),
 };
+
+export const auditLogApi = {
+  getAll: (params = {}) => api.get("/audit-logs", { params }),
+};
+
+export const userApiExtensions = {
+  getTeamLeaders: () => api.get("/users/getTeamLeaders"),
+  updateUserPrivileges: (id, privileges) =>
+    api.patch(`/users/updatePrivileges/${id}`, { privileges }),
+};

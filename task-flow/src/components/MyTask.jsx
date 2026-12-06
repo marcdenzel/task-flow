@@ -16,7 +16,9 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 
+import { useAuth } from '../auth/AuthContext.jsx';
 import { useTasks } from '../hooks/useTasks.js';
+import { taskApi } from '../services/api.js';
 import {
   formatDuration,
   formatTaskDate,
@@ -24,14 +26,35 @@ import {
   TASK_STATUS_COLORS,
   TASK_STATUS_LABELS,
 } from '../utils/taskTime.js';
+import { canMarkTaskFinished } from '../utils/privileges.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 
 function MyTask() {
+  const { user } = useAuth();
   const { tasks, loading, error, refresh } = useTasks({ mine: true });
 
+  const canFinish = canMarkTaskFinished(user);
   const [createOpen, setCreateOpen] = useState(false);
   const [detailsTask, setDetailsTask] = useState(null);
+  const [finishingId, setFinishingId] = useState(null);
+  const [actionError, setActionError] = useState('');
+
+  const handleMarkDone = async (task) => {
+    const id = task._id || task.id;
+    setActionError('');
+    setFinishingId(id);
+    try {
+      await taskApi.updateTask(id, { status: 'done' });
+      await refresh();
+    } catch (err) {
+      setActionError(
+        err?.response?.data?.message || 'Could not mark the task as finished',
+      );
+    } finally {
+      setFinishingId(null);
+    }
+  };
 
   return (
     <Box>
@@ -64,6 +87,8 @@ function MyTask() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
+      {actionError && <Alert severity="error" sx={{ mb: 2 }}>{actionError}</Alert>}
+
       {loading && tasks.length === 0 && (
         <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
           <CircularProgress />
@@ -72,7 +97,7 @@ function MyTask() {
 
       {(!loading && tasks.length === 0) && (
         <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 3, my: 2 }}>
-          <Typography variant="h6">No tasks yet</Typography>
+          <Typography variant="h6">No task left.</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
             Create your first task to get started.
           </Typography>
@@ -99,6 +124,9 @@ function MyTask() {
                   <TableCell sx={{ fontWeight: 700 }}>Deadline</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Time in status</TableCell>
                   <TableCell sx={{ fontWeight: 700, align: 'center' }}>Details</TableCell>
+                  {canFinish && (
+                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Action</TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -140,6 +168,23 @@ function MyTask() {
                           View
                         </Button>
                       </TableCell>
+                      {canFinish && (
+                        <TableCell align="center">
+                          {task.status === 'done' ? (
+                            <Chip size="small" label="Done" color="success" />
+                          ) : (
+                            <Button
+                              size="small"
+                              variant="contained"
+                              onClick={() => handleMarkDone(task)}
+                              disabled={finishingId === task._id || task.id}
+                              sx={{ px: 0.75 }}
+                            >
+                              {finishingId === task._id || task.id ? '…' : 'Mark done'}
+                            </Button>
+                          )}
+                        </TableCell>
+                      )}
                     </TableRow>
                   );
                 })}

@@ -1,6 +1,7 @@
 import { User } from "../model/user.model.js";
 import { verifyAccessToken } from "../utils/jwtUtils.js";
 import { ACCESS_TOKEN_COOKIE } from "../utils/cookieUtils.js";
+import { effectivePrivileges } from "../utils/permissions.js";
 
 
 
@@ -32,7 +33,7 @@ export async function authenticateToken(req, res, next){
     //  Re-read the user from the DB.
     //    WHY: the `role` inside the JWT is a snapshot. If you demote an admin,
     //    their old token still says "admin" until it expires. Loading from the
-        const user  = await User.findById(payload.sub).select("username email role")
+        const user  = await User.findById(payload.sub).select("username email role department privileges")
         
         if(!user){
             return res.status(401).json({message: "Account no longer exists"})
@@ -44,6 +45,8 @@ export async function authenticateToken(req, res, next){
             username: user.username,
             email: user.email,
             role: user.role,
+            department: user.department || "Unassigned",
+            privileges: effectivePrivileges(user),
         }
         return next();
    }catch(error){
@@ -76,7 +79,7 @@ export async function optionalAuthenticateToken(req, res, next) {
     }
 
     const user = await User.findById(payload.sub).select(
-      "username email role",
+      "username email role department privileges",
     );
 
     req.user = user
@@ -85,6 +88,8 @@ export async function optionalAuthenticateToken(req, res, next) {
           username: user.username,
           email: user.email,
           role: user.role,
+          department: user.department || "Unassigned",
+          privileges: effectivePrivileges(user),
         }
       : null;
 
@@ -107,7 +112,7 @@ export function authorizeRoles(...allowedRoles) {
     }
 
     if(!allowedRoles.includes(req.user.role)){
-        return res.status(401).json({
+        return res.status(403).json({
             message: "Insufficient permissions"
         })
     }
@@ -130,4 +135,25 @@ export function authorizeSelfOrRoles(...allowedRoles){
         
             return res.status(403).json({message: "Insufficient Permission"})
     }
+}
+
+export function authorizePrivilege(...privileges) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    if (req.user.role === "admin") return next();
+
+    const granted = req.user.privileges || effectivePrivileges(req.user);
+    const allowed = privileges.some((privilege) => Boolean(granted[privilege]));
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: `Requires one of these privileges: ${privileges.join(", ")}`,
+      });
+    }
+
+    return next();
+  };
 }

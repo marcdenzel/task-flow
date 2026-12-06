@@ -8,7 +8,7 @@ dotenv.config();
 
 const rateLimit = new Ratelimit({
     redis: Redis.fromEnv(),
-    limiter: Ratelimit.slidingWindow(10, "10 s")
+    limiter: Ratelimit.slidingWindow(30, "5 m")
 });
 
 export default rateLimit;
