@@ -5,7 +5,7 @@ import { registerUser ,  loginUser , getUsersAll ,
      updateUserByID, deleteUserByID, 
      logoutUser, getCurrentUser, createUserByAdmin} from "../controllers/user.controller.js";
 
-import { authenticateToken , authorizeRoles, authorizeSelfOrRoles} from "../middlewares/authMiddlewares.js"
+import { authenticateToken , authorizeRoles, authorizeSelfOrRoles, optionalAuthenticateToken } from "../middlewares/authMiddlewares.js"
 const userRouter = Router();
 
 // rate limiter for the login
@@ -22,7 +22,7 @@ userRouter.route('/login').post(loginLimiter, loginUser);
 
 // authenticated users
 userRouter.route('/logoutUser').post(authenticateToken, logoutUser)
-userRouter.route('/me').get(authenticateToken, getCurrentUser);
+userRouter.route('/me').get(optionalAuthenticateToken, getCurrentUser);
 
 // admin
 userRouter.route('/createUser').post(authenticateToken, authorizeRoles("admin"), createUserByAdmin);

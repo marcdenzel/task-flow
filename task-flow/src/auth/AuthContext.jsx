@@ -34,10 +34,16 @@ export function AuthProvider({children}){
         try {
             const { data } = await usersApi.me();
 
-            setUser(data.user);
-            setStatus("authenticated");
+            if (data?.user) {
+                setUser(data.user);
+                setStatus("authenticated");
+                return data.user;
+            }
 
-            return data.user;
+            // Anonymous session — no 401 noise in the console.
+            setUser(null);
+            setStatus("anonymous");
+            return null;
         } catch {
             // 401 expected if theres no session
             setUser(null),

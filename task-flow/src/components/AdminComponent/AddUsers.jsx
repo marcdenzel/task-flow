@@ -13,21 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../../services/api.js';
-
-
-const ROLE_OPTIONS = [
-  { value: 'engineer', label: 'Engineer' },
-  { value: 'team_leader', label: 'Team Leader' },
-  { value: 'supervisor', label: 'Supervisor' },
-  { value: 'admin', label: 'Admin' },
-];
-
-const STATUS_OPTIONS = [
-  { value: 'employed', label: 'Employed' },
-  { value: 'resigned', label: 'Resigned' },
-];
-
-
+import { ROLE_OPTIONS, STATUS_OPTIONS } from './userOptions.js';
 export default function CreateUserDialog({ open, onClose, onCreated }) {
   const [form, setForm] = useState({
     username: '',

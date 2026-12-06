@@ -3,6 +3,7 @@ import {
 } from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -22,22 +23,24 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../../services/api.js';
-import { useAuth } from '../../auth/AuthContext.jsx';
 import { formatRole, roleRank } from '../../utils/formatRole.js';
 import CreateUserDialog from './AddUsers.jsx';
+import EditUserDialog from './EditUser.jsx';
 
 
 function AdminUsers() {
-  useAuth();
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [sortBy, setSortBy] = useState('role');
   const [createOpen, setCreateOpen] = useState(false);
+  const [editUser, setEditUser] = useState(null);
 
   const loadUsers = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
       const { data } = await usersApi.getAllUser();
       setUsers(Array.isArray(data) ? data : []);
@@ -173,17 +176,33 @@ function AdminUsers() {
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {visibleUsers.map((u) => (
-                  <TableRow key={u._id} hover sx={{ cursor: 'pointer' }}>
+                  <TableRow key={u._id} hover>
                     <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
                       {u.username}
                     </TableCell>
                     <TableCell sx={{ minWidth: 0 }}>
                       {u.department || 'Unassigned'}
+                    </TableCell>
+                    <TableCell sx={{ minWidth: 0 }}>
+                      <Chip
+                        size="small"
+                        label={formatRole(u.role)}
+                        color={
+                          u.role === 'admin'
+                            ? 'primary'
+                            : u.role === 'team_leader'
+                              ? 'secondary'
+                              : 'default'
+                        }
+                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
+                      />
                     </TableCell>
                     <TableCell>
                       <Chip
@@ -194,8 +213,18 @@ function AdminUsers() {
                             ? 'default'
                             : 'success'
                         }
-                        sx={{ textTransform: 'capitalize' }}
+                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
                       />
+                    </TableCell>
+                    <TableCell align="center">
+                      <Button
+                        size="small"
+                        startIcon={<EditIcon fontSize="small" />}
+                        onClick={() => setEditUser(u)}
+                        sx={{ px: 0.75 }}
+                      >
+                        Edit
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -223,6 +252,19 @@ function AdminUsers() {
         onClose={() => setCreateOpen(false)}
         onCreated={handleCreated}
       />
+
+      {editUser && (
+        <EditUserDialog
+          key={editUser._id || editUser.id}
+          open
+          user={editUser}
+          onClose={() => setEditUser(null)}
+          onUpdated={() => {
+            setEditUser(null);
+            loadUsers();
+          }}
+        />
+      )}
     </Box>
   );
 }

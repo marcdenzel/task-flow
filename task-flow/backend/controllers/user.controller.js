@@ -192,7 +192,19 @@ const updateUserByID = async (req, res) => {
             })
         }
         // to prevent mass assigment
-        const { username , email} = req.body;
+        const { username , email, department, role, status } = req.body;
+
+        const privilegedFields = ["department", "role", "status"];
+        const wantsPrivileged = privilegedFields.some(
+            (field) => req.body[field] !== undefined,
+        );
+
+        if (wantsPrivileged && req.user.role !== "admin") {
+            return res.status(403).json({
+                message: "Only an admin can change department, role, or status",
+            });
+        }
+
         const updateData = {};
 
         if(username){
@@ -202,15 +214,30 @@ const updateUserByID = async (req, res) => {
             updateData.email = email.toLowerCase().trim();
         }
 
+        if (department !== undefined) {
+            updateData.department =
+                typeof department === "string" && department.trim()
+                    ? department.trim()
+                    : "Unassigned";
+        }
+
+        if (role !== undefined) {
+            updateData.role = String(role).toLowerCase().trim();
+        }
+
+        if (status !== undefined) {
+            updateData.status = String(status).toLowerCase().trim();
+        }
+
         // check the keys if it been updated
         if(Object.keys(updateData).length === 0){
             return res.status(400).json({
-                message: `Only username and email can be updated here`
+                message: `Only username, email, department, role, and status can be updated here`
             })
         }
 
         // 
-        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("username email role createdAt");
+        const userToUpdate = await User.findByIdAndUpdate(req.params.id , updateData, {new: true , runValidators: true}).select("username email role department status createdAt");
         
             if(!userToUpdate){
                 return res.status(404).json({

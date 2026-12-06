@@ -52,6 +52,49 @@ export async function authenticateToken(req, res, next){
    }
 }
 
+export async function optionalAuthenticateToken(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+
+    const bearer = header.startsWith("Bearer ")
+      ? header.slice(7).trim()
+      : null;
+
+    const token = req.cookies?.[ACCESS_TOKEN_COOKIE] || bearer;
+
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    let payload;
+    try {
+      payload = verifyAccessToken(token);
+    } catch {
+      req.user = null;
+      return next();
+    }
+
+    const user = await User.findById(payload.sub).select(
+      "username email role",
+    );
+
+    req.user = user
+      ? {
+          id: user._id.toString(),
+          username: user.username,
+          email: user.email,
+          role: user.role,
+        }
+      : null;
+
+    return next();
+  } catch (error) {
+    // DB outage is 500 the bug sometimes mask it as 401 that look like a bad credentials
+    return next(error);
+  }
+}
+
 export function authorizeRoles(...allowedRoles) {
 
   return (req, res, next) => {
