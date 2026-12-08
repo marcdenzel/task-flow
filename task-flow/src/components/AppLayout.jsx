@@ -1,10 +1,11 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLocation } from 'react-router';
 import Box from '@mui/material/Box';
 import Header from './Header.jsx';
 import SidePanel from './sidePanel.jsx';
 import PageTransition from './transitions/PageTransition.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 
 function titleForPath(pathname) {
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
@@ -60,7 +61,9 @@ function AppLayout({ children }) {
             overflow: 'auto',
           }}
         >
-          <PageTransition>{children}</PageTransition>
+          <ErrorBoundary>
+            <PageTransition>{children}</PageTransition>
+          </ErrorBoundary>
         </Box>
       </Box>
     </Box>

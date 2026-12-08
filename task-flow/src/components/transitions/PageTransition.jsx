@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
@@ -34,16 +34,31 @@ function PageTransition({ children, mode = 'fade', timeout, keyProp }) {
 
   if (mode === 'slide') {
     return (
-      <Slide key={nodeKey} direction="up" in mountOnEnter unmountOnExit timeout={t}>
-        <Box sx={{ width: '100%' }}>{children}</Box>
-      </Slide>
+      <Box key={nodeKey} sx={{ width: '100%' }}>
+        <Slide
+          direction="up"
+          in
+          mountOnEnter
+          unmountOnExit
+          timeout={t}
+        >
+          {children}
+        </Slide>
+      </Box>
     );
   }
 
   return (
-    <Fade key={nodeKey} in timeout={t}>
-      <Box sx={{ width: '100%' }}>{children}</Box>
-    </Fade>
+    <Box key={nodeKey} sx={{ width: '100%' }}>
+      <Fade
+        in
+        mountOnEnter
+        unmountOnExit
+        timeout={t}
+      >
+        {children}
+      </Fade>
+    </Box>
   );
 }
 

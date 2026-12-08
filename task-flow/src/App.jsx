@@ -18,7 +18,6 @@ function App() {
       <Route path="/register" element={<Register />} />
 
       <Route element={<ProtectedRoute />}>
-        {/* Board is admin-only by default; viewAllBoards privilege grants access. */}
         <Route
           path="/"
           element={
