@@ -22,8 +22,8 @@ export default class ErrorBoundary extends Component {
           <Alert severity="error" sx={{ mb: 2, maxWidth: 400 }}>
             Something went wrong on this page.
           </Alert>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 300 }}>
-            {this.state.error}
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 360 }}>
+            Something went wrong while loading this page. Please try again.
           </Typography>
           <Button variant="outlined" onClick={() => window.location.reload()}>
             Reload page

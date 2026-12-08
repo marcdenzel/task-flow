@@ -103,11 +103,18 @@ function SidePanel({
 
   const granted = effectivePrivileges(currentUser);
 
-  const visibleNav = navItems.filter(
-    (item) =>
-      (!item.roles || item.roles.includes(currentUser?.role)) &&
-      (!item.privileges || item.privileges.some((p) => Boolean(granted[p]))),
-  );
+  const visibleNav = navItems.filter((item) => {
+    const hasRoles = Boolean(item.roles?.length);
+    const hasPrivileges = Boolean(item.privileges?.length);
+
+    if (!hasRoles && !hasPrivileges) return true;
+
+    const roleOk = hasRoles && item.roles.includes(currentUser?.role);
+    const privilegeOk =
+      hasPrivileges && item.privileges.some((p) => Boolean(granted[p]));
+
+    return roleOk || privilegeOk;
+  });
 
   // Sidebar profile menu state
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);

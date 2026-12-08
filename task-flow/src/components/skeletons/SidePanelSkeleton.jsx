@@ -18,7 +18,7 @@ function SidePanelSkeleton() {
         borderRight: (theme) => `1px solid ${theme.vars.palette.divider}`,
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center">
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
         <Skeleton variant="rounded" width={32} height={32} animation="wave" />
         <Skeleton variant="text" width={120} height={24} animation="wave" />
       </Stack>
@@ -31,7 +31,7 @@ function SidePanelSkeleton() {
       <Skeleton variant="text" width={60} height={16} animation="wave" sx={{ mt: 1 }} />
       <Stack spacing={1}>
         {[0, 1, 2].map((i) => (
-          <Stack key={i} direction="row" spacing={1} alignItems="center">
+          <Stack key={i} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Skeleton variant="circular" width={10} height={10} animation="wave" />
             <Skeleton variant="text" width={140} height={20} animation="wave" />
           </Stack>
@@ -40,7 +40,7 @@ function SidePanelSkeleton() {
       <Skeleton variant="text" width={100} height={16} animation="wave" sx={{ mt: 1 }} />
       <Stack spacing={1}>
         {[0, 1, 2].map((i) => (
-          <Stack key={i} direction="row" spacing={1} alignItems="center">
+          <Stack key={i} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Skeleton variant="circular" width={28} height={28} animation="wave" />
             <Stack spacing={0.25} sx={{ flex: 1 }}>
               <Skeleton variant="text" width="70%" height={16} animation="wave" />
@@ -52,7 +52,7 @@ function SidePanelSkeleton() {
       </Stack>
       <Box sx={{ flex: 1 }} />
       <Divider />
-      <Stack direction="row" spacing={1.5} alignItems="center">
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
         <Skeleton variant="circular" width={32} height={32} animation="wave" />
         <Stack spacing={0.25}>
           <Skeleton variant="text" width={100} height={16} animation="wave" />

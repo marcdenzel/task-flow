@@ -22,7 +22,7 @@ function App() {
           path="/"
           element={
             <ProtectedRoute
-              roles={['admin']}
+              roles={['admin', 'supervisor', 'team_leader']}
               privileges={['viewAllBoards']}
               redirectTo="/my-tasks"
             >
@@ -50,14 +50,7 @@ function App() {
           />
         </Route>
 
-        <Route
-          element={
-            <ProtectedRoute
-              roles={['admin']}
-              privileges={['createUsers', 'createTeams']}
-            />
-          }
-        >
+        <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route
             path="/admin/privileges"
             element={<AppLayout><Privileges /></AppLayout>}

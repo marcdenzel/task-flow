@@ -12,8 +12,8 @@ taskRouter.use(authenticateToken)
 
 // Stricter limiter for task creation (prevent spam)
 const createTaskLimiter = rateLimit({
-  windowMs: 5 * 60 * 1000,
-  max: 30,
+  windowMs: 60 * 1000,
+  max: 20,
   message: "You are creating tasks too quickly. Please slow down.",
 });
 

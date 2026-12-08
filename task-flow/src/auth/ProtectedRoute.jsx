@@ -12,7 +12,7 @@ import { effectivePrivileges } from "../utils/privileges.js";
  * `privileges` — any listed effective privilege grants access (OR).
  * When both are provided, access is granted if either matches.
  */
-function ProtectedRoute({ roles, privileges, redirectTo = "/" }) {
+function ProtectedRoute({ roles, privileges, redirectTo = "/", children }) {
   const { status, user } = useAuth();
   const location = useLocation();
 
@@ -41,7 +41,7 @@ function ProtectedRoute({ roles, privileges, redirectTo = "/" }) {
     if (!allowed) return <Navigate to={redirectTo} replace />;
   }
 
-  return <Outlet />;
+  return children ?? <Outlet />;
 }
 
 export default ProtectedRoute;

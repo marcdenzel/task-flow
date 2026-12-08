@@ -278,6 +278,9 @@ const deleteTaskByID = async (req, res) => {
       message: "Task deleted successfully",
     });
   } catch (e) {
+    if (e.name === "CastError") {
+      return res.status(400).json({ message: "Invalid Task format" });
+    }
     return res.status(500).json({
       message: `Internal Server Error ${e}`,
     });

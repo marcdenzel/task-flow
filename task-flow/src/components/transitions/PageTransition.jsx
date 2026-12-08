@@ -10,11 +10,11 @@ const DURATION = { enter: 220, exit: 150 };
 function PageTransition({ children, mode = 'fade', timeout, keyProp }) {
   const location = useLocation();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const scrollRef = useRef(null);
+  const nodeRef = useRef(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    if (nodeRef.current) {
+      nodeRef.current.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     }
@@ -38,11 +38,12 @@ function PageTransition({ children, mode = 'fade', timeout, keyProp }) {
         <Slide
           direction="up"
           in
-          mountOnEnter
-          unmountOnExit
           timeout={t}
+          nodeRef={nodeRef}
         >
-          {children}
+          <Box ref={nodeRef} sx={{ width: '100%' }}>
+            {children}
+          </Box>
         </Slide>
       </Box>
     );
@@ -52,11 +53,12 @@ function PageTransition({ children, mode = 'fade', timeout, keyProp }) {
     <Box key={nodeKey} sx={{ width: '100%' }}>
       <Fade
         in
-        mountOnEnter
-        unmountOnExit
         timeout={t}
+        nodeRef={nodeRef}
       >
-        {children}
+        <Box ref={nodeRef} sx={{ width: '100%' }}>
+          {children}
+        </Box>
       </Fade>
     </Box>
   );

@@ -21,7 +21,9 @@ import {
 } from '../../utils/taskTime.js';
 
 function TaskDetailsDialog({ open, task, onClose }) {
-  const checkpoints = task?.checkpoints || [];
+  if (!task) return null;
+
+  const checkpoints = task.checkpoints || [];
   const lastCheckpoint = checkpoints[checkpoints.length - 1] || null;
   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
 

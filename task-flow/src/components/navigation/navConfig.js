@@ -10,12 +10,12 @@ import SecurityIcon from '@mui/icons-material/Security';
 // (checked against the user's effective privileges). An item shows when either
 // matches.
 export const DEFAULT_NAV_ITEMS = [
-  { id: 'board', label: 'Board', path: '/', icon: SpaceDashboardIcon, roles: ['admin'], privileges: ['viewAllBoards'] },
+  { id: 'board', label: 'Board', path: '/', icon: SpaceDashboardIcon, roles: ['admin', 'supervisor', 'team_leader'], privileges: ['viewAllBoards'] },
   { id: 'my-tasks', label: 'My Tasks', path: '/my-tasks', icon: TaskAltIcon },
   { id: 'team', label: 'Teams', path: '/team', icon: GroupsIcon },
   { id: 'users', label: 'Users', path: '/admin/users', icon: PersonIcon, roles: ['admin'], privileges: ['createUsers'] },
-  { id: 'audit-logs', label: 'Audit Log', path: '/admin/audit-logs', icon: AssignmentIcon, roles: ['admin'], privileges: ['viewAllBoards'] },
-  { id: 'privileges', label: 'Privileges', path: '/admin/privileges', icon: SecurityIcon, roles: ['admin'], privileges: ['createUsers', 'createTeams'] },
+  { id: 'audit-logs', label: 'Audit Log', path: '/admin/audit-logs', icon: AssignmentIcon, roles: ['admin'] },
+  { id: 'privileges', label: 'Privileges', path: '/admin/privileges', icon: SecurityIcon, roles: ['admin'] },
 ];
 
 export const DEFAULT_USER = {

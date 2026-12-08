@@ -370,6 +370,9 @@ const deleteUserByID = async(req, res) => {
         });
 
     }catch(error){
+        if(error.name === "CastError"){
+            return res.status(400).json({ message: "Invalid user ID format" });
+        }
         console.log("error" ,error);
         return res.status(500).json({
             message: `Internal Server Error ${error}`

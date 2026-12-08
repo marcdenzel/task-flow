@@ -88,12 +88,19 @@ app.use((req, res) => {
 })
 
 // Cental control error handler
-app.use((err ,req, res , next) => {
-  
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Invalid JSON body" });
+  }
+
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "Payload too large" });
+  }
+
   console.error("Unhandled error:", err);
-  if(res.headersSent)  return next(err);
-  
-    return res.status(500).json({message: "Internal Server Error"})
+  return res.status(500).json({ message: "Internal Server Error" });
 });
 
 export default app;

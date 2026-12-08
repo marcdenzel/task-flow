@@ -90,7 +90,7 @@ function RateLimitedInterface({
         }}
       />
       <DialogTitle id="rate-limited-title" sx={{ pb: 0.5 }}>
-        <Stack direction="row" spacing={1.25} alignItems="center">
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
           <Box
             sx={(theme) => ({
               width: 40,

@@ -36,7 +36,7 @@ function Login() {
   
   const location = useLocation();
   const navigate = useNavigate();
-
+  const redirectTo = location.state?.from?.pathname || '/';
 
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState({});
@@ -46,7 +46,7 @@ function Login() {
 
 
     if(status === 'authenticated'){
-        return  <Navigate to="/" replace/>
+        return  <Navigate to={redirectTo} replace/>
     }
 
 
@@ -80,9 +80,7 @@ function Login() {
         username: values.identifier.trim(),
         password: values.password,
       });
-      // Return the user to the page they originally wanted.
-      const from = location.state?.from?.pathname || '/';
-      navigate(from, {replace: true});
+      navigate(redirectTo, { replace: true });
       
     } catch (err) {
       const message = err?.response?.data?.message || 'Unable to sign in. Please try again.';

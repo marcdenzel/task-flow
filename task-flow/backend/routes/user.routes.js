@@ -12,10 +12,10 @@ const userRouter = Router();
 
 // rate limiter for the login
 const loginLimiter = rateLimit({
-    windowMs: 5 * 60 * 1000,
-    limit: 30,
+    windowMs: 60 * 1000,
+    limit: 20,
     standardHeaders: true,
-    message: {message: "Too many login attempts, Please try again later"}
+    message: {message: "Too many login attempts, Please try again later"} 
 })
 
 // for public
