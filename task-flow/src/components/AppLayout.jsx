@@ -6,6 +6,7 @@ import Header from './Header.jsx';
 import SidePanel from './sidePanel.jsx';
 import PageTransition from './transitions/PageTransition.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 
 function titleForPath(pathname) {
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
@@ -18,6 +19,9 @@ function titleForPath(pathname) {
 
 function AppLayout({ children }) {
   const location = useLocation();
+  const { query: taskQuery, setQuery: setTaskQuery } = useTaskSearch();
+  const isTaskView =
+    location.pathname === '/' || location.pathname.startsWith('/my-tasks');
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user,  logout } = useAuth();
 
@@ -45,6 +49,10 @@ function AppLayout({ children }) {
           title={titleForPath(location.pathname)}
           onMenuClick={() => setMobileOpen((v) => !v)}
           drawerOpen={mobileOpen}
+          showSearch={isTaskView}
+          searchValue={taskQuery}
+          onSearch={setTaskQuery}
+          searchPlaceholder="Search tasks…"
           user={{
             name: user?.username || 'User',
             role: user?.role || '',

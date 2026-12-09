@@ -32,11 +32,13 @@ import {
 import { computeTaskStats } from '../utils/taskStats.js';
 import { canViewAllBoards, canMarkTaskFinished } from '../utils/privileges.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
-import TaskCard from './taskComponent/TaskCard.jsx';
+import TaskCard, { TaskCardContent } from './taskComponent/TaskCard.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { useTaskSearch } from '../context/TaskSearchContext.jsx';
+import { filterTasksByQuery } from '../utils/taskSearch.js';
 
-function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
+function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
@@ -80,14 +82,14 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
         <Chip size="small" label={tasks.length} color="default" sx={{ fontSize: 11 }} />
       </Box>
 
-      <Box sx={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflow: 'visible' }}>
         {tasks.length === 0 ? (
           <Typography
             variant="body2"
             color="text.secondary"
             sx={{ textAlign: 'center', my: 1 }}
           >
-            No tasks
+            {emptyLabel || 'No tasks'}
           </Typography>
         ) : (
           tasks.map((task) => (
@@ -150,6 +152,7 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails }) {
 export default function Board() {
   const { tasks, setTasks, loading, error, refresh } = useTasks();
   const { user } = useAuth();
+  const { query: taskQuery } = useTaskSearch();
 
   const [createState, setCreateState] = useState({ open: false, status: 'to-do' });
   const [detailsTask, setDetailsTask] = useState(null);
@@ -159,7 +162,6 @@ export default function Board() {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
   );
-  const { active } = useDndContext();
 
   const openCreate = (status = 'to-do') =>
     setCreateState({ open: true, status });
@@ -180,11 +182,17 @@ export default function Board() {
   const canManageAll = canViewAllBoards(user);
 
   const filteredTasks = useMemo(() => {
-    if (!selectedDepartment) return tasks;
-    return tasks.filter(
-      (t) => (t.owner?.department || t.department) === selectedDepartment,
-    );
-  }, [tasks, selectedDepartment]);
+    const byDepartment = selectedDepartment
+      ? tasks.filter(
+          (t) =>
+            (t.owner?.department || t.department) === selectedDepartment,
+        )
+      : tasks;
+
+    return filterTasksByQuery(byDepartment, taskQuery);
+  }, [selectedDepartment, taskQuery, tasks]);
+
+  const isSearching = Boolean(taskQuery.trim());
 
   const stats = useMemo(() => computeTaskStats(filteredTasks), [filteredTasks]);
 
@@ -374,20 +382,12 @@ export default function Board() {
               tasks={columns[status]}
               onAddTask={canManageAll ? openCreate : undefined}
               onOpenDetails={setDetailsTask}
+              emptyLabel={isSearching ? 'No matching tasks' : undefined}
             />
           ))}
         </Box>
 
-        {active && (
-          <DragOverlay>
-            <Box sx={{ width: 300, maxWidth: '90vw', p: 0 }}>
-              <TaskCard
-                task={active.data.current?.task}
-                onOpenDetails={() => {}}
-              />
-            </Box>
-          </DragOverlay>
-        )}
+        <BoardDragOverlay />
       </DndContext>
 
       <TaskDetailsDialog
@@ -403,6 +403,38 @@ export default function Board() {
         onCreated={refresh}
       />
     </Box>
+  );
+}
+
+function BoardDragOverlay() {
+  const { active } = useDndContext();
+  const task = active?.data?.current?.task;
+
+  return (
+    <DragOverlay
+      dropAnimation={{
+        duration: 180,
+        easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+      }}
+    >
+      {task ? (
+        <Box
+          sx={{
+            width: 320,
+            maxWidth: '90vw',
+            transform: 'rotate(1.5deg)',
+            filter: (theme) =>
+              `drop-shadow(0 18px 28px ${theme.alpha(
+                theme.vars.palette.text.primary,
+                0.28,
+              )})`,
+            pointerEvents: 'none',
+          }}
+        >
+          <TaskCardContent task={task} preview />
+        </Box>
+      ) : null}
+    </DragOverlay>
   );
 }
 

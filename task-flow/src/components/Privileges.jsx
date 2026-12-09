@@ -15,8 +15,9 @@ import DialogTitle from '@mui/material/DialogTitle';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import Stack from '@mui/material/Stack';
-import Switch from '@mui/material/Switch';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -119,6 +120,7 @@ export default function Privileges() {
   );
 
   const handleSave = async (user) => {
+    if (user.role === 'admin') return;
     const payload = { privileges: { ...user.privileges } };
     try {
       await userApiExtensions.updateUserPrivileges(user._id || user.id, payload);
@@ -131,14 +133,15 @@ export default function Privileges() {
     }
   };
 
-  const handleToggle = (key) => {
+  const handlePrivilegeDecision = (key, granted) => {
     setOpenUser((prev) => {
       if (!prev) return prev;
+
       return {
         ...prev,
         privileges: {
           ...prev.privileges,
-          [key]: !prev.privileges[key],
+          [key]: granted,
         },
       };
     });
@@ -216,12 +219,7 @@ export default function Privileges() {
               </TableHead>
               <TableBody>
                 {visibleUsers.map((u) => (
-                  <TableRow
-                    key={u._id}
-                    hover
-                    onClick={() => setOpenUser(u)}
-                    sx={{ cursor: 'pointer' }}
-                  >
+                  <TableRow key={u._id} hover>
                     <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
                       {u.username}
                     </TableCell>
@@ -255,17 +253,14 @@ export default function Privileges() {
                       />
                     </TableCell>
                     <TableCell align="center">
-                      {PRIVILEGE_KEYS.map((key) => (
-                        <Chip
-                          key={key}
-                          size="small"
-                          label={privilegeLabel(key)}
-                          color={
-                            u.privileges?.[key] ? 'success' : 'default'
-                          }
-                          sx={{ fontSize: 10, m: 0.25 }}
-                        />
-                      ))}
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        aria-label={`Manage privileges for ${u.username}`}
+                        onClick={() => setOpenUser(u)}
+                      >
+                        Manage
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -291,44 +286,70 @@ export default function Privileges() {
       {openUser && (
         <Dialog open onClose={() => setOpenUser(null)} maxWidth="md" fullWidth>
           <DialogTitle sx={{ fontWeight: 700 }}>
-            Grant privileges — {openUser.username}
+            Manage privileges — {openUser.username}
           </DialogTitle>
           <DialogContent divider sx={{ pt: 0 }}>
             <DialogContentText sx={{ mb: 2 }}>
-              Toggle each privilege on or off. Changes are saved immediately.
-              Admin accounts always keep every privilege.
+              Grant or revoke each privilege. Role defaults are shown as the current
+              decision. Admin accounts always keep every privilege.
             </DialogContentText>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 1 }}>
-              {PRIVILEGE_KEYS.map((key) => {
-                const meta = PRIVILEGE_META[key];
-                const enabled = openUser.privileges?.[key];
-                return (
-                  <Box key={key} sx={{ borderBottom: 1, borderColor: 'divider', pb: 1 }}>
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          checked={enabled}
-                          onChange={() => handleToggle(key)}
-                          color={enabled ? 'success' : 'default'}
-                        />
-                      }
-                      label={
-                        <Typography sx={{ fontWeight: 600, minWidth: 0 }}>
-                          {meta.label}
-                        </Typography>
-                      }
-                      labelPlacement="start"
-                    />
-                    <Typography variant="caption" color="text.secondary">
-                      {meta.description}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      Effective: {enabled ? 'Granted' : 'Inherited / denied'}
-                    </Typography>
-                  </Box>
-                );
-              })}
-            </Box>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 700 }}>Privilege</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Description</TableCell>
+                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>
+                      Decision
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {PRIVILEGE_KEYS.map((key) => {
+                    const meta = PRIVILEGE_META[key];
+                    const enabled = Boolean(openUser.privileges?.[key]);
+                    const isAdminUser = openUser.role === 'admin';
+
+                    return (
+                      <TableRow key={key} hover>
+                        <TableCell sx={{ fontWeight: 600 }}>
+                          {privilegeLabel(key)}
+                        </TableCell>
+                        <TableCell sx={{ color: 'text.secondary' }}>
+                          {meta.description}
+                        </TableCell>
+                        <TableCell align="center">
+                          <RadioGroup
+                            row
+                            name={`privilege-${key}`}
+                            value={enabled ? 'grant' : 'revoke'}
+                            onChange={(event) =>
+                              handlePrivilegeDecision(
+                                key,
+                                event.target.value === 'grant',
+                              )
+                            }
+                          >
+                            <FormControlLabel
+                              value="grant"
+                              control={<Radio size="small" />}
+                              label="Grant"
+                              disabled={isAdminUser}
+                            />
+                            <FormControlLabel
+                              value="revoke"
+                              control={<Radio size="small" />}
+                              label="Revoke"
+                              disabled={isAdminUser}
+                            />
+                          </RadioGroup>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>
             <Button variant="outlined" onClick={() => setOpenUser(null)}>
@@ -337,6 +358,7 @@ export default function Privileges() {
             <Button
               variant="contained"
               onClick={() => handleSave(openUser)}
+              disabled={openUser.role === 'admin'}
             >
               Save changes
             </Button>

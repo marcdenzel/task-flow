@@ -1,4 +1,5 @@
 ﻿import { Routes, Route, Navigate } from 'react-router';
+import { TaskSearchProvider } from './context/TaskSearchContext.jsx';
 
 import AppLayout from './components/AppLayout.jsx';
 import Board from './components/Board.jsx';
@@ -13,8 +14,9 @@ import Privileges from './components/Privileges.jsx';
 
 function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
+    <TaskSearchProvider>
+      <Routes>
+        <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
       <Route element={<ProtectedRoute />}>
@@ -60,6 +62,7 @@ function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </TaskSearchProvider>
   );
 }
 

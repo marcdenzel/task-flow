@@ -83,13 +83,15 @@ export default function AuditLog() {
       {error && <Box sx={{ mb: 2 }}>{error}</Box>}
 
       <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
-        <TableContainer>
+        <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>Name</TableCell>
                 <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>Role</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>IP Address</TableCell>
+                <TableCell sx={{ fontWeight: 700, minWidth: 180 }}>
+                  IP Address
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -99,8 +101,18 @@ export default function AuditLog() {
                     {log.name || 'unknown'}
                   </TableCell>
                   <TableCell sx={{ minWidth: 0 }}>{log.role || 'unknown'}</TableCell>
-                  <TableCell sx={{ minWidth: 0, fontFamily: 'monospace', fontSize: 12 }}>
-                    {log.ip || 'unknown'}
+                  <TableCell
+                    sx={{
+                      minWidth: 180,
+                      maxWidth: 320,
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                      wordBreak: 'break-all',
+                    }}
+                  >
+                    <Box component="span" title={log.ip || 'unknown'}>
+                      {log.ip || 'unknown'}
+                    </Box>
                   </TableCell>
                 </TableRow>
               ))}

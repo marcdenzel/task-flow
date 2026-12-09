@@ -25,6 +25,8 @@ Task Flow is a full-stack task management application built with **React + Vite*
 
 - 3-column Kanban board: **To Do**, **In Progress**, **Done**
 - Drag-and-drop task movement using `@dnd-kit`
+- Task cards lift with an overlay shadow on hover; dragging renders a floating overlay above the board
+- Header search filters the Board and My Tasks by task title/description; search is hidden on non-task pages
 - Per-column "+ Add task" button and global "New Task" button
 - Task details dialog showing status history with timestamps and time spent in each status
 - Task checkpoints recorded on creation and every status change
@@ -50,6 +52,7 @@ Task Flow is a full-stack task management application built with **React + Vite*
 - Table view of the signed-in user's tasks: Task, Status, Started, Deadline, Time in Status, Details, Action
 - **Mark Done** button for users with the `markTaskDone` privilege (Team Leaders, Supervisors, Admins by default)
 - Empty state message: **"No task left."**
+- Header search filters the table by task title/description
 
 ### Users Management (Admin)
 
@@ -67,20 +70,20 @@ Task Flow is a full-stack task management application built with **React + Vite*
 
 ### Audit Log (Admin Only)
 
-- Displays **Name**, **Role**, and **IP Address** per entry
+- Displays **Name**, **Role**, and the **full IP Address** per entry (wrapped, never truncated)
 - Server-side pagination (5, 10, 25 rows per page)
 - Auto-logged actions: login, logout, user created/updated/deleted, team created, task created/updated/deleted, privileges updated
 
 ### Privileges Section (Admin Only)
 
 - Sorted list of all users (by Role or Username)
-- Click a user to open a privilege-granting dialog
-- Each privilege has a **toggle switch**:
+- Each row has a single **Manage** button; privilege chips are no longer listed inline
+- Clicking **Manage** opens a privilege table with **Grant** / **Revoke** radio buttons:
   - **View all boards** — see every department Kanban board
   - **Create teams** — create new teams
   - **Create users** — create new employee accounts
   - **Mark tasks finished** — declare a task as done
-- Admin accounts always retain every privilege regardless of toggles
+- Admin accounts always retain every privilege; their radios are disabled
 
 ### Authentication & Sessions
 
@@ -91,8 +94,9 @@ Task Flow is a full-stack task management application built with **React + Vite*
 
 ### Rate Limiting
 
-- Global limiter: **20 requests per 1 minute** per IP (Upstash Redis sliding window)
-- Login and task creation endpoints share this policy
+- Global API limiter: **100 requests per 2 minutes** per IP (Upstash Redis sliding window)
+- Login: **20 requests per 1 minute**
+- Task creation: **20 requests per 1 minute**
 - Returns `Retry-After` header and `retryAfter` in the 429 response body
 
 ### Sidebar Visibility
@@ -168,7 +172,7 @@ task-flow/
 │   ├── server.js               # Entry point, DB connection, listener
 │   ├── config/
 │   │   ├── env.js              # Dotenv loader, required env validation
-│   │   ├── upstash.js          # Upstash rate limiter config (30 req / 5 min)
+│   │   ├── upstash.js          # Upstash rate limiter config (100 req / 2 min)
 │   │   └── connectDatabase.js  # Mongoose connection
 │   ├── controllers/
 │   │   ├── user.controller.js      # Auth, user CRUD, privilege updates, audit logging
@@ -208,7 +212,7 @@ task-flow/
 │   │   ├── Board.jsx           # Kanban board, dept filter, stats, exit button
 │   │   ├── MyTask.jsx          # My Tasks table, mark done
 │   │   ├── AuditLog.jsx        # Admin audit log with pagination
-│   │   ├── Privileges.jsx      # Admin privilege granting with toggle switches
+│   │   ├── Privileges.jsx      # Admin privilege table with Manage + grant/revoke radios
 │   │   ├── AdminUsers.jsx      # Admin user management table
 │   │   ├── Teams.jsx           # Teams list
 │   │   ├── sidePanel.jsx       # Role/privilege-aware sidebar
@@ -229,6 +233,7 @@ task-flow/
 │   │   └── PageTransition.jsx  # Route transition with reliable mount
 │   ├── context/
 │   │   ├── TeamsContext.jsx    # Team list provider
+│   │   ├── TaskSearchContext.jsx # Task-only header search state
 │   │   └── RateLimitContext.jsx
 │   ├── hooks/
 │   │   └── useTasks.js         # Task fetch + optional "mine" filter
@@ -236,6 +241,7 @@ task-flow/
 │   │   └── api.js              # Axios instance + API wrappers
 │   └── utils/
 │       ├── privileges.js       # Frontend privilege checks (mirrors backend)
+│       ├── taskSearch.js       # Task title/description search helper
 │       ├── taskStats.js        # Finished/remaining/critical/warning stats
 │       ├── taskTime.js         # Date/duration formatting
 │       └── formatRole.js       # Role display labels + rank

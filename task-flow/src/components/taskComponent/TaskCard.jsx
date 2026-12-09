@@ -17,7 +17,7 @@ import {
   TASK_STATUS_COLORS,
 } from '../../utils/taskTime.js';
 
-function TaskCardContent({ task, onOpenDetails, dragHandle }) {
+function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
   const durationMs = getCurrentStatusDuration(task);
 
@@ -29,11 +29,18 @@ function TaskCardContent({ task, onOpenDetails, dragHandle }) {
         borderRadius: 2,
         bgcolor: 'background.paper',
         borderColor: 'divider',
+        position: 'relative',
+        zIndex: 1,
+        cursor: preview ? 'grabbing' : 'default',
+        willChange: 'transform',
+        transition:
+          'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
         '&:hover': {
-          boxShadow: 2,
+          transform: 'translateY(-3px)',
+          boxShadow: 6,
           borderColor: `${statusColor}.main`,
+          zIndex: 5,
         },
-        transition: 'all 0.2s ease',
       }}
     >
       <Box
@@ -94,16 +101,18 @@ function TaskCardContent({ task, onOpenDetails, dragHandle }) {
         />
       </Stack>
 
-      <Box sx={{ mt: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button
-          size="small"
-          variant="outlined"
-          onClick={() => onOpenDetails?.(task)}
-          sx={{ px: 1 }}
-        >
-          Details
-        </Button>
-      </Box>
+      {!preview && (
+        <Box sx={{ mt: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => onOpenDetails?.(task)}
+            sx={{ px: 1 }}
+          >
+            Details
+          </Button>
+        </Box>
+      )}
     </Paper>
   );
 }
@@ -122,10 +131,7 @@ function TaskCard({ task, onOpenDetails }) {
   });
 
   const style = transform
-    ? {
-        transform: CSS.Translate.toString(transform),
-        opacity: isDragging ? 0.4 : 1,
-      }
+    ? { transform: CSS.Translate.toString(transform) }
     : undefined;
 
   const dragHandle = (
@@ -142,7 +148,15 @@ function TaskCard({ task, onOpenDetails }) {
   );
 
   return (
-    <Box ref={setNodeRef} style={style} sx={{ mb: 1.5 }}>
+    <Box
+      ref={setNodeRef}
+      style={style}
+      sx={{
+        mb: 1.5,
+        opacity: isDragging ? 0.35 : 1,
+        transition: 'opacity 150ms ease',
+      }}
+    >
       <TaskCardContent
         task={task}
         onOpenDetails={onOpenDetails}

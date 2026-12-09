@@ -41,7 +41,8 @@ function Header({
   drawerOpen = false,
   showSearch = true,
   onSearch,
-  searchPlaceholder = 'Search issues, PRs, engineers…',
+  searchValue = '',
+  searchPlaceholder = 'Search tasks…',
   status = { label: 'Operational', tone: 'success' },
   user = { name: 'Devin Vance', role: 'Admin', avatarUrl: '' },
   actions,
@@ -193,6 +194,7 @@ function Header({
               >
                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                 <InputBase
+                  value={searchValue}
                   placeholder={searchPlaceholder}
                   onChange={(e) => onSearch?.(e.target.value)}
                   sx={{
@@ -361,7 +363,7 @@ function Header({
         </Menu>
 
         {/* Mobile search expand */}
-        {isXs && mobileSearchOpen && (
+        {isXs && mobileSearchOpen && showSearch && (
           <Box
             sx={{
               position: 'absolute',
@@ -389,6 +391,7 @@ function Header({
               <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
               <InputBase
                 autoFocus
+                value={searchValue}
                 placeholder={searchPlaceholder}
                 onChange={(e) => onSearch?.(e.target.value)}
                 sx={{ flex: 1, fontSize: 13 }}

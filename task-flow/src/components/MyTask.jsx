@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
@@ -29,10 +29,18 @@ import {
 import { canMarkTaskFinished } from '../utils/privileges.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
+import { useTaskSearch } from '../context/TaskSearchContext.jsx';
+import { filterTasksByQuery } from '../utils/taskSearch.js';
 
 function MyTask() {
   const { user } = useAuth();
   const { tasks, loading, error, refresh } = useTasks({ mine: true });
+  const { query: taskQuery, setQuery } = useTaskSearch();
+
+  const filteredTasks = useMemo(
+    () => filterTasksByQuery(tasks, taskQuery),
+    [tasks, taskQuery],
+  );
 
   const canFinish = canMarkTaskFinished(user);
   const [createOpen, setCreateOpen] = useState(false);
@@ -112,7 +120,22 @@ function MyTask() {
         </Paper>
       )}
 
-      {!loading && tasks.length > 0 && (
+      {!loading && tasks.length > 0 && filteredTasks.length === 0 && (
+        <Paper
+          variant="outlined"
+          sx={{ p: 4, textAlign: 'center', borderRadius: 3, my: 2 }}
+        >
+          <Typography variant="h6">No tasks match your search.</Typography>
+          <Typography color="text.secondary" sx={{ mt: 1 }}>
+            Try a different title or description.
+          </Typography>
+          <Button variant="outlined" sx={{ mt: 2 }} onClick={() => setQuery('')}>
+            Clear search
+          </Button>
+        </Paper>
+      )}
+
+      {!loading && filteredTasks.length > 0 && (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
           <TableContainer>
             <Table size="small">
@@ -130,7 +153,7 @@ function MyTask() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {tasks.map((task) => {
+                {filteredTasks.map((task) => {
                   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
                   return (
                     <TableRow key={task._id || task.id} hover>
