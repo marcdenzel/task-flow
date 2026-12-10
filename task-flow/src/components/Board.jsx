@@ -420,9 +420,8 @@ function BoardDragOverlay() {
       {task ? (
         <Box
           sx={{
-            width: 320,
-            maxWidth: '90vw',
-            transform: 'rotate(1.5deg)',
+            width: '100%',
+            height: '100%',
             filter: (theme) =>
               `drop-shadow(0 18px 28px ${theme.alpha(
                 theme.vars.palette.text.primary,

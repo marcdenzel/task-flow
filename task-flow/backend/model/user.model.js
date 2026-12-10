@@ -10,18 +10,21 @@ const userSchema  = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        minLength: 4
+        minLength: 4,
+        maxLength: 30
     },
     password: {
         type: String,
         required: [true, "Password is required"],
         minLength: 8, 
+        maxLength: 72,
         select:  false
     },
     email: {
         type: String,
         required: [true, "Email is required"],
         minLength: 4,
+        maxLength: 254,
         unique: true,
         lowercase: true,
         match : [/^\S+@\S+\.\S+$/, "Invalid email format"],
@@ -76,13 +79,14 @@ userSchema.methods.comparePassword = async function(password){
     return await bcrypt.compare(password, this.password);
 }
 
-userSchema.set("toJson" ,{
-    transform(_doc ,ret){
-        delete ret.password;
-        delete ret.__v;
-        return ret;
-    }
-});
+function removeSensitiveFields(_doc, ret) {
+    delete ret.password;
+    delete ret.__v;
+    return ret;
+}
+
+userSchema.set("toJSON", { transform: removeSensitiveFields });
+userSchema.set("toObject", { transform: removeSensitiveFields });
 
 
 export const User =  mongoose.model("User" , userSchema);

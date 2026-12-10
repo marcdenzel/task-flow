@@ -1,5 +1,9 @@
 import mongoose from "mongoose"
 
+// Defense in depth against NoSQL operator injection from request filters.
+// Intentional operator filters must be wrapped with mongoose.trusted(...).
+mongoose.set("sanitizeFilter", true);
+
 const connectDB = async () => {
     const uri = (process.env.MONGODB_URI || "").trim();
     

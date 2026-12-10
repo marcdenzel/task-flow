@@ -30,6 +30,7 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
         bgcolor: 'background.paper',
         borderColor: 'divider',
         position: 'relative',
+        height: preview ? '100%' : undefined,
         zIndex: 1,
         cursor: preview ? 'grabbing' : 'default',
         willChange: 'transform',
@@ -59,7 +60,17 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
         >
           {task.taskTitle}
         </Typography>
-        {dragHandle}
+        {dragHandle ??
+          (preview ? (
+            <IconButton
+              size="small"
+              aria-hidden
+              tabIndex={-1}
+              sx={{ visibility: 'hidden', color: 'text.secondary' }}
+            >
+              <DragIndicatorIcon fontSize="small" />
+            </IconButton>
+          ) : null)}
       </Box>
 
       {task.taskDescription && (
@@ -101,18 +112,23 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
         />
       </Stack>
 
-      {!preview && (
-        <Box sx={{ mt: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={() => onOpenDetails?.(task)}
-            sx={{ px: 1 }}
-          >
-            Details
-          </Button>
-        </Box>
-      )}
+      <Box
+        sx={{
+          mt: 1.5,
+          display: 'flex',
+          justifyContent: 'flex-end',
+          ...(preview && { visibility: 'hidden' }),
+        }}
+      >
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => onOpenDetails?.(task)}
+          sx={{ px: 1 }}
+        >
+          Details
+        </Button>
+      </Box>
     </Paper>
   );
 }

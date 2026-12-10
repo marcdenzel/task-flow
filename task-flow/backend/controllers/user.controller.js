@@ -15,13 +15,34 @@ const registerUser =  async (req ,res) => {
     try{
         const { username, password, email} =  req.body;
         
-        if(!username || !password || !email){
+        if (
+          typeof username !== "string" ||
+          typeof password !== "string" ||
+          typeof email !== "string" ||
+          !username.trim() ||
+          !password ||
+          !email.trim()
+        ) {
             return res.status(400).json({message: "All fields are required!!"});
         }
 
 
         const emailNorm = email.toLowerCase().trim();
         const usernameNorm = username.toLowerCase().trim();
+
+        if (usernameNorm.length < 4 || usernameNorm.length > 30) {
+            return res.status(400).json({
+                message: "Username must be between 4 and 30 characters",
+            });
+        }
+        if (emailNorm.length > 254) {
+            return res.status(400).json({ message: "Email is too long" });
+        }
+        if (password.length < 8 || password.length > 72) {
+            return res.status(400).json({
+                message: "Password must be between 8 and 72 characters",
+            });
+        }
 
         // check if existing
         const existing = await User.findOne({ $or: [{email: emailNorm}, {username: usernameNorm}]});
@@ -76,15 +97,24 @@ const registerUser =  async (req ,res) => {
 const loginUser = async(req , res) => {
     
     try{
-        const { username ,  email, password}  = req.body;
+        const { username, email, password } = req.body;
 
-        if((!username && !email ) || !password){
-            return res.status(400).json({message:"Invalid Credentials"});
+        if (
+            (typeof username !== "string" && typeof email !== "string") ||
+            typeof password !== "string" ||
+            (!username && !email) ||
+            !password
+        ) {
+            return res.status(400).json({ message: "Invalid Credentials" });
         }
-        
-        // Login accepts either username or email — normalize once so a missing
-        // one cannot crash on `.toLowerCase()`.
+
         const identifier = (username || email || "").toLowerCase().trim();
+
+        if (identifier.length > 254 || password.length > 72) {
+            return res.status(401).json({
+                message: "Invalid username or password",
+            });
+        }
 
         const user = await User.findOne({
             $or: [{email: identifier}, {username: identifier}]
@@ -124,7 +154,7 @@ const loginUser = async(req , res) => {
         console.error("Login failed" , e);
         
         return res.status(500).json({
-            message: `Internal Server Error ${e}`
+            message: "Internal Server Error",
         });
         
     }
@@ -136,7 +166,14 @@ const createUserByAdmin = async (req, res) => {
     try {
         const { username, email, password, department, role, status } = req.body;
 
-        if (!username || !email || !password) {
+        if (
+            typeof username !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !username.trim() ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({ message: "Username, email, and password are required" });
         }
 
@@ -265,6 +302,13 @@ const updateUserByID = async (req, res) => {
 
         const updateData = {};
 
+        if (username !== undefined && typeof username !== "string") {
+            return res.status(400).json({ message: "Invalid username" });
+        }
+        if (email !== undefined && typeof email !== "string") {
+            return res.status(400).json({ message: "Invalid email" });
+        }
+
         if(username){
             updateData.username = username.toLowerCase().trim();
         }
@@ -373,9 +417,9 @@ const deleteUserByID = async(req, res) => {
         if(error.name === "CastError"){
             return res.status(400).json({ message: "Invalid user ID format" });
         }
-        console.log("error" ,error);
+        console.error("deleteUserByID failed:", error);
         return res.status(500).json({
-            message: `Internal Server Error ${error}`
+            message: "Internal Server Error",
         });
     }
 }

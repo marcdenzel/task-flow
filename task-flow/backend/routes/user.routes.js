@@ -18,8 +18,17 @@ const loginLimiter = rateLimit({
     message: {message: "Too many login attempts, Please try again later"} 
 })
 
+const registerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    message: {
+        message: "Too many registration attempts, please try again later",
+    },
+})
+
 // for public
-userRouter.route('/register').post(registerUser);
+userRouter.route('/register').post(registerLimiter, registerUser);
 userRouter.route('/login').post(loginLimiter, loginUser);
 
 // authenticated users

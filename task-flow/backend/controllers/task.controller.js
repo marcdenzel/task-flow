@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { task, TASK_STATUSES } from "../model/task.model.js";
 import { User } from "../model/user.model.js";
 import { recordAuditLog } from "../utils/auditLog.js";
@@ -19,7 +20,7 @@ async function taskScope(user) {
       department: user.department,
     }).distinct("_id");
 
-    return { owner: { $in: departmentUserIds } };
+    return { owner: mongoose.trusted({ $in: departmentUserIds }) };
   }
 
   return { owner: user.id };
@@ -33,8 +34,20 @@ const createTask = async (req, res) => {
   try {
     const { taskTitle, taskDescription, deadline, status } = req.body;
 
-    if (!taskTitle) {
+    if (typeof taskTitle !== "string" || !taskTitle.trim()) {
       return res.status(400).json({ message: "Task title required" });
+    }
+
+    if (
+      taskDescription !== undefined &&
+      taskDescription !== null &&
+      typeof taskDescription !== "string"
+    ) {
+      return res.status(400).json({ message: "Invalid task description" });
+    }
+
+    if (status !== undefined && typeof status !== "string") {
+      return res.status(400).json({ message: "Invalid task status" });
     }
 
     if (!deadline) {
@@ -136,9 +149,8 @@ const getTaskAll = async (req, res) => {
 
     res.status(200).json(allTask);
   } catch (e) {
-    return res.status(500).json({
-      message: `Internal Server Error ${e}`,
-    });
+    console.error("getTaskAll failed:", e);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
@@ -146,6 +158,22 @@ const updateTask = async (req, res) => {
   try {
     const { taskTitle, taskDescription, status, deadline } = req.body;
     const updates = {};
+
+    if (taskTitle !== undefined && typeof taskTitle !== "string") {
+      return res.status(400).json({ message: "Invalid task title" });
+    }
+
+    if (
+      taskDescription !== undefined &&
+      taskDescription !== null &&
+      typeof taskDescription !== "string"
+    ) {
+      return res.status(400).json({ message: "Invalid task description" });
+    }
+
+    if (status !== undefined && typeof status !== "string") {
+      return res.status(400).json({ message: "Invalid task status" });
+    }
 
     if (taskTitle) {
       updates.taskTitle = taskTitle.toLowerCase().trim();
@@ -156,7 +184,11 @@ const updateTask = async (req, res) => {
     }
 
     if (status) {
-      updates.status = status.toLowerCase().trim();
+      const normalizedStatus = status.toLowerCase().trim();
+      if (!TASK_STATUSES.includes(normalizedStatus)) {
+        return res.status(400).json({ message: "Invalid task status" });
+      }
+      updates.status = normalizedStatus;
     }
 
     if (deadline) {
@@ -253,9 +285,8 @@ const updateTask = async (req, res) => {
         message: `Task already exists`,
       });
     }
-    return res.status(500).json({
-      message: `Internal Server Error ${e}`,
-    });
+    console.error("updateTask failed:", e);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
@@ -281,9 +312,8 @@ const deleteTaskByID = async (req, res) => {
     if (e.name === "CastError") {
       return res.status(400).json({ message: "Invalid Task format" });
     }
-    return res.status(500).json({
-      message: `Internal Server Error ${e}`,
-    });
+    console.error("deleteTaskByID failed:", e);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 

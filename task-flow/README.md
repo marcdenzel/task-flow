@@ -15,7 +15,10 @@ Task Flow is a full-stack task management application built with **React + Vite*
 7. [Getting Started](#getting-started)
 8. [Environment Variables](#environment-variables)
 9. [Available Scripts](#available-scripts)
-10. [License](#license)
+10. [Deployment (Render)](#deployment-render)
+11. [Security Hardening](#security-hardening)
+12. [Verification](#verification)
+13. [License](#license)
 
 ---
 
@@ -99,6 +102,16 @@ Task Flow is a full-stack task management application built with **React + Vite*
 - Task creation: **20 requests per 1 minute**
 - Returns `Retry-After` header and `retryAfter` in the 429 response body
 
+### Security Hardening
+
+- Helmet security headers with a strict production Content Security Policy (`script-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`); inline scripts are externalized into `public/theme-init.js`.
+- Cookies are `httpOnly`, `Secure` in production, and `SameSite=Lax` by default for the single-origin Render deployment.
+- JWT signing key validated at boot (32+ chars); passwords hashed with bcryptjs (cost 10) and stripped from responses via `toJSON`/`toObject`.
+- Mongoose `sanitizeFilter` enabled to block NoSQL operator injection; intentional `$in` scopes are wrapped with `mongoose.trusted()`.
+- JSON request body capped at 10 KB; username/email/password lengths capped; register (5/15min), login (20/min), and task creation (20/min) rate-limited.
+- All 500 responses are generic (`Internal Server Error`) — error objects are logged server-side only.
+- Same-origin CSRF check for state-changing requests; CORS allowlist with credentials.
+
 ### Sidebar Visibility
 
 - Nav items are shown based on **role OR effective privilege**
@@ -168,7 +181,7 @@ Four privileges can be granted or revoked per user from the **Privileges** page:
 ```
 task-flow/
 ├── backend/
-│   ├── app.js                  # Express app setup, CORS, rate limiting, route mounting
+│   ├── app.js                  # Express app: security headers, CORS, rate limiting, routes, SPA serving
 │   ├── server.js               # Entry point, DB connection, listener
 │   ├── config/
 │   │   ├── env.js              # Dotenv loader, required env validation
@@ -247,10 +260,13 @@ task-flow/
 │       └── formatRole.js       # Role display labels + rank
 │
 ├── public/
-│   └── favicon.svg             # TF logo favicon
-│
+│   ├── favicon.svg             # TF logo favicon
+│   └── theme-init.js           # Externalized theme/color-mode script (no inline script in index.html)
+
 └── .env
+└── .env.example                # Template for required environment variables
 ```
+Render blueprint (`render.yaml`) lives at the repository root, one level above `task-flow/`.
 
 ---
 
@@ -264,6 +280,12 @@ task-flow/
 | POST | `/api/v1/users/login` | Public | Login (20 req / 1 min) |
 | GET | `/api/v1/users/me` | Auth/Anonymous | Get current user |
 | POST | `/api/v1/users/logoutUser` | Auth | Logout and clear cookie |
+
+### System
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/health` | Public | Render health check |
 
 ### Users (Admin / Privilege-gated)
 
@@ -304,7 +326,7 @@ task-flow/
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22+
 - MongoDB database (Atlas or local)
 - Upstash Redis instance (for rate limiting)
 
@@ -320,7 +342,20 @@ npm install
 
 ### Environment Variables
 
-Configure the backend with a local environment file that is never committed. Do not commit real secrets.
+Configure the backend with a local `.env` file that is never committed. Do not commit real secrets. A template is provided in `.env.example`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `MONGODB_URI` | Yes | Atlas/local MongoDB connection string |
+| `JWT_SUPER_DUPER_SECRET_KEY` | Yes (32+ chars) | JWT signing secret; Render generates one automatically |
+| `NODE_ENV` | No | Set to `production` on Render |
+| `PORT` | No | Render injects it; defaults to `5000` locally |
+| `CORS_ORIGIN` | No | Extra origins for split deployments; same-origin is automatic |
+| `COOKIE_SAME_SITE` | No | `lax` for the single-service deployment; `none` only for split HTTPS deployments |
+| `UPSTASH_REDIS_REST_URL` | For rate limiting | Upstash Redis REST URL |
+| `UPSTASH_REDIS_REST_TOKEN` | For rate limiting | Upstash Redis REST token |
+| `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW` | No | Default `100` / `2 m` |
+| `VITE_API_BASE_URL` | No | Leave empty for the single-service Render deployment |
 
 ### Running the App
 
@@ -343,11 +378,82 @@ npm run build
 
 ---
 
+## 📜 Available Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Start Vite dev server (proxy forwards `/api` to localhost:5000) |
+| `npm run build` | Production Vite build (outputs to `dist/`) |
+| `npm run lint` | Run ESLint over frontend + backend |
+| `npm run preview` | Preview the production build locally |
+| `npm run server` | Start the backend only (`node backend/server.js`) |
+| `npm run server:dev` | Start the backend with `--watch` |
+| `npm start` | Production entry point (`node backend/server.js`) |
+
+---
+
+## 🚀 Deployment (Render)
+
+Task Flow deploys to Render as a **single Node web service** that serves both the API and the built SPA. Do not create a separate Render static site + API service: `onrender.com` is on the Public Suffix List, so split services make the auth cookie third-party and can break sign-in in Safari/ITP.
+
+### Blueprint (recommended)
+
+The repository root contains `render.yaml`. In the Render Dashboard:
+
+1. Push the repo to Git.
+2. **New → Blueprint**, select the `task-flow` repository.
+3. Render reads `render.yaml` (root directory `task-flow`).
+4. Fill in `MONGODB_URI` (Atlas connection string) and `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (needed for rate limiting).
+5. Render generates `JWT_SUPER_DUPER_SECRET_KEY` automatically.
+6. Deploy.
+
+### Manual service settings (if not using Blueprint)
+
+| Setting | Value |
+|---|---|
+| Runtime | Node |
+| Root Directory | `task-flow` |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/v1/health` |
+| Node Version | 22 |
+
+- **MongoDB Atlas:** allow Render's egress (simplest: `0.0.0.0/0`).
+- Do **not** set `VITE_API_BASE_URL` — the app calls relative `/api/v1`, keeping cookies first-party.
+- Verify `https://<service>.onrender.com/api/v1/health` returns `{"status":"ok"}`, then confirm a deep-link refresh (e.g. `/my-tasks`) returns the SPA, not JSON.
+
+### Atlas allowlist note
+
+Render's egress IPs vary; adding `0.0.0.0/0` to your Atlas Network Access list is the simplest option for the free tier.
+
+---
+
 ## 🧪 Verification
 
 - `npm run lint` — passes with zero errors
 - `npm run build` — production Vite build succeeds
-- Backend modules import cleanly (`node --check` on all files)
+- Backend modules import cleanly (`node --check` on all backend files)
+
+### Production smoke checks (single service)
+
+```bash
+# Health check
+curl -s http://localhost:5000/api/v1/health
+
+# Security headers present
+curl -sI http://localhost:5000/ | grep -i "content-security-policy\|x-frame-options\|strict-transport-security"
+
+# Deep-link refresh returns the SPA (not JSON)
+curl -s http://localhost:5000/my-tasks | grep '<div id="root">'
+
+# Externalized theme script loads
+curl -s http://localhost:5000/theme-init.js | head -c 20
+
+# API 404 returns JSON
+curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/api/v1/nope
+```
+
+Expected: health returns `{"status":"ok"}`; CSP header is present with `script-src 'self'`; deep links return HTML; `theme-init.js` returns 200; unknown API paths return 404 JSON.
 
 ---
 
