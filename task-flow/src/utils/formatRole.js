@@ -12,6 +12,18 @@ const ROLE_RANK = {
   engineer: 3,
 };
 
+// Role color hierarchy — highest rank gets the strongest color.
+const ROLE_COLORS = {
+  admin: 'error',
+  supervisor: 'warning',
+  team_leader: 'secondary',
+  engineer: 'info',
+};
+
+export function roleColor(role) {
+  return ROLE_COLORS[role] || 'default';
+}
+
 export function formatRole(role) {
   if (!role) return "";
 

@@ -23,7 +23,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../../services/api.js';
-import { formatRole, roleRank } from '../../utils/formatRole.js';
+import { formatRole, roleColor, roleRank } from '../../utils/formatRole.js';
 import CreateUserDialog from './AddUsers.jsx';
 import EditUserDialog from './EditUser.jsx';
 
@@ -194,13 +194,7 @@ function AdminUsers() {
                       <Chip
                         size="small"
                         label={formatRole(u.role)}
-                        color={
-                          u.role === 'admin'
-                            ? 'primary'
-                            : u.role === 'team_leader'
-                              ? 'secondary'
-                              : 'default'
-                        }
+                        color={roleColor(u.role)}
                         sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
                       />
                     </TableCell>

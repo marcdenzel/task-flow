@@ -12,8 +12,12 @@ import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
+import AddIcon from '@mui/icons-material/Add';
+import { useAuth } from '../../auth/AuthContext.jsx';
+
 import { teamApi } from '../../services/api.js';
 import { userApiExtensions } from '../../services/api.js';
+import CreateLeader from './CreateLeader.jsx';
 
 
 export default function CreateTeam({ open, onClose, onCreated }) {
@@ -28,6 +32,10 @@ export default function CreateTeam({ open, onClose, onCreated }) {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+
+  const { user: currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'admin';
+  const [createLeaderOpen, setCreateLeaderOpen] = useState(false);
 
   const clearError = (field) => {
     setFieldErrors((prev) => ({ ...prev, [field]: '' }));
@@ -54,6 +62,26 @@ export default function CreateTeam({ open, onClose, onCreated }) {
 
     void fetchLeaders();
   }, [open]);
+
+  const handleLeaderCreated = (created) => {
+    setCreateLeaderOpen(false);
+    if (!created) return;
+
+    const leader = { ...created, _id: created._id || created.id };
+    setLeaders((prev) => {
+      const without = prev.filter(
+        (entry) => String(entry._id || entry.id) !== String(leader._id),
+      );
+      return [...without, leader].sort((a, b) =>
+        (a.username || '').localeCompare(b.username || '', undefined, {
+          sensitivity: 'base',
+        }),
+      );
+    });
+    setForm((prev) => ({ ...prev, leader }));
+    setFieldErrors((prev) => ({ ...prev, leader: '' }));
+    setSubmitError('');
+  };
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
@@ -100,7 +128,8 @@ export default function CreateTeam({ open, onClose, onCreated }) {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <>
+      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ fontWeight: 700 }}>Create team</DialogTitle>
       <DialogContent>
         <DialogContentText>
@@ -152,6 +181,9 @@ export default function CreateTeam({ open, onClose, onCreated }) {
             loading={loadingLeaders}
             options={leaders}
             getOptionLabel={(option) => (option ? option.username : '')}
+            isOptionEqualToValue={(option, value) =>
+              String(option?._id || option?.id) === String(value?._id || value?.id)
+            }
             filterOptions={(options) => options}
             renderInput={(params) => (
               <TextField
@@ -165,6 +197,21 @@ export default function CreateTeam({ open, onClose, onCreated }) {
               />
             )}
           />
+          {isAdmin && !loadingLeaders && leaders.length === 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
+              <Typography variant="body2" color="text.secondary">
+                No team leaders yet.
+              </Typography>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AddIcon />}
+                onClick={() => setCreateLeaderOpen(true)}
+              >
+                Create team leader
+              </Button>
+            </Box>
+          )}
           <Box
             component="label"
             sx={{ display: 'flex', alignItems: 'center', gap: 1, fontWeight: 500, color: 'text.primary' }}
@@ -192,5 +239,14 @@ export default function CreateTeam({ open, onClose, onCreated }) {
         </Button>
       </DialogActions>
     </Dialog>
+
+    {isAdmin && (
+      <CreateLeader
+        open={createLeaderOpen}
+        onClose={() => setCreateLeaderOpen(false)}
+        onCreated={handleLeaderCreated}
+      />
+    )}
+    </>
   );
 }

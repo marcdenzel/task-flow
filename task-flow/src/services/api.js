@@ -86,6 +86,8 @@ export const usersApi = {
 export const teamApi = {
   createTeam: (teamData) => api.post("/team/createTeam", teamData),
   getAllTeams: () => api.get("/team/getTeamAll"),
+  updateTeamMembers: (id, members) =>
+    api.patch(`/team/updateTeamMembers/${id}`, { members }),
 };
 
 export const auditLogApi = {

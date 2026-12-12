@@ -32,7 +32,8 @@ const createTeam = async (req, res) => {
             isAvailable: isAvailable !== false,
         });
 
-        const populated = await team.populate("leader", "username email role department");
+        const populated = await team.populate("leader", "username email role department")
+            .populate("members", "username email role department status");
 
         void recordAuditLog(req, { action: "team_created" });
 
@@ -56,6 +57,7 @@ const getTeamAll = async (req, res) => {
     try {
         const teams = await Team.find()
             .populate("leader", "username email role department")
+            .populate("members", "username email role department status")
             .sort({ name: 1 });
 
         return res.status(200).json(teams);
@@ -64,4 +66,63 @@ const getTeamAll = async (req, res) => {
     }
 };
 
-export { createTeam, getTeamAll };
+const updateTeamMembers = async (req, res) => {
+    try {
+        const { members } = req.body;
+
+        if (!Array.isArray(members)) {
+            return res.status(400).json({
+                message: "members must be an array of user IDs",
+            });
+        }
+
+        const ids = members.filter((id) => id && typeof id === "string");
+        const uniqueIds = [...new Set(ids)];
+
+        if (uniqueIds.length === 0) {
+            return res.status(400).json({
+                message: "At least one member is required",
+            });
+        }
+
+        const memberUsers = await User.find({ _id: { $in: uniqueIds } }).select("_id role");
+        if (memberUsers.length !== uniqueIds.length) {
+            return res.status(400).json({ message: "One or more members do not exist" });
+        }
+
+        // admins cannot be team members
+        if (memberUsers.some((u) => u.role === "admin")) {
+            return res.status(400).json({ message: "Admins cannot be team members" });
+        }
+
+        const team = await Team.findByIdAndUpdate(
+            req.params.id,
+            { $set: { members: uniqueIds } },
+            { new: true, runValidators: true },
+        )
+            .populate("leader", "username email role department")
+            .populate("members", "username email role department status");
+
+        if (!team) {
+            return res.status(404).json({ message: "Team not found" });
+        }
+
+        void recordAuditLog(req, { action: "team_members_updated" });
+
+        return res.status(200).json({
+            message: "Team members updated successfully",
+            team,
+        });
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid team ID format" });
+        }
+        if (error.name === "ValidationError") {
+            return res.status(400).json({ message: error.message });
+        }
+        console.error("updateTeamMembers error:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export { createTeam, getTeamAll, updateTeamMembers };

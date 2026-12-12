@@ -30,12 +30,11 @@ import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../services/api.js';
 import { userApiExtensions } from '../services/api.js';
-import { formatRole } from '../utils/formatRole.js';
 import {
   PRIVILEGE_KEYS,
   effectivePrivileges,
 } from '../utils/privileges.js';
-
+import { formatRole, roleColor } from '../utils/formatRole.js';
 const PRIVILEGE_META = {
   viewAllBoards: {
     label: 'View all boards',
@@ -121,9 +120,10 @@ export default function Privileges() {
 
   const handleSave = async (user) => {
     if (user.role === 'admin') return;
-    const payload = { privileges: { ...user.privileges } };
     try {
-      await userApiExtensions.updateUserPrivileges(user._id || user.id, payload);
+      await userApiExtensions.updateUserPrivileges(user._id || user.id, {
+        ...user.privileges,
+      });
       setOpenUser(null);
       void loadUsers();
     } catch (err) {
@@ -230,13 +230,7 @@ export default function Privileges() {
                       <Chip
                         size="small"
                         label={formatRole(u.role)}
-                        color={
-                          u.role === 'admin'
-                            ? 'primary'
-                            : u.role === 'team_leader'
-                              ? 'secondary'
-                              : 'default'
-                        }
+                        color={roleColor(u.role)}
                         sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
                       />
                     </TableCell>

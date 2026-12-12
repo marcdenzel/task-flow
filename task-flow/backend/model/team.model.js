@@ -25,6 +25,11 @@ const teamSchema = new Schema(
             type: Boolean,
             default: true,
         },
+
+        members: {
+            type: [{ type: Schema.Types.ObjectId, ref: "User" }],
+            default: [],
+        },
     },
     { timestamps: true },
 );

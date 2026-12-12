@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import {
+  useCallback, useEffect, useMemo, useState,
+} from 'react';
 
 import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -21,28 +23,72 @@ import Typography from '@mui/material/Typography';
 
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useTeams } from '../../context/TeamsContext.jsx';
+import { usersApi } from '../../services/api.js';
+import { taskApi } from '../../services/api.js';
+import { computeTaskStats } from '../../utils/taskStats.js';
+import { formatRole, roleColor } from '../../utils/formatRole.js';
 import CreateTeam from './CreateTeam.jsx';
+import ManageMembers from './ManageMembers.jsx';
 
 
 function Teams() {
   const { user: currentUser } = useAuth();
-  const { teams, loading, error, refreshTeams } = useTeams();
+  const { teams, loading: teamsLoading, error: teamsError, refreshTeams } = useTeams();
   const canManage = currentUser?.role === 'admin';
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [sortBy, setSortBy] = useState('name');
   const [createOpen, setCreateOpen] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [tasks, setTasks] = useState([]);
+  const [tasksLoading, setTasksLoading] = useState(false);
+  const [statsError, setStatsError] = useState('');
+  const [membersOpen, setMembersOpen] = useState(false);
+  const [selectedTeam, setSelectedTeam] = useState(null);
+
+  const loadStats = useCallback(async () => {
+    if (!canManage) return;
+    setUsersLoading(true);
+    setTasksLoading(true);
+    setStatsError('');
+    try {
+      const [uRes, tRes] = await Promise.all([
+        usersApi.getAllUser(),
+        taskApi.getAllTasks(),
+      ]);
+      setUsers(Array.isArray(uRes.data) ? uRes.data : []);
+      setTasks(Array.isArray(tRes.data) ? tRes.data : []);
+    } catch (err) {
+      setStatsError(err?.response?.data?.message || 'Could not load team stats');
+    } finally {
+      setUsersLoading(false);
+      setTasksLoading(false);
+    }
+  }, [canManage]);
+
+  useEffect(() => {
+    if (!canManage) return;
+
+    const bootstrap = async () => {
+      await loadStats();
+    };
+
+    void bootstrap();
+  }, [canManage, loadStats]);
 
   const handleRefresh = () => {
     setPage(0);
     refreshTeams();
+    if (canManage) void loadStats();
   };
 
   const handleCreated = () => {
     setCreateOpen(false);
     setPage(0);
     refreshTeams();
+    if (canManage) void loadStats();
   };
 
   const sortedTeams = useMemo(() => {
@@ -60,7 +106,49 @@ function Teams() {
     page * rowsPerPage + rowsPerPage,
   );
 
-  if (loading) {
+  const supervisorCount = users.filter((u) => u.role === 'supervisor').length;
+  const teamLeaderCount = users.filter((u) => u.role === 'team_leader').length;
+  const engineerCount = users.filter((u) => u.role === 'engineer').length;
+
+  const taskStats = computeTaskStats(tasks);
+  const completionRate = taskStats.total
+    ? Math.round((taskStats.finished / taskStats.total) * 100)
+    : 0;
+
+  const doneTasks = tasks.filter((t) => t.status === 'done');
+  const onTimeDone = doneTasks.filter((t) => {
+    const checkpoints = t.checkpoints || [];
+    const doneCheckpoint = [...checkpoints].reverse().find((c) => c.status === 'done');
+    if (!doneCheckpoint) return false;
+    return new Date(doneCheckpoint.changedAt) <= new Date(t.deadline);
+  }).length;
+  const onTimeRate = doneTasks.length
+    ? Math.round((onTimeDone / doneTasks.length) * 100)
+    : 0;
+
+  // flattened team members across all teams (admin view)
+  const allTeamMembers = useMemo(() => {
+    const rows = [];
+    for (const team of teams) {
+      const members = Array.isArray(team.members) ? team.members : [];
+      for (const member of members) {
+        rows.push({
+          teamName: team.name,
+          teamId: team._id || team.id,
+          ...member,
+        });
+      }
+    }
+    return rows.sort((a, b) =>
+      (a.teamName || '').localeCompare(b.teamName || '', undefined, {
+        sensitivity: 'base',
+      }) || (a.username || '').localeCompare(b.username || '', undefined, {
+        sensitivity: 'base',
+      }),
+    );
+  }, [teams]);
+
+  if (teamsLoading) {
     return (
       <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
         <CircularProgress />
@@ -109,7 +197,84 @@ function Teams() {
         </Stack>
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {teamsError && <Alert severity="error" sx={{ mb: 2 }}>{teamsError}</Alert>}
+
+      {canManage && statsError && (
+        <Alert severity="error" sx={{ mb: 2 }}>{statsError}</Alert>
+      )}
+
+      {canManage && !usersLoading && !tasksLoading && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <Paper
+            variant="outlined"
+            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              Supervisors
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {supervisorCount}
+            </Typography>
+          </Paper>
+          <Paper
+            variant="outlined"
+            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              Team Leaders
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {teamLeaderCount}
+            </Typography>
+          </Paper>
+          <Paper
+            variant="outlined"
+            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              Engineers
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {engineerCount}
+            </Typography>
+          </Paper>
+          <Paper
+            variant="outlined"
+            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              Task completion
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {completionRate}%
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {taskStats.finished} of {taskStats.total} done
+            </Typography>
+          </Paper>
+          <Paper
+            variant="outlined"
+            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              On-time completion
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {onTimeRate}%
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {onTimeDone} of {doneTasks.length} done on time
+            </Typography>
+          </Paper>
+        </Box>
+      )}
 
       {teams.length === 0 ? (
         <Paper
@@ -145,13 +310,20 @@ function Teams() {
                   <TableCell sx={{ fontWeight: 700 }}>Team</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Team Leader</TableCell>
+                  {canManage && (
+                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Members</TableCell>
+                  )}
                   <TableCell sx={{ fontWeight: 700 }}>Availability</TableCell>
+                  {canManage && (
+                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {visibleTeams.map((t) => {
                   const isAvailable = t.isAvailable !== false;
                   const leaderName = t.leader?.username || '—';
+                  const memberCount = Array.isArray(t.members) ? t.members.length : 0;
                   return (
                     <TableRow key={t._id || t.id} hover>
                       <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
@@ -161,6 +333,11 @@ function Teams() {
                         {t.department || 'Unassigned'}
                       </TableCell>
                       <TableCell sx={{ minWidth: 0 }}>{leaderName}</TableCell>
+                      {canManage && (
+                        <TableCell align="center">
+                          <Chip size="small" label={memberCount} color="default" sx={{ fontSize: 11 }} />
+                        </TableCell>
+                      )}
                       <TableCell>
                         <Chip
                           size="small"
@@ -168,6 +345,20 @@ function Teams() {
                           color={isAvailable ? 'success' : 'default'}
                         />
                       </TableCell>
+                      {canManage && (
+                        <TableCell align="center">
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => {
+                              setSelectedTeam(t);
+                              setMembersOpen(true);
+                            }}
+                          >
+                            Manage members
+                          </Button>
+                        </TableCell>
+                      )}
                     </TableRow>
                   );
                 })}
@@ -190,11 +381,72 @@ function Teams() {
         </Paper>
       )}
 
+      {canManage && allTeamMembers.length > 0 && (
+        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 3 }}>
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Team</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {allTeamMembers.map((m) => (
+                  <TableRow key={`${m.teamId}-${m._id || m.id}`} hover>
+                    <TableCell sx={{ minWidth: 0 }}>{m.teamName}</TableCell>
+                    <TableCell sx={{ minWidth: 0, fontWeight: 600 }}>{m.username}</TableCell>
+                    <TableCell sx={{ minWidth: 0 }}>
+                      <Chip
+                        size="small"
+                        label={formatRole(m.role)}
+                        color={roleColor(m.role)}
+                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
+                      />
+                    </TableCell>
+                    <TableCell sx={{ minWidth: 0 }}>{m.department || 'Unassigned'}</TableCell>
+                    <TableCell>
+                      <Chip
+                        size="small"
+                        label={(m.status || 'employed').charAt(0).toUpperCase() + (m.status || 'employed').slice(1)}
+                        color={(m.status || 'employed') === 'resigned' ? 'default' : 'success'}
+                        sx={{ textTransform: 'none', fontSize: 11.5 }}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+      )}
+
       {canManage && (
         <CreateTeam
           open={createOpen}
           onClose={() => setCreateOpen(false)}
           onCreated={handleCreated}
+        />
+      )}
+
+      {canManage && selectedTeam && (
+        <ManageMembers
+          open={membersOpen}
+          team={selectedTeam}
+          users={users}
+          onClose={() => {
+            setMembersOpen(false);
+            setSelectedTeam(null);
+          }}
+          onSaved={() => {
+            setMembersOpen(false);
+            setSelectedTeam(null);
+            void refreshTeams();
+            void loadStats();
+          }}
         />
       )}
     </Box>
