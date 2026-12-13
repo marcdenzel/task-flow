@@ -1,6 +1,13 @@
-﻿import { useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 
-import { TextField, Button, Box, Alert, Typography } from '@mui/material';
+import {
+  TextField,
+  Button,
+  Box,
+  Alert,
+  Typography,
+  MenuItem,
+} from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -10,13 +17,14 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
-import { taskApi } from '../../services/api.js';
+import { taskApi, categoryApi } from '../../services/api.js';
 import { TASK_STATUS_LABELS } from '../../utils/taskTime.js';
 
-const emptyTask = { title: '', description: '', deadline: null };
+const emptyTask = { title: '', description: '', deadline: null, category: '' };
 
 function CreateTask({ open = false, onClose, onCreated, initialStatus = 'to-do' }) {
   const [task, setTask] = useState({ ...emptyTask });
+  const [categories, setCategories] = useState([]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,6 +33,23 @@ function CreateTask({ open = false, onClose, onCreated, initialStatus = 'to-do' 
     setFieldErrors((prev) => ({ ...prev, [field]: '' }));
     setSubmitError('');
   };
+
+  const loadCategories = useCallback(async () => {
+    try {
+      const { data } = await categoryApi.getAll();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch {
+      setCategories([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const bootstrap = async () => {
+      await loadCategories();
+    };
+    void bootstrap();
+  }, [open, loadCategories]);
 
   // create task
   const handleCreateTask = async (e) => {
@@ -67,6 +92,7 @@ function CreateTask({ open = false, onClose, onCreated, initialStatus = 'to-do' 
         taskDescription: description || undefined,
         deadline: task.deadline.toDate(),
         status: initialStatus,
+        category: task.category || null,
       });
 
       setTask({ ...emptyTask });
@@ -153,6 +179,28 @@ function CreateTask({ open = false, onClose, onCreated, initialStatus = 'to-do' 
             slotProps={{ htmlInput: { maxLength: 80 } }}
             sx={{ mb: 2 }}
           />
+
+          <TextField
+            select
+            label="Category"
+            value={task.category || ''}
+            onChange={(e) => {
+              setTask((prev) => ({ ...prev, category: e.target.value }));
+              clearError('category');
+            }}
+            fullWidth
+            sx={{ mb: 2 }}
+          >
+            <MenuItem value="">No category</MenuItem>
+            {categories.map((category) => (
+              <MenuItem
+                key={category._id || category.id}
+                value={category._id || category.id}
+              >
+                {category.name}
+              </MenuItem>
+            ))}
+          </TextField>
 
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker

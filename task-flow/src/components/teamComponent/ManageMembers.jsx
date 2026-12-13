@@ -1,113 +1,305 @@
-import { useMemo, useState } from 'react';
+import {
+  useCallback, useEffect, useMemo, useState,
+} from 'react';
 
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Chip from '@mui/material/Chip';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
+import {
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
 import { teamApi } from '../../services/api.js';
-import { roleColor } from '../../utils/formatRole.js';
+import { formatRole, roleColor } from '../../utils/formatRole.js';
+import EditTeamMember from './EditTeamMember.jsx';
 
-export default function ManageMembers({ open, team, users, onClose, onSaved }) {
-  const [selected, setSelected] = useState(
-    (Array.isArray(team?.members) ? team.members : []).map(
-      (member) => ({ ...member, _id: member._id || member.id }),
-    ),
+export default function ManageMembers({ open, team, onClose, onSaved }) {
+  const [members, setMembers] = useState([]);
+  const [candidates, setCandidates] = useState([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidateError, setCandidateError] = useState('');
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [editingMember, setEditingMember] = useState(null);
+
+  const leaderId = String(team?.leader?._id || team?.leader?.id || '');
+
+  const loadCandidates = useCallback(async () => {
+    setCandidatesLoading(true);
+    setCandidateError('');
+    try {
+      const { data } = await teamApi.getMemberCandidates();
+      setCandidates(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setCandidateError(
+        err?.response?.data?.message || 'Could not load member candidates.',
+      );
+    } finally {
+      setCandidatesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const bootstrap = async () => {
+      const existing = Array.isArray(team?.members) ? team.members : [];
+      const next = existing
+        .filter(Boolean)
+        .filter(
+          (m) => String(m._id || m.id) !== leaderId,
+        )
+        .map((m) => ({ ...m, _id: m._id || m.id }));
+      setMembers(next);
+      await loadCandidates();
+    };
+
+    void bootstrap();
+  }, [open, team, leaderId, loadCandidates]);
+
+  const memberIds = useMemo(
+    () => new Set(members.map((m) => String(m._id || m.id))),
+    [members],
   );
-  const [loading, setLoading] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+
+  const availableCandidates = useMemo(() => {
+    return candidates.filter(
+      (c) =>
+        c.role !== 'admin' &&
+        c.status !== 'resigned' &&
+        String(c._id || c.id) !== leaderId &&
+        !memberIds.has(String(c._id || c.id)),
+    );
+  }, [candidates, leaderId, memberIds]);
+
+  const handleAdd = () => {
+    if (!selectedCandidate) return;
+    const id = String(selectedCandidate._id || selectedCandidate.id);
+    if (memberIds.has(id)) return;
+    setMembers((prev) => [...prev, selectedCandidate]);
+    setSelectedCandidate(null);
+  };
+
+  const handleRemove = (id) => {
+    setMembers((prev) => prev.filter((m) => String(m._id || m.id) !== id));
+  };
 
   const handleSave = async (e) => {
     if (e) e.preventDefault();
-    setSubmitError('');
 
-    const ids = selected.map((u) => String(u._id || u.id));
+    const ids = members.map((m) => String(m._id || m.id));
 
-    setLoading(true);
+    setSaving(true);
     try {
       await teamApi.updateTeamMembers(team._id || team.id, ids);
-      onSaved();
+      onSaved?.();
     } catch (err) {
-      setSubmitError(
-        err?.response?.data?.message || 'Could not update team members. Please try again.',
-      );
+      console.error('updateTeamMembers failed:', err);
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  const handleChange = (_, newValue) => {
-    setSelected(Array.isArray(newValue) ? newValue : []);
+  const handleMemberUpdated = (updatedUser) => {
+    setMembers((prev) =>
+      prev.map((m) =>
+        String(m._id || m.id) === String(updatedUser._id || updatedUser.id)
+          ? updatedUser
+          : m,
+      ),
+    );
+    setEditingMember(null);
   };
 
-  const nonAdminUsers = useMemo(
-    () =>
-      (users || []).filter(
-        (u) => u.role !== 'admin' && String(u._id || u.id) !== String(team?.leader?._id || team?.leader?.id),
-      ),
-    [users, team],
-  );
+  if (!open) return null;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ fontWeight: 700 }}>Manage team members — {team?.name}</DialogTitle>
-      <DialogContent divider sx={{ pt: 0 }}>
-        <DialogContentText sx={{ mb: 2 }}>
-          Select the members of this team. Admins cannot be team members.
-        </DialogContentText>
-        {submitError && (
-          <Box sx={{ mb: 1 }}>
-            <Typography variant="body2" color="error">{submitError}</Typography>
-          </Box>
-        )}
-        <Autocomplete
-          id="manage-team-members"
-          multiple
-          value={selected}
-          onChange={handleChange}
-          options={nonAdminUsers}
-          getOptionLabel={(option) => (option ? option.username : '')}
-          filterOptions={(options) => options}
-          disableClearable
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                key={option._id || option.id}
-                label={option.username}
-                size="small"
-                color={roleColor(option.role)}
-                variant="outlined"
-              />
-            ))
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Team members"
-              placeholder="Add members…"
-              helperText="Current leader is always part of the team."
-              fullWidth
-            />
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Manage team members — {team?.name}
+        </DialogTitle>
+        <DialogContent divider sx={{ pt: 0 }}>
+          <DialogContentText sx={{ mb: 2 }}>
+            Current leader: <strong>{team?.leader?.username || '—'}</strong>
+          </DialogContentText>
+
+          {candidateError && (
+            <Typography variant="body2" color="error" sx={{ mb: 1 }}>
+              {candidateError}
+            </Typography>
           )}
+
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              mb: 2,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            }}
+          >
+            <Autocomplete
+              id="manage-member-candidate"
+              value={selectedCandidate}
+              onChange={(_, value) => setSelectedCandidate(value || null)}
+              options={availableCandidates}
+              getOptionLabel={(option) => (option ? option.username : '')}
+              filterOptions={(options) => options}
+              disableClearable
+              disabled={candidatesLoading || availableCandidates.length === 0}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Add member"
+                  placeholder="Choose a member…"
+                  helperText="Admins and resigned users cannot be added."
+                  fullWidth
+                  sx={{ minWidth: 220 }}
+                />
+              )}
+            />
+            <Button
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
+              disabled={
+                !selectedCandidate ||
+                candidatesLoading ||
+                availableCandidates.length === 0
+              }
+            >
+              Add
+            </Button>
+          </Box>
+
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Member</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {members.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} align="center" sx={{ py: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        No members yet.
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  members.map((m) => {
+                    const id = String(m._id || m.id);
+                    const canEdit =
+                      m.role !== 'supervisor' && m.role !== 'admin';
+                    return (
+                      <TableRow key={id} hover>
+                        <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
+                          {m.username}
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 0 }}>
+                          <Chip
+                            size="small"
+                            label={formatRole(m.role)}
+                            color={roleColor(m.role)}
+                            sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 0 }}>
+                          {m.department || 'Unassigned'}
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 0 }}>
+                          <Chip
+                            size="small"
+                            label={
+                              (m.status || 'employed')
+                                .charAt(0)
+                                .toUpperCase() + (m.status || 'employed').slice(1)
+                            }
+                            color={(m.status || 'employed') === 'resigned' ? 'default' : 'success'}
+                            sx={{ textTransform: 'none', fontSize: 11.5 }}
+                          />
+                        </TableCell>
+                        <TableCell align="center">
+                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                            {canEdit && (
+                              <Button
+                                size="small"
+                                startIcon={<EditIcon fontSize="small" />}
+                                onClick={() => setEditingMember(m)}
+                                sx={{ px: 0.75 }}
+                              >
+                                Edit
+                              </Button>
+                            )}
+                            <Button
+                              size="small"
+                              startIcon={<DeleteIcon fontSize="small" />}
+                              onClick={() => handleRemove(id)}
+                              sx={{ px: 0.75 }}
+                            >
+                              Remove
+                            </Button>
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: 'flex-end', gap: 1, px: 2, py: 1.5 }}>
+          <Button variant="outlined" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? 'Saving…' : 'Save members'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {editingMember && (
+        <EditTeamMember
+          key={editingMember._id || editingMember.id}
+          open
+          team={team}
+          member={editingMember}
+          onClose={() => setEditingMember(null)}
+          onUpdated={handleMemberUpdated}
         />
-      </DialogContent>
-      <DialogActions sx={{ justifyContent: 'flex-end', gap: 1, px: 2, py: 1.5 }}>
-        <Button variant="outlined" onClick={onClose} disabled={loading}>
-          Cancel
-        </Button>
-        <Button variant="contained" onClick={handleSave} disabled={loading}>
-          {loading ? <CircularProgress size={20} color="inherit" /> : 'Save members'}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      )}
+    </>
   );
 }

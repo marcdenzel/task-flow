@@ -34,7 +34,9 @@ import ManageMembers from './ManageMembers.jsx';
 function Teams() {
   const { user: currentUser } = useAuth();
   const { teams, loading: teamsLoading, error: teamsError, refreshTeams } = useTeams();
-  const canManage = currentUser?.role === 'admin';
+  const isAdmin = currentUser?.role === 'admin';
+  const canManageMembers =
+    currentUser?.role === 'admin' || currentUser?.role === 'supervisor';
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -49,7 +51,7 @@ function Teams() {
   const [selectedTeam, setSelectedTeam] = useState(null);
 
   const loadStats = useCallback(async () => {
-    if (!canManage) return;
+    if (!isAdmin) return;
     setUsersLoading(true);
     setTasksLoading(true);
     setStatsError('');
@@ -66,29 +68,29 @@ function Teams() {
       setUsersLoading(false);
       setTasksLoading(false);
     }
-  }, [canManage]);
+  }, [isAdmin]);
 
   useEffect(() => {
-    if (!canManage) return;
+    if (!isAdmin) return;
 
     const bootstrap = async () => {
       await loadStats();
     };
 
     void bootstrap();
-  }, [canManage, loadStats]);
+  }, [isAdmin, loadStats]);
 
   const handleRefresh = () => {
     setPage(0);
     refreshTeams();
-    if (canManage) void loadStats();
+    if (isAdmin) void loadStats();
   };
 
   const handleCreated = () => {
     setCreateOpen(false);
     setPage(0);
     refreshTeams();
-    if (canManage) void loadStats();
+    if (isAdmin) void loadStats();
   };
 
   const sortedTeams = useMemo(() => {
@@ -128,14 +130,33 @@ function Teams() {
 
   // flattened team members across all teams (admin view)
   const allTeamMembers = useMemo(() => {
+    const seen = new Set();
     const rows = [];
     for (const team of teams) {
-      const members = Array.isArray(team.members) ? team.members : [];
-      for (const member of members) {
+      const teamId = team._id || team.id;
+      const leaderId = String(team.leader?._id || team.leader?.id || '');
+      const leader = team.leader;
+      if (leader && !seen.has(`${teamId}-${leaderId}`)) {
+        seen.add(`${teamId}-${leaderId}`);
         rows.push({
           teamName: team.name,
-          teamId: team._id || team.id,
+          teamId,
+          ...leader,
+          isLeader: true,
+        });
+      }
+      const members = Array.isArray(team.members) ? team.members : [];
+      for (const member of members) {
+        if (!member) continue;
+        const id = String(member._id || member.id);
+        if (id === leaderId) continue;
+        if (seen.has(`${teamId}-${id}`)) continue;
+        seen.add(`${teamId}-${id}`);
+        rows.push({
+          teamName: team.name,
+          teamId,
           ...member,
+          isLeader: false,
         });
       }
     }
@@ -185,7 +206,7 @@ function Teams() {
           <Button variant="outlined" onClick={handleRefresh}>
             Refresh
           </Button>
-          {canManage && (
+          {isAdmin && (
             <Button
               variant="contained"
               startIcon={<AddIcon />}
@@ -199,11 +220,11 @@ function Teams() {
 
       {teamsError && <Alert severity="error" sx={{ mb: 2 }}>{teamsError}</Alert>}
 
-      {canManage && statsError && (
+      {isAdmin && statsError && (
         <Alert severity="error" sx={{ mb: 2 }}>{statsError}</Alert>
       )}
 
-      {canManage && !usersLoading && !tasksLoading && (
+      {isAdmin && !usersLoading && !tasksLoading && (
         <Box
           sx={{
             display: 'grid',
@@ -290,7 +311,7 @@ function Teams() {
           <Typography color="text.secondary" sx={{ mt: 1 }}>
             Create the first team to get started.
           </Typography>
-          {canManage && (
+          {isAdmin && (
             <Button
               variant="contained"
               startIcon={<AddIcon />}
@@ -310,11 +331,11 @@ function Teams() {
                   <TableCell sx={{ fontWeight: 700 }}>Team</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Team Leader</TableCell>
-                  {canManage && (
+                  {canManageMembers && (
                     <TableCell sx={{ fontWeight: 700, align: 'center' }}>Members</TableCell>
                   )}
                   <TableCell sx={{ fontWeight: 700 }}>Availability</TableCell>
-                  {canManage && (
+                  {canManageMembers && (
                     <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
                   )}
                 </TableRow>
@@ -323,7 +344,12 @@ function Teams() {
                 {visibleTeams.map((t) => {
                   const isAvailable = t.isAvailable !== false;
                   const leaderName = t.leader?.username || '—';
-                  const memberCount = Array.isArray(t.members) ? t.members.length : 0;
+                  const leaderId = String(t.leader?._id || t.leader?.id || '');
+                  const members = Array.isArray(t.members) ? t.members : [];
+                  const dedupedMembers = members.filter(
+                    (m) => m && String(m._id || m.id) !== leaderId,
+                  );
+                  const memberCount = dedupedMembers.length + (leaderId ? 1 : 0);
                   return (
                     <TableRow key={t._id || t.id} hover>
                       <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
@@ -333,7 +359,7 @@ function Teams() {
                         {t.department || 'Unassigned'}
                       </TableCell>
                       <TableCell sx={{ minWidth: 0 }}>{leaderName}</TableCell>
-                      {canManage && (
+                      {canManageMembers && (
                         <TableCell align="center">
                           <Chip size="small" label={memberCount} color="default" sx={{ fontSize: 11 }} />
                         </TableCell>
@@ -345,7 +371,7 @@ function Teams() {
                           color={isAvailable ? 'success' : 'default'}
                         />
                       </TableCell>
-                      {canManage && (
+                      {canManageMembers && (
                         <TableCell align="center">
                           <Button
                             size="small"
@@ -381,7 +407,7 @@ function Teams() {
         </Paper>
       )}
 
-      {canManage && allTeamMembers.length > 0 && (
+      {isAdmin && allTeamMembers.length > 0 && (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 3 }}>
           <TableContainer>
             <Table size="small">
@@ -398,7 +424,17 @@ function Teams() {
                 {allTeamMembers.map((m) => (
                   <TableRow key={`${m.teamId}-${m._id || m.id}`} hover>
                     <TableCell sx={{ minWidth: 0 }}>{m.teamName}</TableCell>
-                    <TableCell sx={{ minWidth: 0, fontWeight: 600 }}>{m.username}</TableCell>
+                    <TableCell sx={{ minWidth: 0, fontWeight: 600 }}>
+                      {m.username}
+                      {m.isLeader && (
+                        <Chip
+                          size="small"
+                          label="Leader"
+                          color="default"
+                          sx={{ ml: 0.5, fontSize: 10, fontWeight: 700 }}
+                        />
+                      )}
+                    </TableCell>
                     <TableCell sx={{ minWidth: 0 }}>
                       <Chip
                         size="small"
@@ -424,7 +460,7 @@ function Teams() {
         </Paper>
       )}
 
-      {canManage && (
+      {isAdmin && (
         <CreateTeam
           open={createOpen}
           onClose={() => setCreateOpen(false)}
@@ -432,11 +468,10 @@ function Teams() {
         />
       )}
 
-      {canManage && selectedTeam && (
+      {canManageMembers && selectedTeam && (
         <ManageMembers
           open={membersOpen}
           team={selectedTeam}
-          users={users}
           onClose={() => {
             setMembersOpen(false);
             setSelectedTeam(null);
@@ -445,7 +480,7 @@ function Teams() {
             setMembersOpen(false);
             setSelectedTeam(null);
             void refreshTeams();
-            void loadStats();
+            if (isAdmin) void loadStats();
           }}
         />
       )}

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { task, TASK_STATUSES } from "../model/task.model.js";
+import { Category } from "../model/category.model.js";
 import { User } from "../model/user.model.js";
 import { recordAuditLog } from "../utils/auditLog.js";
 
@@ -32,10 +33,22 @@ function canMarkFinished(user) {
 
 const createTask = async (req, res) => {
   try {
-    const { taskTitle, taskDescription, deadline, status } = req.body;
+    const { taskTitle, taskDescription, deadline, status, category } = req.body;
 
     if (typeof taskTitle !== "string" || !taskTitle.trim()) {
       return res.status(400).json({ message: "Task title required" });
+    }
+
+    let categoryId = null;
+    if (category !== undefined && category !== null && category !== "") {
+      if (!mongoose.isValidObjectId(category)) {
+        return res.status(400).json({ message: "Invalid category" });
+      }
+      const categoryExists = await Category.exists({ _id: category });
+      if (!categoryExists) {
+        return res.status(400).json({ message: "Category not found" });
+      }
+      categoryId = category;
     }
 
     if (
@@ -105,6 +118,7 @@ const createTask = async (req, res) => {
       ...(taskDescriptionNorm ? { taskDescription: taskDescriptionNorm } : {}),
       status: normalizedStatus,
       deadline: deadlineDate,
+      category: categoryId,
       owner: req.user.id,
       startDate: now,
       checkpoints: [
@@ -125,6 +139,7 @@ const createTask = async (req, res) => {
         status: newTask.status,
         startDate: newTask.startDate,
         deadline: newTask.deadline,
+        category: newTask.category,
         checkpoints: newTask.checkpoints,
       },
     });
@@ -145,6 +160,7 @@ const getTaskAll = async (req, res) => {
     const allTask = await task
       .find(await taskScope(req.user))
       .populate("owner", "username department role")
+      .populate("category", "name")
       .sort({ createdAt: -1 });
 
     res.status(200).json(allTask);
@@ -156,7 +172,7 @@ const getTaskAll = async (req, res) => {
 
 const updateTask = async (req, res) => {
   try {
-    const { taskTitle, taskDescription, status, deadline } = req.body;
+    const { taskTitle, taskDescription, status, deadline, category } = req.body;
     const updates = {};
 
     if (taskTitle !== undefined && typeof taskTitle !== "string") {
@@ -203,10 +219,24 @@ const updateTask = async (req, res) => {
       updates.deadline = deadlineDate;
     }
 
+    if (category !== undefined) {
+      if (category === null || category === "") {
+        updates.category = null;
+      } else if (typeof category !== "string" || !mongoose.isValidObjectId(category)) {
+        return res.status(400).json({ message: "Invalid category" });
+      } else {
+        const categoryExists = await Category.exists({ _id: category });
+        if (!categoryExists) {
+          return res.status(400).json({ message: "Category not found" });
+        }
+        updates.category = category;
+      }
+    }
+
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({
         message:
-          "Title , Description , Status or Deadline are the things that can be updated here",
+          "Title , Description , Status , Deadline or Category are the things that can be updated here",
       });
     }
 
@@ -262,6 +292,7 @@ const updateTask = async (req, res) => {
     const taskToUpdate = await existingTask.save();
 
     await taskToUpdate.populate("owner", "username department role");
+    await taskToUpdate.populate("category", "name");
 
     void recordAuditLog(req, {
       action: updates.status ? `task_status_${updates.status}` : "task_updated",

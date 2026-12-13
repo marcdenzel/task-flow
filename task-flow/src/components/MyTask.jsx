@@ -13,6 +13,7 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
+import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 
@@ -40,6 +41,16 @@ function MyTask() {
   const filteredTasks = useMemo(
     () => filterTasksByQuery(tasks, taskQuery),
     [tasks, taskQuery],
+  );
+
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const maxPage = Math.max(0, Math.ceil(filteredTasks.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, maxPage);
+  const visibleTasks = filteredTasks.slice(
+    currentPage * rowsPerPage,
+    currentPage * rowsPerPage + rowsPerPage,
   );
 
   const canFinish = canMarkTaskFinished(user);
@@ -153,7 +164,7 @@ function MyTask() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filteredTasks.map((task) => {
+                {visibleTasks.map((task) => {
                   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
                   return (
                     <TableRow key={task._id || task.id} hover>
@@ -163,6 +174,14 @@ function MyTask() {
                           <Box component="span" sx={{ display: 'block', mt: 0.25, fontSize: 12, color: 'text.secondary' }}>
                             {task.taskDescription}
                           </Box>
+                        )}
+                        {task.category?.name && (
+                          <Chip
+                            size="small"
+                            label={task.category.name}
+                            variant="outlined"
+                            sx={{ mt: 0.5, fontSize: 11, display: 'block' }}
+                          />
                         )}
                       </TableCell>
                       <TableCell sx={{ minWidth: 0 }}>
@@ -214,6 +233,19 @@ function MyTask() {
               </TableBody>
             </Table>
           </TableContainer>
+
+          <TablePagination
+            component="div"
+            count={filteredTasks.length}
+            page={currentPage}
+            rowsPerPage={rowsPerPage}
+            rowsPerPageOptions={[5, 10, 25]}
+            onPageChange={(_, next) => setPage(next)}
+            onRowsPerPageChange={(event) => {
+              setRowsPerPage(parseInt(event.target.value, 10));
+              setPage(0);
+            }}
+          />
         </Paper>
       )}
 
@@ -221,6 +253,10 @@ function MyTask() {
         open={Boolean(detailsTask)}
         task={detailsTask}
         onClose={() => setDetailsTask(null)}
+        onUpdated={(updatedTask) => {
+          if (updatedTask) setDetailsTask(updatedTask);
+          void refresh();
+        }}
       />
 
       <CreateTask

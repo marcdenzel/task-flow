@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -9,9 +11,12 @@ import Divider from '@mui/material/Divider';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
+import { taskApi, categoryApi } from '../../services/api.js';
 import {
   formatDuration,
   formatTaskDate,
@@ -20,11 +25,50 @@ import {
   TASK_STATUS_LABELS,
 } from '../../utils/taskTime.js';
 
-function TaskDetailsDialog({ open, task, onClose }) {
+function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
+  const [categories, setCategories] = useState([]);
+  const [categorySaving, setCategorySaving] = useState(false);
+  const [categoryError, setCategoryError] = useState('');
+
+  const loadCategories = useCallback(async () => {
+    try {
+      const { data } = await categoryApi.getAll();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch {
+      setCategories([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const bootstrap = async () => {
+      await loadCategories();
+    };
+    void bootstrap();
+  }, [open, loadCategories]);
+
   if (!task) return null;
 
   const checkpoints = task.checkpoints || [];
   const lastCheckpoint = checkpoints[checkpoints.length - 1] || null;
+
+  const handleCategoryChange = async (e) => {
+    const value = e.target.value;
+    setCategoryError('');
+    setCategorySaving(true);
+    try {
+      const { data } = await taskApi.updateTask(task._id || task.id, {
+        category: value || null,
+      });
+      setCategorySaving(false);
+      onUpdated?.(data?.taskToUpdate);
+    } catch (err) {
+      setCategorySaving(false);
+      setCategoryError(
+        err?.response?.data?.message || 'Could not update the category.',
+      );
+    }
+  };
   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
 
   return (
@@ -50,6 +94,14 @@ function TaskDetailsDialog({ open, task, onClose }) {
             label={TASK_STATUS_LABELS[task.status] || task.status}
             color={statusColor}
           />
+          {task.category?.name && (
+            <Chip
+              size="small"
+              label={task.category.name}
+              variant="outlined"
+              sx={{ fontSize: 11.5 }}
+            />
+          )}
           <Chip
             size="small"
             label={`Started ${formatTaskDate(task.startDate)}`}
@@ -69,6 +121,32 @@ function TaskDetailsDialog({ open, task, onClose }) {
             sx={{ fontSize: 11.5 }}
           />
         </Stack>
+
+        {categoryError && (
+          <Typography variant="body2" color="error" sx={{ mb: 1 }}>
+            {categoryError}
+          </Typography>
+        )}
+
+        <TextField
+          select
+          size="small"
+          label="Category"
+          value={task.category?.name ? task.category._id || task.category : ''}
+          disabled={categorySaving || categories.length === 0}
+          onChange={handleCategoryChange}
+          sx={{ minWidth: 220, mb: 2 }}
+        >
+          <MenuItem value="">No category</MenuItem>
+          {categories.map((category) => (
+            <MenuItem
+              key={category._id || category.id}
+              value={category._id || category.id}
+            >
+              {category.name}
+            </MenuItem>
+          ))}
+        </TextField>
 
         <Divider sx={{ mb: 1 }} />
         <Typography variant="subtitle2" sx={{ mb: 1 }}>

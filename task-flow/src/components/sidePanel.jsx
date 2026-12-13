@@ -31,6 +31,7 @@ import  { useAuth } from "../auth/AuthContext.jsx";
 import { useTeams } from "../context/TeamsContext.jsx";
 import { formatRole } from "../utils/formatRole.js";
 import { effectivePrivileges } from "../utils/privileges.js";
+import TeamDetailsDialog from "../components/teamComponent/TeamDetailsDialog.jsx";
 
 
 function initials(name = '') {
@@ -82,6 +83,7 @@ function SidePanel({
   const mobileOpen = controlled ? Boolean(open) : uncontrolledOpen;
 
   const { teams: apiTeams, loading: teamsLoading } = useTeams();
+  const [selectedTeamId, setSelectedTeamId] = useState(null);
 
   const sortedTeams = useMemo(
     () =>
@@ -309,6 +311,10 @@ function SidePanel({
                       transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
                       '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
                     })}
+                    onClick={() => {
+                      setSelectedTeamId(team._id || team.id);
+                      if (isMobile) handleClose();
+                    }}
                   >
                     <ListItemIcon sx={{ minWidth: 24 }}>
                       <Box
@@ -418,6 +424,11 @@ function SidePanel({
     </Box>
   );
 
+  const selectedTeam =
+    sortedTeams.find(
+      (team) => String(team._id || team.id) === String(selectedTeamId),
+    ) || null;
+
   return (
     <Drawer
       variant={isMobile ? 'temporary' : 'permanent'}
@@ -439,6 +450,14 @@ function SidePanel({
       }}
     >
       {drawerContent}
+
+      {selectedTeam && (
+        <TeamDetailsDialog
+          open
+          team={selectedTeam}
+          onClose={() => setSelectedTeamId(null)}
+        />
+      )}
     </Drawer>
   );
 }

@@ -15,6 +15,7 @@ import userRouter from "./routes/user.routes.js";
 import taskRouter from "./routes/task.route.js";
 import teamRouter from "./routes/team.route.js";
 import auditLogRouter from "./routes/auditLog.route.js";
+import categoryRouter from "./routes/category.route.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.env.NODE_ENV === "production";
@@ -122,6 +123,8 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/task", taskRouter);
 // team routes
 app.use("/api/v1/team", teamRouter);
+// category routes
+app.use("/api/v1/category", categoryRouter);
 // audit log routes (admin only)
 app.use("/api/v1/audit-logs", auditLogRouter);
 

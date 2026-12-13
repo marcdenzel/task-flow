@@ -56,6 +56,12 @@ const taskSchema = new Schema(
       trim: true,
       lowercase: true,
     },
+    category: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      default: null,
+      index: true,
+    },
     // Set by the server on creation only — never taken from the client.
     startDate: {
       type: Date,

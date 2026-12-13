@@ -1,6 +1,8 @@
+import mongoose from "mongoose";
 import { Team } from "../model/team.model.js";
 import { User } from "../model/user.model.js";
 import { recordAuditLog } from "../utils/auditLog.js";
+import { PRIVILEGE_KEYS } from "../utils/permissions.js";
 
 const createTeam = async (req, res) => {
     try {
@@ -76,14 +78,13 @@ const updateTeamMembers = async (req, res) => {
             });
         }
 
-        const ids = members.filter((id) => id && typeof id === "string");
-        const uniqueIds = [...new Set(ids)];
-
-        if (uniqueIds.length === 0) {
+        if (!members.every((id) => typeof id === "string" && mongoose.isValidObjectId(id))) {
             return res.status(400).json({
-                message: "At least one member is required",
+                message: "members must contain valid user IDs",
             });
         }
+
+        const uniqueIds = [...new Set(members)];
 
         const memberUsers = await User.find({ _id: { $in: uniqueIds } }).select("_id role");
         if (memberUsers.length !== uniqueIds.length) {
@@ -125,4 +126,155 @@ const updateTeamMembers = async (req, res) => {
     }
 };
 
-export { createTeam, getTeamAll, updateTeamMembers };
+const getMemberCandidates = async (req, res) => {
+    try {
+        const candidates = await User.find({
+            role: { $ne: "admin" },
+            status: { $ne: "resigned" },
+        })
+            .select("username role department status")
+            .sort({ username: 1 })
+            .lean();
+
+        return res.status(200).json(candidates);
+    } catch {
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+const updateTeamMember = async (req, res) => {
+    try {
+        const { teamId, userId } = req.params;
+
+        const team = await Team.findById(teamId).select("leader members");
+        if (!team) {
+            return res.status(404).json({ message: "Team not found" });
+        }
+
+        const leaderId = String(team.leader || "");
+        const memberIds = (team.members || []).map((m) => String(m));
+        const isLeader = userId === leaderId;
+        const isMember = memberIds.includes(userId);
+
+        if (!isLeader && !isMember) {
+            return res.status(404).json({ message: "Member not found in this team" });
+        }
+
+        const memberUser = await User.findById(userId);
+        if (!memberUser) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Supervisors cannot edit supervisor/admin accounts.
+        if (
+            req.user.role === "supervisor" &&
+            (memberUser.role === "supervisor" || memberUser.role === "admin")
+        ) {
+            return res.status(403).json({
+                message: "Only an admin can edit supervisor accounts",
+            });
+        }
+
+        const { username, department, role, status } = req.body;
+
+        const updates = {};
+
+        if (username !== undefined) {
+            if (typeof username !== "string" || !username.trim()) {
+                return res.status(400).json({ message: "Invalid username" });
+            }
+            if (username.trim().length < 4) {
+                return res.status(400).json({ message: "Username must be at least 4 characters" });
+            }
+            updates.username = username.trim();
+        }
+
+        if (department !== undefined) {
+            updates.department =
+                typeof department === "string" && department.trim()
+                    ? department.trim()
+                    : "Unassigned";
+        }
+
+        if (status !== undefined) {
+            if (!["employed", "resigned"].includes(String(status).toLowerCase().trim())) {
+                return res.status(400).json({ message: "Invalid status" });
+            }
+            updates.status = String(status).toLowerCase().trim();
+        }
+
+        if (role !== undefined) {
+            const requestedRole = String(role).toLowerCase().trim();
+
+            if (!["engineer", "team_leader", "supervisor"].includes(requestedRole)) {
+                return res.status(400).json({ message: "Invalid role" });
+            }
+
+            if (requestedRole === "admin") {
+                return res.status(400).json({ message: "Invalid role" });
+            }
+
+            if (req.user.role === "supervisor" && !["engineer", "team_leader"].includes(requestedRole)) {
+                return res.status(403).json({
+                    message: "Only an admin can set supervisor roles",
+                });
+            }
+
+            if (isLeader && requestedRole !== "team_leader") {
+                return res.status(400).json({
+                    message: "The team leader must keep the team_leader role",
+                });
+            }
+
+            updates.role = requestedRole;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                message: "No member changes provided",
+            });
+        }
+
+        const updateOperation = { $set: updates };
+        if (updates.role && updates.role !== memberUser.role) {
+            updateOperation.$unset = Object.fromEntries(
+                PRIVILEGE_KEYS.map((key) => [`privileges.${key}`, ""]),
+            );
+        }
+
+        const userToUpdate = await User.findByIdAndUpdate(
+            userId,
+            updateOperation,
+            { new: true, runValidators: true },
+        ).select("username email role department status createdAt");
+
+        if (!userToUpdate) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        void recordAuditLog(req, { action: "team_member_updated" });
+
+        const updated = userToUpdate.toObject();
+        return res.status(200).json({
+            message: "Team member updated successfully",
+            user: {
+                ...updated,
+                id: updated._id,
+            },
+        });
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid ID format" });
+        }
+        if (error.name === "ValidationError") {
+            return res.status(400).json({ message: error.message });
+        }
+        if (error.code === 11000) {
+            return res.status(409).json({ message: "Username or email already exist" });
+        }
+        console.error("updateTeamMember error:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+export { createTeam, getTeamAll, updateTeamMembers, getMemberCandidates, updateTeamMember };

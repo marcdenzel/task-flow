@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   DndContext,
@@ -37,6 +37,8 @@ import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 import { filterTasksByQuery } from '../utils/taskSearch.js';
+import { categoryApi } from '../services/api.js';
+import ManageCategories from './taskComponent/ManageCategories.jsx';
 
 function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
@@ -158,6 +160,9 @@ export default function Board() {
   const [detailsTask, setDetailsTask] = useState(null);
   const [moveError, setMoveError] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -180,6 +185,32 @@ export default function Board() {
   }, [tasks]);
 
   const canManageAll = canViewAllBoards(user);
+  const canManageCategories =
+    user?.role === 'admin' || user?.role === 'supervisor';
+
+  const loadCategories = useCallback(async () => {
+    try {
+      const { data } = await categoryApi.getAll();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch {
+      setCategories([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    const bootstrap = async () => {
+      await loadCategories();
+    };
+    void bootstrap();
+  }, [loadCategories]);
+
+  const activeCategoryId =
+    selectedCategoryId &&
+    categories.some(
+      (c) => String(c._id || c.id) === String(selectedCategoryId),
+    )
+      ? selectedCategoryId
+      : null;
 
   const filteredTasks = useMemo(() => {
     const byDepartment = selectedDepartment
@@ -189,8 +220,16 @@ export default function Board() {
         )
       : tasks;
 
-    return filterTasksByQuery(byDepartment, taskQuery);
-  }, [selectedDepartment, taskQuery, tasks]);
+    const withCategory = activeCategoryId
+      ? byDepartment.filter(
+          (t) =>
+            String(t.category?._id || t.category || '') ===
+            String(activeCategoryId),
+        )
+      : byDepartment;
+
+    return filterTasksByQuery(withCategory, taskQuery);
+  }, [selectedDepartment, taskQuery, tasks, activeCategoryId]);
 
   const isSearching = Boolean(taskQuery.trim());
 
@@ -335,6 +374,43 @@ export default function Board() {
             ))}
           </Box>
         )}
+
+        {categories.length > 0 && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+              Filter by category:
+            </Typography>
+            <Chip
+              label="All categories"
+              color="default"
+              onClick={() => setSelectedCategoryId(null)}
+              sx={{ cursor: 'pointer' }}
+            />
+            {categories.map((category) => (
+              <Chip
+                key={category._id || category.id}
+                label={category.name}
+                color={
+                  selectedCategoryId === (category._id || category.id)
+                    ? 'primary'
+                    : 'default'
+                }
+                onClick={() => setSelectedCategoryId(category._id || category.id)}
+                sx={{ cursor: 'pointer' }}
+              />
+            ))}
+            {canManageCategories && (
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => setCategoriesOpen(true)}
+                startIcon={undefined}
+              >
+                Manage categories
+              </Button>
+            )}
+          </Box>
+        )}
       </Box>
 
       {/* Stats cards */}
@@ -394,6 +470,17 @@ export default function Board() {
         open={Boolean(detailsTask)}
         task={detailsTask}
         onClose={() => setDetailsTask(null)}
+        onUpdated={(updatedTask) => {
+          if (!updatedTask) return;
+          setDetailsTask(updatedTask);
+          setTasks((current) =>
+            current.map((item) =>
+              (item._id || item.id) === (updatedTask._id || updatedTask.id)
+                ? updatedTask
+                : item,
+            ),
+          );
+        }}
       />
 
       <CreateTask
@@ -401,6 +488,16 @@ export default function Board() {
         initialStatus={createState.status}
         onClose={closeCreate}
         onCreated={refresh}
+      />
+
+      <ManageCategories
+        open={categoriesOpen}
+        categories={categories}
+        onClose={() => setCategoriesOpen(false)}
+        onChanged={async () => {
+          await loadCategories();
+          await refresh();
+        }}
       />
     </Box>
   );

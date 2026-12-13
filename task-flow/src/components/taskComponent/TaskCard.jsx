@@ -92,6 +92,14 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
       )}
 
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+        {task.category?.name && (
+          <Chip
+            size="small"
+            label={task.category.name}
+            variant="outlined"
+            sx={{ fontSize: 11 }}
+          />
+        )}
         <Chip
           size="small"
           label={`Started ${formatTaskDateShort(task.startDate)}`}

@@ -2,8 +2,8 @@ export function taskMatchesQuery(task, query) {
   const needle = String(query || '').trim().toLowerCase();
   if (!needle) return true;
 
-  return [task?.taskTitle, task?.taskDescription].some((value) =>
-    String(value || '').toLowerCase().includes(needle),
+  return [task?.taskTitle, task?.taskDescription, task?.category?.name].some(
+    (value) => String(value || '').toLowerCase().includes(needle),
   );
 }
 

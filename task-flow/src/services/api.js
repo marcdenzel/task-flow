@@ -88,10 +88,19 @@ export const teamApi = {
   getAllTeams: () => api.get("/team/getTeamAll"),
   updateTeamMembers: (id, members) =>
     api.patch(`/team/updateTeamMembers/${id}`, { members }),
+  getMemberCandidates: () => api.get("/team/memberCandidates"),
+  updateTeamMember: (teamId, userId, memberData) =>
+    api.patch(`/team/updateTeamMember/${teamId}/${userId}`, memberData),
 };
 
 export const auditLogApi = {
   getAll: (params = {}) => api.get("/audit-logs", { params }),
+};
+
+export const categoryApi = {
+  getAll: () => api.get("/category/getAllCategories"),
+  create: (name) => api.post("/category/createCategory", { name }),
+  remove: (id) => api.delete(`/category/deleteCategory/${id}`),
 };
 
 export const userApiExtensions = {
