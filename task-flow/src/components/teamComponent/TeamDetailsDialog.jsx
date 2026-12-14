@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -54,62 +53,27 @@ export default function TeamDetailsDialog({ open, team, onClose }) {
         Team — {team.name}
       </DialogTitle>
       <DialogContent divider sx={{ pt: 0 }}>
-        <DialogContentText sx={{ mb: 2 }}>
-          Overview of the team and its members.
-        </DialogContentText>
-
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-            gap: 2,
-            mb: 3,
-          }}
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 2 }}
         >
-          <Box
-            sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Department
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {team.department || 'Unassigned'}
-            </Typography>
-          </Box>
-          <Box
-            sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Availability
-            </Typography>
-            <Chip
-              size="small"
-              label={isAvailable ? 'Available' : 'Unavailable'}
-              color={isAvailable ? 'success' : 'default'}
-              sx={{ fontSize: 11.5 }}
-            />
-          </Box>
-          <Box
-            sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Members
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {memberCount}
-            </Typography>
-          </Box>
-          <Box
-            sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Team leader
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {leader.username || '—'}
-            </Typography>
-          </Box>
-        </Box>
+          <Typography variant="body2" color="text.secondary">
+            Department: <strong>{team.department || 'Unassigned'}</strong>
+          </Typography>
+          <Chip
+            size="small"
+            label={isAvailable ? 'Available' : 'Unavailable'}
+            color={isAvailable ? 'success' : 'default'}
+            sx={{ fontSize: 11.5 }}
+          />
+          <Typography variant="body2" color="text.secondary">
+            Leader: <strong>{leader.username || '—'}</strong>
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {memberCount} {memberCount === 1 ? 'member' : 'members'}
+          </Typography>
+        </Stack>
 
         <TableContainer>
           <Table size="small">

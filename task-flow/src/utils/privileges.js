@@ -2,6 +2,7 @@
 
 export const PRIVILEGE_KEYS = [
   "viewAllBoards",
+  "viewAllTeams",
   "createTeams",
   "createUsers",
   "markTaskDone",
@@ -10,24 +11,28 @@ export const PRIVILEGE_KEYS = [
 export const ROLE_DEFAULT_PRIVILEGES = {
   admin: {
     viewAllBoards: true,
+    viewAllTeams: true,
     createTeams: true,
     createUsers: true,
     markTaskDone: true,
   },
   supervisor: {
     viewAllBoards: false,
+    viewAllTeams: false,
     createTeams: true,
     createUsers: true,
     markTaskDone: true,
   },
   team_leader: {
     viewAllBoards: false,
+    viewAllTeams: false,
     createTeams: false,
     createUsers: false,
     markTaskDone: true,
   },
   engineer: {
     viewAllBoards: false,
+    viewAllTeams: false,
     createTeams: false,
     createUsers: false,
     markTaskDone: false,
@@ -70,4 +75,8 @@ export function canCreateUsers(user) {
 
 export function canMarkTaskFinished(user) {
   return user?.role === "admin" || Boolean(effectivePrivileges(user).markTaskDone);
+}
+
+export function canViewAllTeams(user) {
+  return user?.role === "admin" || Boolean(effectivePrivileges(user).viewAllTeams);
 }

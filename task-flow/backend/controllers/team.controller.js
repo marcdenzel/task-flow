@@ -57,7 +57,14 @@ const createTeam = async (req, res) => {
 
 const getTeamAll = async (req, res) => {
     try {
-        const teams = await Team.find()
+        const canViewAllTeams =
+            req.user.role === "admin" || Boolean(req.user.privileges?.viewAllTeams);
+
+        const scope = canViewAllTeams
+            ? {}
+            : { $or: [{ leader: req.user.id }, { members: req.user.id }] };
+
+        const teams = await Team.find(scope)
             .populate("leader", "username email role department")
             .populate("members", "username email role department status")
             .sort({ name: 1 });

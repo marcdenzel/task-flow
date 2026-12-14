@@ -68,6 +68,7 @@ Task Flow is a full-stack task management application built with **React + Vite*
 ### Teams Management
 
 - List all teams with name, department, team leader, and availability
+- Users without `viewAllTeams` see only their own teams (leader or member)
 - Create team modal (admin / `createTeams` privilege): team name, department, team leader, available toggle
 - Team leaders must already exist as users with the Team Leader role
 
@@ -83,6 +84,7 @@ Task Flow is a full-stack task management application built with **React + Vite*
 - Each row has a single **Manage** button; privilege chips are no longer listed inline
 - Clicking **Manage** opens a privilege table with **Grant** / **Revoke** radio buttons:
   - **View all boards** — see every department Kanban board
+  - **View all teams** — see every team in the sidebar and Teams page
   - **Create teams** — create new teams
   - **Create users** — create new employee accounts
   - **Mark tasks finished** — declare a task as done
@@ -117,6 +119,7 @@ Task Flow is a full-stack task management application built with **React + Vite*
 - Nav items are shown based on **role OR effective privilege**
 - Engineers do **not** see the Board nav item and are redirected to `/my-tasks` if they navigate to `/`
 - Audit Log and Privileges are admin-only by default
+- The sidebar Teams section lists all teams only with `viewAllTeams`; otherwise only teams the user leads or belongs to
 
 ---
 
@@ -128,6 +131,7 @@ Task Flow is a full-stack task management application built with **React + Vite*
 | Create users | ✅ | ✅ | ❌ | ❌ |
 | Delete users | ✅ | ❌ | ❌ | ❌ |
 | View all boards | ✅ | ❌ | ❌ | ❌ |
+| View all teams | ✅ | ❌ | ❌ | ❌ |
 | Create teams | ✅ | ✅ | ❌ | ❌ |
 | Create tasks | ✅ | ✅ | ✅ | ✅ |
 | Mark tasks finished | ✅ | ✅ | ✅ | ❌ |
@@ -136,16 +140,18 @@ Task Flow is a full-stack task management application built with **React + Vite*
 | Access Board nav | ✅ | ✅ | ✅ | ❌ |
 
 *Note: Supervisors, Team Leaders, and Engineers view tasks scoped to their own department unless granted `viewAllBoards`.*
+*Note: Users without `viewAllTeams` see only the teams they lead or belong to in the sidebar and Teams page.*
 
 ---
 
 ## 🔑 Privilege System
 
-Four privileges can be granted or revoked per user from the **Privileges** page:
+Five privileges can be granted or revoked per user from the **Privileges** page:
 
 | Privilege Key | Description | Default Roles |
 |---------------|-------------|---------------|
 | `viewAllBoards` | See every department Kanban board | Admin |
+| `viewAllTeams` | See all teams (otherwise only teams they lead or belong to) | Admin |
 | `createTeams` | Create new teams | Admin, Supervisor |
 | `createUsers` | Create new employee accounts | Admin, Supervisor |
 | `markTaskDone` | Declare a task as done | Admin, Supervisor, Team Leader |
@@ -312,7 +318,7 @@ Render blueprint (`render.yaml`) lives at the repository root, one level above `
 | Method | Endpoint | Required Privilege | Description |
 |--------|----------|-------------------|-------------|
 | POST | `/api/v1/team/createTeam` | `createTeams` | Create a team |
-| GET | `/api/v1/team/getTeamAll` | Auth | List all teams |
+| GET | `/api/v1/team/getTeamAll` | Auth | List all teams (or only the user's teams without `viewAllTeams`) |
 
 ### Audit Log
 

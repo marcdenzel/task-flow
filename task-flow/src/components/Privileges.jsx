@@ -40,6 +40,10 @@ const PRIVILEGE_META = {
     label: 'View all boards',
     description: 'See every department Kanban board, not just their own.',
   },
+  viewAllTeams: {
+    label: 'View all teams',
+    description: 'See every team in the sidebar and Teams page, not just teams they lead or belong to.',
+  },
   createTeams: {
     label: 'Create teams',
     description: 'Create new teams (department + team leader).',

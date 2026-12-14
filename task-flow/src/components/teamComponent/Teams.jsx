@@ -27,6 +27,7 @@ import { usersApi } from '../../services/api.js';
 import { taskApi } from '../../services/api.js';
 import { computeTaskStats } from '../../utils/taskStats.js';
 import { formatRole, roleColor } from '../../utils/formatRole.js';
+import { canViewAllTeams } from '../../utils/privileges.js';
 import CreateTeam from './CreateTeam.jsx';
 import ManageMembers from './ManageMembers.jsx';
 
@@ -37,6 +38,7 @@ function Teams() {
   const isAdmin = currentUser?.role === 'admin';
   const canManageMembers =
     currentUser?.role === 'admin' || currentUser?.role === 'supervisor';
+  const canViewAll = canViewAllTeams(currentUser);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -224,15 +226,28 @@ function Teams() {
         <Alert severity="error" sx={{ mb: 2 }}>{statsError}</Alert>
       )}
 
-      {isAdmin && !usersLoading && !tasksLoading && (
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            gap: 2,
-            mb: 3,
-          }}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gap: 2,
+          mb: 3,
+        }}
+      >
+        <Paper
+          variant="outlined"
+          sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
         >
+          <Typography variant="caption" color="text.secondary">
+            Total teams
+          </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            {teams.length}
+          </Typography>
+        </Paper>
+
+        {isAdmin && !usersLoading && !tasksLoading && (
+          <>
           <Paper
             variant="outlined"
             sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
@@ -294,8 +309,9 @@ function Teams() {
               {onTimeDone} of {doneTasks.length} done on time
             </Typography>
           </Paper>
-        </Box>
-      )}
+          </>
+        )}
+      </Box>
 
       {teams.length === 0 ? (
         <Paper
@@ -309,7 +325,9 @@ function Teams() {
         >
           <Typography variant="h6">No teams found</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Create the first team to get started.
+            {canViewAll
+              ? 'No teams exist yet.'
+              : 'You are not assigned to a team yet.'}
           </Typography>
           {isAdmin && (
             <Button

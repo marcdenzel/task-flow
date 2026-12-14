@@ -54,6 +54,7 @@ const userSchema  = new Schema({
 
     privileges: {
         viewAllBoards: { type: Boolean },
+        viewAllTeams: { type: Boolean },
         createTeams: { type: Boolean },
         createUsers: { type: Boolean },
         markTaskDone: { type: Boolean },
