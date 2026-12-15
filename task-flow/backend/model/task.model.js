@@ -77,6 +77,21 @@ const taskSchema = new Schema(
       type: [statusCheckpointSchema],
       default: [],
     },
+    // Review workflow: finished tasks are not counted as finished until reviewed
+    // by someone with the reviewTasks privilege.
+    reviewed: {
+      type: Boolean,
+      default: false,
+    },
+    reviewedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

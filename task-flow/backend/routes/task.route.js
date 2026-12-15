@@ -1,10 +1,10 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 
-import { createTask , getTaskAll , updateTask, deleteTaskByID} from "../controllers/task.controller.js";
+import { createTask , getTaskAll , updateTask, deleteTaskByID, reviewTask} from "../controllers/task.controller.js";
 
 // Every task route requires a valid session.
-import {authenticateToken } from "../middlewares/authMiddlewares.js";
+import {authenticateToken, authorizePrivilege} from "../middlewares/authMiddlewares.js";
 
 const taskRouter = Router();
 
@@ -23,6 +23,8 @@ taskRouter.route('/createTask').post(createTaskLimiter, createTask);
 taskRouter.route('/getTaskAll').get(getTaskAll);
 // update
 taskRouter.route('/updateTask/:id').patch(updateTask);
+// review (approve / reject a finished task)
+taskRouter.route('/reviewTask/:id').patch(authorizePrivilege("reviewTasks"), reviewTask);
 // delete
 taskRouter.route('/deleteTaskByID/:id').delete(deleteTaskByID);
 

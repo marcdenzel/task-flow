@@ -59,6 +59,10 @@ const PRIVILEGE_META = {
     label: 'Mark tasks finished',
     description: 'Declare a task as done (team leaders and above by default).',
   },
+  reviewTasks: {
+    label: 'Review tasks',
+    description: 'Approve or reject finished tasks, and see all tasks in scope on My Tasks.',
+  },
 };
 
 function privilegeLabel(key) {

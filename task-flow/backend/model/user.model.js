@@ -58,6 +58,7 @@ const userSchema  = new Schema({
         createTeams: { type: Boolean },
         createUsers: { type: Boolean },
         markTaskDone: { type: Boolean },
+        reviewTasks: { type: Boolean },
     },
 },
     {

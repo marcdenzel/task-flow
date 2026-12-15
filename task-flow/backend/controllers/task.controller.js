@@ -63,23 +63,19 @@ const createTask = async (req, res) => {
       return res.status(400).json({ message: "Invalid task status" });
     }
 
-    if (!deadline) {
-      return res.status(400).json({ message: "Task deadline required" });
-    }
-
+    // Tasks can only be created in To Do.
     const normalizedStatus = typeof status === "string"
       ? status.toLowerCase().trim()
       : "to-do";
 
-    if (!TASK_STATUSES.includes(normalizedStatus)) {
-      return res.status(400).json({ message: "Invalid task status" });
+    if (normalizedStatus !== "to-do") {
+      return res.status(400).json({
+        message: "Tasks can only be created in To Do",
+      });
     }
 
-    if (normalizedStatus === "done" && !canMarkFinished(req.user)) {
-      return res.status(403).json({
-        message:
-          "Only team leaders, supervisors, or admins can mark a task as finished",
-      });
+    if (!deadline) {
+      return res.status(400).json({ message: "Task deadline required" });
     }
 
     const taskTitleNorm = taskTitle.toLowerCase().trim();
@@ -256,6 +252,18 @@ const updateTask = async (req, res) => {
       updates.status !== existingTask.status &&
       TASK_STATUSES.includes(updates.status)
     ) {
+      // A task cannot jump straight from To Do to Done — it must spend time in
+      // In Progress first, even via drag-and-drop.
+      if (
+        updates.status === "done" &&
+        existingTask.status === "to-do"
+      ) {
+        return res.status(400).json({
+          message:
+            "Task must be moved to In Progress before it can be marked as Done",
+        });
+      }
+
       if (
         updates.status === "done" &&
         existingTask.status !== "done" &&
@@ -267,6 +275,8 @@ const updateTask = async (req, res) => {
         });
       }
 
+      // Any real status change invalidates the previous review decision so the
+      // task must be reviewed again before it counts as finished.
       const changedAt = new Date();
       const checkpoints = existingTask.checkpoints || [];
       const lastCheckpoint =
@@ -286,6 +296,9 @@ const updateTask = async (req, res) => {
           ),
         },
       ];
+      updates.reviewed = false;
+      updates.reviewedBy = null;
+      updates.reviewedAt = null;
     }
 
     existingTask.set(updates);
@@ -321,6 +334,96 @@ const updateTask = async (req, res) => {
   }
 };
 
+const reviewTask = async (req, res) => {
+  try {
+    const { decision } = req.body || {};
+    const normalizedDecision = String(decision || "").toLowerCase().trim();
+
+    if (normalizedDecision !== "approve" && normalizedDecision !== "reject") {
+      return res.status(400).json({
+        message: "Decision must be approve or reject",
+      });
+    }
+
+    const existingTask = await task.findOne({
+      _id: req.params.id,
+      ...(await taskScope(req.user)),
+    });
+
+    if (!existingTask) {
+      return res.status(404).json({
+        message: "Task not found",
+      });
+    }
+
+    if (existingTask.status !== "done") {
+      return res.status(400).json({
+        message: "Only tasks in Done can be reviewed",
+      });
+    }
+
+    if (existingTask.reviewed) {
+      return res.status(409).json({
+        message: "Task has already been reviewed",
+      });
+    }
+
+    const now = new Date();
+    const updates = {
+      reviewedBy: req.user.id,
+      reviewedAt: now,
+    };
+
+    if (normalizedDecision === "approve") {
+      updates.reviewed = true;
+    } else {
+      // Reject sends the task back to In Progress and clears the review.
+      updates.status = "in-progress";
+      updates.reviewed = false;
+      const checkpoints = existingTask.checkpoints || [];
+      const lastCheckpoint =
+        checkpoints[checkpoints.length - 1] || null;
+      const previousAt = lastCheckpoint
+        ? lastCheckpoint.changedAt
+        : existingTask.startDate;
+      updates.checkpoints = [
+        ...checkpoints,
+        {
+          status: "in-progress",
+          changedAt: now,
+          durationMs: Math.max(
+            0,
+            now.getTime() - new Date(previousAt).getTime(),
+          ),
+        },
+      ];
+    }
+
+    existingTask.set(updates);
+    const taskToUpdate = await existingTask.save();
+
+    await taskToUpdate.populate("owner", "username department role");
+    await taskToUpdate.populate("category", "name");
+
+    void recordAuditLog(req, {
+      action: `task_review_${normalizedDecision}`,
+    });
+
+    return res.status(200).json({
+      message: `Task ${normalizedDecision}d successfully`,
+      taskToUpdate,
+    });
+  } catch (e) {
+    if (e.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid Task format",
+      });
+    }
+    console.error("reviewTask failed:", e);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
 const deleteTaskByID = async (req, res) => {
   try {
     const deletedTask = await task.findOneAndDelete({
@@ -348,4 +451,4 @@ const deleteTaskByID = async (req, res) => {
   }
 };
 
-export { createTask, getTaskAll, updateTask, deleteTaskByID };
+export { createTask, getTaskAll, updateTask, deleteTaskByID, reviewTask };

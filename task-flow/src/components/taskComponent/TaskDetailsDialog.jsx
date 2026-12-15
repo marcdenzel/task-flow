@@ -23,7 +23,10 @@ import {
   getCurrentStatusDuration,
   TASK_STATUS_COLORS,
   TASK_STATUS_LABELS,
+  TASK_REVIEW_LABEL,
+  TASK_REVIEW_COLOR,
 } from '../../utils/taskTime.js';
+import { isToReview } from '../../utils/taskStats.js';
 
 function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
   const [categories, setCategories] = useState([]);
@@ -94,6 +97,13 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
             label={TASK_STATUS_LABELS[task.status] || task.status}
             color={statusColor}
           />
+          {isToReview(task) && (
+            <Chip
+              size="small"
+              label={TASK_REVIEW_LABEL}
+              color={TASK_REVIEW_COLOR}
+            />
+          )}
           {task.category?.name && (
             <Chip
               size="small"

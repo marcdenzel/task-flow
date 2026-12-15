@@ -6,6 +6,11 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -26,8 +31,11 @@ import {
   getCurrentStatusDuration,
   TASK_STATUS_COLORS,
   TASK_STATUS_LABELS,
+  TASK_REVIEW_LABEL,
+  TASK_REVIEW_COLOR,
 } from '../utils/taskTime.js';
-import { canMarkTaskFinished } from '../utils/privileges.js';
+import { canMarkTaskFinished, canReviewTasks } from '../utils/privileges.js';
+import { computeTaskStats, isToReview } from '../utils/taskStats.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
@@ -35,13 +43,17 @@ import { filterTasksByQuery } from '../utils/taskSearch.js';
 
 function MyTask() {
   const { user } = useAuth();
-  const { tasks, loading, error, refresh } = useTasks({ mine: true });
+  const canFinish = canMarkTaskFinished(user);
+  const canReview = canReviewTasks(user);
+  const { tasks, loading, error, refresh } = useTasks({ mine: !canReview });
   const { query: taskQuery, setQuery } = useTaskSearch();
 
   const filteredTasks = useMemo(
     () => filterTasksByQuery(tasks, taskQuery),
     [tasks, taskQuery],
   );
+
+  const stats = useMemo(() => computeTaskStats(filteredTasks), [filteredTasks]);
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -53,15 +65,25 @@ function MyTask() {
     currentPage * rowsPerPage + rowsPerPage,
   );
 
-  const canFinish = canMarkTaskFinished(user);
   const [createOpen, setCreateOpen] = useState(false);
   const [detailsTask, setDetailsTask] = useState(null);
   const [finishingId, setFinishingId] = useState(null);
+  const [reviewingId, setReviewingId] = useState(null);
   const [actionError, setActionError] = useState('');
+  const [blockNotice, setBlockNotice] = useState(null);
 
   const handleMarkDone = async (task) => {
     const id = task._id || task.id;
     setActionError('');
+
+    if (task.status === 'to-do') {
+      setBlockNotice({
+        title: 'Move to In Progress first',
+        message: 'A task must be moved to In Progress before it can be marked as Done.',
+      });
+      return;
+    }
+
     setFinishingId(id);
     try {
       await taskApi.updateTask(id, { status: 'done' });
@@ -72,6 +94,22 @@ function MyTask() {
       );
     } finally {
       setFinishingId(null);
+    }
+  };
+
+  const handleReview = async (task, decision) => {
+    const id = task._id || task.id;
+    setActionError('');
+    setReviewingId(id);
+    try {
+      await taskApi.reviewTask(id, decision);
+      await refresh();
+    } catch (err) {
+      setActionError(
+        err?.response?.data?.message || `Could not ${decision} the task`,
+      );
+    } finally {
+      setReviewingId(null);
     }
   };
 
@@ -101,6 +139,43 @@ function MyTask() {
           >
             New Task
           </Button>
+        </Stack>
+
+        <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', mb: 1 }}>
+          <Box sx={{ minWidth: 70 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
+              Total
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {stats.total}
+            </Typography>
+          </Box>
+          <Box sx={{ minWidth: 70 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
+              Finished
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'success.main' }}>
+              {stats.finished}
+            </Typography>
+          </Box>
+          {canReview && (
+            <Box sx={{ minWidth: 80 }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
+                To review
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: 'info.main' }}>
+                {stats.toReview}
+              </Typography>
+            </Box>
+          )}
+          <Box sx={{ minWidth: 75 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
+              Remaining
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'warning.main' }}>
+              {stats.remaining}
+            </Typography>
+          </Box>
         </Stack>
       </Stack>
 
@@ -148,24 +223,28 @@ function MyTask() {
 
       {!loading && filteredTasks.length > 0 && (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table size="small" sx={{ minWidth: canReview ? 1040 : 900 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Task</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Started</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Deadline</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Time in status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Details</TableCell>
-                  {canFinish && (
-                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Action</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Task</TableCell>
+                  {canReview && (
+                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Owner</TableCell>
                   )}
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Started</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Deadline</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Time in status</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Details</TableCell>
+                  {canFinish || canReview ? (
+                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Action</TableCell>
+                  ) : null}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {visibleTasks.map((task) => {
                   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
+                  const isReviewedDone = task.status === 'done' && task.reviewed;
                   return (
                     <TableRow key={task._id || task.id} hover>
                       <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
@@ -184,12 +263,30 @@ function MyTask() {
                           />
                         )}
                       </TableCell>
+                      {canReview && (
+                        <TableCell sx={{ minWidth: 0 }}>
+                          {task.owner?.username || '—'}
+                          {task.owner?.department && (
+                            <Box component="span" sx={{ display: 'block', mt: 0.1, fontSize: 10.5, color: 'text.secondary' }}>
+                              {task.owner.department}
+                            </Box>
+                          )}
+                        </TableCell>
+                      )}
                       <TableCell sx={{ minWidth: 0 }}>
-                        <Chip
-                          size="small"
-                          label={TASK_STATUS_LABELS[task.status] || task.status}
-                          color={statusColor}
-                        />
+                        {isToReview(task) ? (
+                          <Chip
+                            size="small"
+                            label={TASK_REVIEW_LABEL}
+                            color={TASK_REVIEW_COLOR}
+                          />
+                        ) : (
+                          <Chip
+                            size="small"
+                            label={TASK_STATUS_LABELS[task.status] || task.status}
+                            color={statusColor}
+                          />
+                        )}
                       </TableCell>
                       <TableCell sx={{ minWidth: 0 }}>
                         {formatTaskDate(task.startDate)}
@@ -210,23 +307,51 @@ function MyTask() {
                           View
                         </Button>
                       </TableCell>
-                      {canFinish && (
+                      {canFinish || canReview ? (
                         <TableCell align="center">
-                          {task.status === 'done' ? (
-                            <Chip size="small" label="Done" color="success" />
-                          ) : (
-                            <Button
-                              size="small"
-                              variant="contained"
-                              onClick={() => handleMarkDone(task)}
-                              disabled={finishingId === task._id || task.id}
-                              sx={{ px: 0.75 }}
-                            >
-                              {finishingId === task._id || task.id ? '…' : 'Mark done'}
-                            </Button>
-                          )}
+                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                            {task.status === 'done' && canReview && !task.reviewed && (
+                              <>
+                                <Button
+                                  size="small"
+                                  variant="contained"
+                                  color="success"
+                                  onClick={() => handleReview(task, 'approve')}
+                                  disabled={reviewingId === task._id || task.id}
+                                  sx={{ px: 0.75 }}
+                                >
+                                  {reviewingId === task._id || task.id ? '…' : 'Approve'}
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  color="error"
+                                  onClick={() => handleReview(task, 'reject')}
+                                  disabled={reviewingId === task._id || task.id}
+                                  sx={{ px: 0.75 }}
+                                >
+                                  {reviewingId === task._id || task.id ? '…' : 'Reject'}
+                                </Button>
+                              </>
+                            )}
+                            {isReviewedDone && (
+                              <Chip size="small" label="Reviewed" color="success" />
+                            )}
+                            {task.status !== 'done' && canFinish && (
+                              <Button
+                                size="small"
+                                variant="contained"
+                                onClick={() => handleMarkDone(task)}
+                                disabled={finishingId === task._id || task.id}
+                                sx={{ px: 0.75 }}
+                              >
+                                {finishingId === task._id || task.id ? '…' : 'Mark done'}
+                              </Button>
+                            )}
+                            {task.status !== 'done' && !canFinish && <span>—</span>}
+                          </Box>
                         </TableCell>
-                      )}
+                      ) : null}
                     </TableRow>
                   );
                 })}
@@ -261,10 +386,23 @@ function MyTask() {
 
       <CreateTask
         open={createOpen}
-        initialStatus="to-do"
         onClose={() => setCreateOpen(false)}
         onCreated={refresh}
       />
+
+      {blockNotice && (
+        <Dialog open onClose={() => setBlockNotice(null)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{ fontWeight: 700 }}>{blockNotice.title}</DialogTitle>
+          <DialogContent sx={{ pt: 0 }}>
+            <DialogContentText>{blockNotice.message}</DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button variant="outlined" onClick={() => setBlockNotice(null)}>
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </Box>
   );
 }

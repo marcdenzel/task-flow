@@ -59,6 +59,9 @@ export const taskApi = {
   // PATCH /api/v1/task/updateTask/:id
   updateTask: (id, taskData) => api.patch(`/task/updateTask/${id}`, taskData),
 
+  // PATCH /api/v1/task/reviewTask/:id  (approve / reject a finished task)
+  reviewTask: (id, decision) => api.patch(`/task/reviewTask/${id}`, { decision }),
+
   // DELETE /api/v1/task/deleteTaskByID/:id
   deleteTask: (id) => api.delete(`/task/deleteTaskByID/${id}`),
 };

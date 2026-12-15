@@ -18,6 +18,11 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -126,26 +131,7 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
           >
             Add task
           </Button>
-        ) : (
-          <Button
-            fullWidth
-            variant="outlined"
-            disabled
-            sx={{
-              justifyContent: 'center',
-              borderStyle: 'dashed',
-              borderColor: 'divider',
-              color: 'text.disabled',
-              '&:hover': {
-                borderStyle: 'dashed',
-                borderColor: 'divider',
-                color: 'text.disabled',
-              },
-            }}
-          >
-            Add task
-          </Button>
-        )}
+        ) : null}
       </Box>
     </Paper>
   );
@@ -156,9 +142,10 @@ export default function Board() {
   const { user } = useAuth();
   const { query: taskQuery } = useTaskSearch();
 
-  const [createState, setCreateState] = useState({ open: false, status: 'to-do' });
+  const [createOpen, setCreateOpen] = useState(false);
   const [detailsTask, setDetailsTask] = useState(null);
   const [moveError, setMoveError] = useState('');
+  const [moveNotice, setMoveNotice] = useState(null);
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [categories, setCategories] = useState([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
@@ -168,11 +155,11 @@ export default function Board() {
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
   );
 
-  const openCreate = (status = 'to-do') =>
-    setCreateState({ open: true, status });
+  const openCreate = () =>
+    setCreateOpen(true);
 
   const closeCreate = () =>
-    setCreateState((prev) => ({ ...prev, open: false }));
+    setCreateOpen(false);
 
   // Distinct departments from task owners (admin view filter).
   const departments = useMemo(() => {
@@ -258,13 +245,23 @@ export default function Board() {
     if (task.status === nextStatus) return;
 
     // Pre-check so we don't optimistically move a card the user can't finish.
-    if (nextStatus === 'done' && !canMarkTaskFinished(user)) {
-      setMoveError(
-        'Only team leaders, supervisors, or admins can mark a task as finished',
-      );
+    if (nextStatus === 'done' && task.status === 'to-do') {
+      setMoveNotice({
+        title: 'Move to In Progress first',
+        message: 'A task must be moved to In Progress before it can be marked as Done.',
+      });
       return;
     }
 
+    if (nextStatus === 'done' && !canMarkTaskFinished(user)) {
+      setMoveNotice({
+        title: 'Not allowed',
+        message: 'Only team leaders, supervisors, or admins can mark a task as finished.',
+      });
+      return;
+    }
+
+    setMoveNotice(null);
     setMoveError('');
 
     const previousTasks = tasks;
@@ -407,6 +404,7 @@ export default function Board() {
       <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap' }}>
         <StatCard label="Total" value={stats.total} color="primary" />
         <StatCard label="Finished" value={stats.finished} color="success" />
+        <StatCard label="To review" value={stats.toReview} color="info" />
         <StatCard label="Remaining" value={stats.remaining} color="warning" />
         <StatCard label="Critical (1 day)" value={stats.critical} color="error" />
         <StatCard label="Warning (3 days)" value={stats.warning} color="warning" />
@@ -455,7 +453,7 @@ export default function Board() {
               key={status}
               status={status}
               tasks={columns[status]}
-              onAddTask={canManageAll ? openCreate : undefined}
+              onAddTask={status === 'to-do' && canManageAll ? openCreate : undefined}
               onOpenDetails={setDetailsTask}
               emptyLabel={isSearching ? 'No matching tasks' : undefined}
             />
@@ -483,8 +481,7 @@ export default function Board() {
       />
 
       <CreateTask
-        open={createState.open}
-        initialStatus={createState.status}
+        open={createOpen}
         onClose={closeCreate}
         onCreated={refresh}
       />
@@ -498,6 +495,20 @@ export default function Board() {
           await refresh();
         }}
       />
+
+      {moveNotice && (
+        <Dialog open onClose={() => setMoveNotice(null)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{ fontWeight: 700 }}>{moveNotice.title}</DialogTitle>
+          <DialogContent sx={{ pt: 0 }}>
+            <DialogContentText>{moveNotice.message}</DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button variant="outlined" onClick={() => setMoveNotice(null)}>
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </Box>
   );
 }

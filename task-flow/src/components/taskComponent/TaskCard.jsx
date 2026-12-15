@@ -15,7 +15,10 @@ import {
   formatTaskDateShort,
   getCurrentStatusDuration,
   TASK_STATUS_COLORS,
+  TASK_REVIEW_LABEL,
+  TASK_REVIEW_COLOR,
 } from '../../utils/taskTime.js';
+import { isToReview } from '../../utils/taskStats.js';
 
 function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
   const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
@@ -118,6 +121,14 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
           color={statusColor}
           sx={{ fontSize: 11 }}
         />
+        {isToReview(task) && (
+          <Chip
+            size="small"
+            label={TASK_REVIEW_LABEL}
+            color={TASK_REVIEW_COLOR}
+            sx={{ fontSize: 11 }}
+          />
+        )}
       </Stack>
 
       <Box

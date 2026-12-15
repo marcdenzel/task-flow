@@ -14,6 +14,9 @@ export const TASK_STATUS_COLORS = {
   done: 'success',
 };
 
+export const TASK_REVIEW_LABEL = 'To Review';
+export const TASK_REVIEW_COLOR = 'info';
+
 export function formatTaskDate(value) {
   if (!value) return '—';
   return dayjs(value).format('MMM D, YYYY · h:mm A');

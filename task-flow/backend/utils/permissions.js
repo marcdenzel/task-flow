@@ -6,6 +6,7 @@ export const PRIVILEGE_KEYS = [
   "createTeams",
   "createUsers",
   "markTaskDone",
+  "reviewTasks",
 ];
 
 export const ROLE_DEFAULT_PRIVILEGES = {
@@ -22,6 +23,7 @@ export const ROLE_DEFAULT_PRIVILEGES = {
     createTeams: true,
     createUsers: true,
     markTaskDone: true,
+    reviewTasks: true,
   },
   team_leader: {
     viewAllBoards: false,
@@ -29,6 +31,7 @@ export const ROLE_DEFAULT_PRIVILEGES = {
     createTeams: false,
     createUsers: false,
     markTaskDone: true,
+    reviewTasks: true,
   },
   engineer: {
     viewAllBoards: false,
@@ -36,6 +39,7 @@ export const ROLE_DEFAULT_PRIVILEGES = {
     createTeams: false,
     createUsers: false,
     markTaskDone: false,
+    reviewTasks: false,
   },
 };
 

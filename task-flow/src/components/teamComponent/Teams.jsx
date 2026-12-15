@@ -121,7 +121,7 @@ function Teams() {
     ? Math.round((taskStats.finished / taskStats.total) * 100)
     : 0;
 
-  const doneTasks = tasks.filter((t) => t.status === 'done');
+  const doneTasks = tasks.filter((t) => t.status === 'done' && t.reviewed);
   const onTimeDone = doneTasks.filter((t) => {
     const checkpoints = t.checkpoints || [];
     const doneCheckpoint = [...checkpoints].reverse().find((c) => c.status === 'done');

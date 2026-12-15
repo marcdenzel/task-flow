@@ -14,6 +14,18 @@ export function isRemaining(status) {
   return status !== "done";
 }
 
+export function isReviewed(task) {
+  return Boolean(task?.reviewed);
+}
+
+export function isFinished(task) {
+  return task?.status === "done" && isReviewed(task);
+}
+
+export function isToReview(task) {
+  return task?.status === "done" && !isReviewed(task);
+}
+
 export function daysRemaining(deadline) {
   if (!deadline) return null;
   const due = dayjs(deadline).startOf("day");
@@ -32,10 +44,11 @@ export function isWarning(deadline) {
 }
 
 export function computeTaskStats(tasks) {
-  const finished = tasks.filter((t) => isDone(t.status)).length;
+  const finished = tasks.filter((t) => isFinished(t)).length;
+  const toReview = tasks.filter((t) => isToReview(t)).length;
   const remaining = tasks.filter((t) => isRemaining(t.status)).length;
-  const critical = tasks.filter((t) => !isDone(t.status) && isCritical(t.deadline)).length;
-  const warning = tasks.filter((t) => !isDone(t.status) && isWarning(t.deadline)).length;
+  const critical = tasks.filter((t) => !isFinished(t) && isCritical(t.deadline)).length;
+  const warning = tasks.filter((t) => !isFinished(t) && isWarning(t.deadline)).length;
 
-  return { finished, remaining, critical, warning, total: tasks.length };
+  return { finished, toReview, remaining, critical, warning, total: tasks.length };
 }
