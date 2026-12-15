@@ -93,7 +93,9 @@ const updateTeamMembers = async (req, res) => {
 
         const uniqueIds = [...new Set(members)];
 
-        const memberUsers = await User.find({ _id: { $in: uniqueIds } }).select("_id role");
+        const memberUsers = await User.find({
+            _id: mongoose.trusted({ $in: uniqueIds }),
+        }).select("_id role");
         if (memberUsers.length !== uniqueIds.length) {
             return res.status(400).json({ message: "One or more members do not exist" });
         }
@@ -136,15 +138,16 @@ const updateTeamMembers = async (req, res) => {
 const getMemberCandidates = async (req, res) => {
     try {
         const candidates = await User.find({
-            role: { $ne: "admin" },
-            status: { $ne: "resigned" },
+            role: mongoose.trusted({ $ne: "admin" }),
+            status: mongoose.trusted({ $ne: "resigned" }),
         })
             .select("username role department status")
             .sort({ username: 1 })
             .lean();
 
         return res.status(200).json(candidates);
-    } catch {
+    } catch (error) {
+        console.error("getMemberCandidates error:", error);
         return res.status(500).json({ message: "Internal server error" });
     }
 };

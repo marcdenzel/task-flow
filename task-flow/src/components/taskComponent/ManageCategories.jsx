@@ -109,7 +109,7 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
               onChange={(e) => setName(e.target.value)}
               fullWidth
               sx={{ xs: 12, sm: 'auto', minWidth: 160 }}
-              maxLength={40}
+              slotProps={{ htmlInput: { maxLength: 40 } }}
               error={Boolean(createError)}
               helperText={createError}
             />
@@ -162,11 +162,12 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
                           size="small"
                           variant="text"
                           color="error"
+                          aria-label={`Delete category ${category.name}`}
                           onClick={() => setPendingDelete({ id, name: category.name })}
                           disabled={deletingId === id}
                           sx={{ p: 0.5 }}
                         >
-                          <DeleteIcon fontSize="small" />
+                          <DeleteIcon fontSize="small" aria-hidden="true" />
                         </Button>
                       </ListItemIcon>
                     </ListItem>
@@ -195,7 +196,7 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
           </DialogTitle>
           <DialogContent>
             <DialogContentText>
-              Delete \"{pendingDelete.name}\"? Tasks using this category will
+              Delete “{pendingDelete.name}”? Tasks using this category will
               become uncategorized.
             </DialogContentText>
           </DialogContent>

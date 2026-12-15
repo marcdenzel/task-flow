@@ -9,6 +9,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 
 function titleForPath(pathname) {
+  if (pathname.startsWith('/team/:teamId')) return 'Team details';
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
   if (pathname.startsWith('/team')) return 'Teams';
   if (pathname.startsWith('/admin/users')) return 'Users';
@@ -65,7 +66,8 @@ function AppLayout({ children }) {
           sx={{
             flex: 1,
             px: { xs: 2, sm: 3 },
-            py: { xs: 2, sm: 3 },
+            pt: { xs: 2.5, sm: 4 },
+            pb: { xs: 2, sm: 3 },
             overflow: 'auto',
           }}
         >

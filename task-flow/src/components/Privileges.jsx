@@ -2,31 +2,34 @@ import {
   useCallback, useEffect, useMemo, useState,
 } from 'react';
 
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Chip from '@mui/material/Chip';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TablePagination from '@mui/material/TablePagination';
-import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  FormControlLabel,
+  MenuItem,
+  Paper,
+  Radio,
+  RadioGroup,
+  Snackbar,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+  TextField,
+  Typography,
+} from '@mui/material';
 
 import { usersApi } from '../services/api.js';
 import { userApiExtensions } from '../services/api.js';
@@ -67,6 +70,7 @@ export default function Privileges() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [sortBy, setSortBy] = useState('role');
@@ -129,7 +133,11 @@ export default function Privileges() {
         ...user.privileges,
       });
       setOpenUser(null);
-      void loadUsers();
+      await loadUsers();
+      setNotice({
+        severity: 'success',
+        message: `Privileges updated for ${user.username}`,
+      });
     } catch (err) {
       setError(
         err?.response?.data?.message || 'Could not save privileges',
@@ -170,7 +178,7 @@ export default function Privileges() {
           gap: 1.5,
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
           Privileges
         </Typography>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -210,15 +218,25 @@ export default function Privileges() {
         </Paper>
       ) : (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Privileges</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Username
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Department
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Role
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Status
+                  </TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Privileges
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -292,12 +310,16 @@ export default function Privileges() {
               decision. Admin accounts always keep every privilege.
             </DialogContentText>
             <TableContainer sx={{ overflowX: 'auto' }}>
-              <Table size="small">
+              <Table size="small" sx={{ minWidth: 560 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700 }}>Privilege</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Description</TableCell>
-                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>
+                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      Privilege
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      Description
+                    </TableCell>
+                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
                       Decision
                     </TableCell>
                   </TableRow>
@@ -363,6 +385,23 @@ export default function Privileges() {
           </DialogActions>
         </Dialog>
       )}
+      <Snackbar
+        open={Boolean(notice)}
+        autoHideDuration={4000}
+        onClose={() => setNotice(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity={notice?.severity || 'success'}
+          variant="filled"
+          role="status"
+          aria-live="polite"
+          onClose={() => setNotice(null)}
+          sx={{ width: '100%' }}
+        >
+          {notice?.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

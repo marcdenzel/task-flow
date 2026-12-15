@@ -1,5 +1,5 @@
 ﻿import { useState, useMemo } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, Link as ReactRouterLink } from 'react-router';
 
 
 import Box from '@mui/material/Box';
@@ -31,7 +31,6 @@ import  { useAuth } from "../auth/AuthContext.jsx";
 import { useTeams } from "../context/TeamsContext.jsx";
 import { formatRole } from "../utils/formatRole.js";
 import { effectivePrivileges } from "../utils/privileges.js";
-import TeamDetailsDialog from "../components/teamComponent/TeamDetailsDialog.jsx";
 
 
 function initials(name = '') {
@@ -83,7 +82,6 @@ function SidePanel({
   const mobileOpen = controlled ? Boolean(open) : uncontrolledOpen;
 
   const { teams: apiTeams, loading: teamsLoading } = useTeams();
-  const [selectedTeamId, setSelectedTeamId] = useState(null);
 
   const sortedTeams = useMemo(
     () =>
@@ -303,6 +301,8 @@ function SidePanel({
               return (
                 <ListItem key={team._id || team.id} disablePadding sx={{ mb: 0.25 }}>
                   <ListItemButton
+                    component={ReactRouterLink}
+                    to={`/team/${team._id || team.id}`}
                     sx={(theme) => ({
                       borderRadius: 2,
                       py: 0.6,
@@ -310,9 +310,9 @@ function SidePanel({
                       color: theme.vars.palette.custom.nameText,
                       transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
                       '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
+                      textDecoration: 'none',
                     })}
                     onClick={() => {
-                      setSelectedTeamId(team._id || team.id);
                       if (isMobile) handleClose();
                     }}
                   >
@@ -424,11 +424,6 @@ function SidePanel({
     </Box>
   );
 
-  const selectedTeam =
-    sortedTeams.find(
-      (team) => String(team._id || team.id) === String(selectedTeamId),
-    ) || null;
-
   return (
     <Drawer
       variant={isMobile ? 'temporary' : 'permanent'}
@@ -450,14 +445,6 @@ function SidePanel({
       }}
     >
       {drawerContent}
-
-      {selectedTeam && (
-        <TeamDetailsDialog
-          open
-          team={selectedTeam}
-          onClose={() => setSelectedTeamId(null)}
-        />
-      )}
     </Drawer>
   );
 }

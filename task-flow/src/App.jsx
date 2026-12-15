@@ -9,6 +9,7 @@ import Register from './auth/Register.jsx';
 import ProtectedRoute from './auth/ProtectedRoute.jsx';
 import AdminUsers from './components/AdminComponent/AdminUsers.jsx';
 import Teams from './components/teamComponent/Teams.jsx';
+import TeamDetailsPage from './components/teamComponent/TeamDetailsPage.jsx';
 import AuditLog from './components/AuditLog.jsx';
 import Privileges from './components/Privileges.jsx';
 
@@ -36,6 +37,10 @@ function App() {
         />
         <Route path="/my-tasks" element={<AppLayout><MyTask /></AppLayout>} />
         <Route path="/team" element={<AppLayout><Teams /></AppLayout>} />
+        <Route
+          path="/team/:teamId"
+          element={<AppLayout><TeamDetailsPage /></AppLayout>}
+        />
 
         <Route
           element={<ProtectedRoute roles={['admin']} privileges={['createUsers']} />}>

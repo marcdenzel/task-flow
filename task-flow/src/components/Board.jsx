@@ -399,16 +399,6 @@ export default function Board() {
                 sx={{ cursor: 'pointer' }}
               />
             ))}
-            {canManageCategories && (
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={() => setCategoriesOpen(true)}
-                startIcon={undefined}
-              >
-                Manage categories
-              </Button>
-            )}
           </Box>
         )}
       </Box>
@@ -433,6 +423,15 @@ export default function Board() {
             onClick={() => openCreate('to-do')}
           >
             New Task
+          </Button>
+        )}
+        {canManageCategories && (
+          <Button
+            variant="outlined"
+            startIcon={<AddIcon />}
+            onClick={() => setCategoriesOpen(true)}
+          >
+            New Category
           </Button>
         )}
       </Stack>

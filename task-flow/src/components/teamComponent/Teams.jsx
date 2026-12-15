@@ -20,6 +20,8 @@ import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
+import { Link as ReactRouterLink } from 'react-router';
 
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useTeams } from '../../context/TeamsContext.jsx';
@@ -190,7 +192,7 @@ function Teams() {
           gap: 1.5,
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
           Teams
         </Typography>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -342,19 +344,31 @@ function Teams() {
         </Paper>
       ) : (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Team</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Team Leader</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Team
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Department
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Team Leader
+                  </TableCell>
                   {canManageMembers && (
-                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Members</TableCell>
+                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      Members
+                    </TableCell>
                   )}
-                  <TableCell sx={{ fontWeight: 700 }}>Availability</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Availability
+                  </TableCell>
                   {canManageMembers && (
-                    <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
+                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      Actions
+                    </TableCell>
                   )}
                 </TableRow>
               </TableHead>
@@ -370,8 +384,15 @@ function Teams() {
                   const memberCount = dedupedMembers.length + (leaderId ? 1 : 0);
                   return (
                     <TableRow key={t._id || t.id} hover>
-                      <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
-                        {t.name}
+                      <TableCell sx={{ fontWeight: 600 }}>
+                        <Link
+                          component={ReactRouterLink}
+                          to={`/team/${t._id || t.id}`}
+                          underline="hover"
+                          sx={{ color: 'primary.main', textDecoration: 'none' }}
+                        >
+                          {t.name}
+                        </Link>
                       </TableCell>
                       <TableCell sx={{ minWidth: 0 }}>
                         {t.department || 'Unassigned'}
@@ -427,15 +448,25 @@ function Teams() {
 
       {isAdmin && allTeamMembers.length > 0 && (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 3 }}>
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Team</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Team
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Username
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Role
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Department
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Status
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

@@ -110,7 +110,7 @@ function Header({
           gap: 1,
           minHeight: 0,
           alignItems: 'center',
-          py: 0.75,
+          py: 1.25,
         }}
       >
         {/* Mobile menu */}
@@ -156,7 +156,7 @@ function Header({
             sx={{
               fontWeight: 600,
               fontSize: { xs: 16, sm: 18 },
-              lineHeight: 1.2,
+              lineHeight: 1.3,
               color: 'text.primary',
             }}
           >

@@ -18,6 +18,7 @@ import {
   TableHead,
   TableRow,
   Typography,
+  Alert,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -36,6 +37,7 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
   const [candidateError, setCandidateError] = useState('');
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [editingMember, setEditingMember] = useState(null);
 
   const leaderId = String(team?.leader?._id || team?.leader?.id || '');
@@ -106,10 +108,14 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
     const ids = members.map((m) => String(m._id || m.id));
 
     setSaving(true);
+    setSaveError('');
     try {
       await teamApi.updateTeamMembers(team._id || team.id, ids);
       onSaved?.();
     } catch (err) {
+      setSaveError(
+        err?.response?.data?.message || 'Could not update team members. Please try again.',
+      );
       console.error('updateTeamMembers failed:', err);
     } finally {
       setSaving(false);
@@ -144,6 +150,12 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
           <DialogContentText sx={{ mb: 2 }}>
             Current leader: <strong>{team?.leader?.username || '—'}</strong>
           </DialogContentText>
+
+          {saveError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {saveError}
+            </Alert>
+          )}
 
           {candidateError && (
             <Typography variant="body2" color="error" sx={{ mb: 1 }}>
@@ -193,15 +205,25 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
             </Button>
           </Box>
 
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ overflowX: 'auto' }}>
+            <Table size="small" sx={{ minWidth: 560 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Member</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Member
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Role
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Department
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Status
+                  </TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Actions
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

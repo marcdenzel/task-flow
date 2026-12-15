@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 
 export const DRAWER_WIDTH = 240;
-export const HEADER_HEIGHT = 56;
+export const HEADER_HEIGHT = 64;
 export const MODE_STORAGE_KEY = 'taskflow-mode';
 
 /**
