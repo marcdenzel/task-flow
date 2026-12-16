@@ -30,8 +30,8 @@ export default function TeamDetailsPage() {
     (t) => String(t._id || t.id) === String(teamId),
   );
 
-  const leader = team?.leader || {};
-  const leaderId = String(leader._id || leader.id || "");
+  const leader = useMemo(() => team?.leader || {}, [team]);
+  const leaderId = useMemo(() => String(leader?._id || leader?.id || ""), [leader]);
   const members = Array.isArray(team?.members) ? team.members : [];
   const dedupedMembers = members.filter(
     (m) => m && String(m._id || m.id) !== leaderId,
@@ -138,39 +138,47 @@ export default function TeamDetailsPage() {
 
       <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: "wrap" }}>
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Typography variant="caption" color="text.secondary">
-            Department
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {team.department || "Unassigned"}
-          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Department
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {team.department || "Unassigned"}
+            </Typography>
+          </Box>
         </Paper>
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Typography variant="caption" color="text.secondary">
-            Availability
-          </Typography>
-          <Chip
-            size="small"
-            label={isAvailable ? "Available" : "Unavailable"}
-            color={isAvailable ? "success" : "default"}
-            sx={{ fontSize: 11 }}
-          />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Availability
+            </Typography>
+            <Chip
+              size="small"
+              label={isAvailable ? "Available" : "Unavailable"}
+              color={isAvailable ? "success" : "default"}
+              sx={{ fontSize: 11 }}
+            />
+          </Box>
         </Paper>
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Typography variant="caption" color="text.secondary">
-            Team Leader
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {leader.username || "—"}
-          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Team Leader
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {leader.username || "—"}
+            </Typography>
+          </Box>
         </Paper>
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Typography variant="caption" color="text.secondary">
-            Members
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {memberCount}
-          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Members
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {memberCount}
+            </Typography>
+          </Box>
         </Paper>
       </Stack>
 

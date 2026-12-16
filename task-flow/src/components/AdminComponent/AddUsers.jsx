@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -8,18 +8,28 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import Autocomplete from '@mui/material/Autocomplete';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../../services/api.js';
 import { ROLE_OPTIONS, STATUS_OPTIONS } from './userOptions.js';
-export default function CreateUserDialog({ open, onClose, onCreated }) {
+export default function CreateUserDialog({ open, onClose, onCreated, departments = [] }) {
+  const departmentOptions = useMemo(() => {
+    const set = new Set(['Unassigned']);
+    departments.forEach((d) => {
+      const name = String(d || '').trim();
+      if (name && name !== 'Unassigned') set.add(name);
+    });
+    return [...set].sort();
+  }, [departments]);
+
   const [form, setForm] = useState({
     username: '',
     email: '',
     password: '',
-    department: '',
+    department: 'Unassigned',
     role: 'engineer',
     status: 'employed',
   });
@@ -73,7 +83,7 @@ export default function CreateUserDialog({ open, onClose, onCreated }) {
         username: '',
         email: '',
         password: '',
-        department: '',
+        department: 'Unassigned',
         role: 'engineer',
         status: 'employed',
       });
@@ -151,17 +161,36 @@ export default function CreateUserDialog({ open, onClose, onCreated }) {
             error={Boolean(fieldErrors.password)}
             helperText={fieldErrors.password || 'At least 8 characters.'}
           />
-          <TextField
+          <Autocomplete
             id="create-department"
-            name="department"
-            label="Department"
-            fullWidth
             value={form.department}
-            placeholder="e.g. Engineering"
-            onChange={(e) => {
-              setForm((prev) => ({ ...prev, department: e.target.value }));
+            onChange={(_, value) => {
+              setForm((prev) => ({ ...prev, department: value || 'Unassigned' }));
               clearError('department');
             }}
+            onInputChange={(e, value) => {
+              setForm((prev) => ({ ...prev, department: value || 'Unassigned' }));
+              clearError('department');
+            }}
+            options={departmentOptions}
+            getOptionLabel={(option) => String(option)}
+            filterOptions={(options, { inputValue }) => {
+              if (!inputValue) return options;
+              const needle = inputValue.toLowerCase().trim();
+              return options.filter((o) => String(o).toLowerCase().includes(needle));
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                id="create-department"
+                name="department"
+                label="Department"
+                fullWidth
+                placeholder="e.g. Engineering"
+                error={Boolean(fieldErrors.department)}
+                helperText={fieldErrors.department || 'Choose an existing department or leave as Unassigned.'}
+              />
+            )}
           />
           <TextField
             select

@@ -12,7 +12,6 @@ import {
 } from '@dnd-kit/core';
 
 import AddIcon from '@mui/icons-material/Add';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -23,8 +22,10 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { useTasks } from '../hooks/useTasks.js';
@@ -297,11 +298,6 @@ export default function Board() {
     }
   };
 
-  const handleExit = () => {
-    setSelectedDepartment(null);
-    setMoveError('');
-  };
-
   return (
     <Box>
       {loading && tasks.length === 0 && (
@@ -322,83 +318,45 @@ export default function Board() {
         </Alert>
       )}
 
-      {/* Header: exit + department filter */}
-      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-        {selectedDepartment && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-              Department:
-            </Typography>
-            <Chip
-              label={selectedDepartment}
-              color="primary"
-              variant="outlined"
-              onDelete={handleExit}
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              sx={{ cursor: 'default' }}
-            />
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={handleExit}
-              startIcon={<ArrowDropDownIcon />}
-            >
-              Exit to all departments
-            </Button>
-          </Box>
-        )}
-        {!selectedDepartment && canManageAll && departments.length > 0 && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-              Filter by department:
-            </Typography>
-            <Chip
-              label="All departments"
-              color="default"
-              onClick={handleExit}
-              sx={{ cursor: 'pointer' }}
-            />
+      {/* Header: department + category dropdown filters */}
+      <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ mb: 2, gap: 1.5, flexWrap: 'wrap', alignItems: { xs: 'center', sm: 'flex-start' } }}>
+        {canManageAll && departments.length > 0 && (
+          <TextField
+            select
+            size="small"
+            label="Department"
+            value={selectedDepartment || 'all'}
+            onChange={(event) => setSelectedDepartment(event.target.value === 'all' ? null : event.target.value)}
+            selectProps={{ MenuProps: { variant: 'outlined' } }}
+            sx={{ minWidth: 200, flexShrink: 0 }}
+          >
+            <MenuItem value="all">All departments</MenuItem>
             {departments.map((dept) => (
-              <Chip
-                key={dept}
-                label={dept}
-                color={selectedDepartment === dept ? 'primary' : 'default'}
-                onClick={() => setSelectedDepartment(dept)}
-                sx={{ cursor: 'pointer' }}
-              />
+              <MenuItem key={dept} value={dept}>
+                {dept}
+              </MenuItem>
             ))}
-          </Box>
+          </TextField>
         )}
-
         {categories.length > 0 && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-              Filter by category:
-            </Typography>
-            <Chip
-              label="All categories"
-              color="default"
-              onClick={() => setSelectedCategoryId(null)}
-              sx={{ cursor: 'pointer' }}
-            />
+          <TextField
+            select
+            size="small"
+            label="Category"
+            value={selectedCategoryId || 'all'}
+            onChange={(event) => setSelectedCategoryId(event.target.value === 'all' ? null : event.target.value)}
+            selectProps={{ MenuProps: { variant: 'outlined' } }}
+            sx={{ minWidth: 200, flexShrink: 0 }}
+          >
+            <MenuItem value="all">All categories</MenuItem>
             {categories.map((category) => (
-              <Chip
-                key={category._id || category.id}
-                label={category.name}
-                color={
-                  selectedCategoryId === (category._id || category.id)
-                    ? 'primary'
-                    : 'default'
-                }
-                onClick={() => setSelectedCategoryId(category._id || category.id)}
-                sx={{ cursor: 'pointer' }}
-              />
+              <MenuItem key={category._id || category.id} value={category._id || category.id}>
+                {category.name}
+              </MenuItem>
             ))}
-          </Box>
+          </TextField>
         )}
-      </Box>
+      </Stack>
 
       {/* Stats cards */}
       <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap' }}>

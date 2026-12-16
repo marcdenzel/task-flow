@@ -254,14 +254,6 @@ function MyTask() {
                             {task.taskDescription}
                           </Box>
                         )}
-                        {task.category?.name && (
-                          <Chip
-                            size="small"
-                            label={task.category.name}
-                            variant="outlined"
-                            sx={{ mt: 0.5, fontSize: 11, display: 'block' }}
-                          />
-                        )}
                       </TableCell>
                       {canReview && (
                         <TableCell sx={{ minWidth: 0 }}>
@@ -377,6 +369,7 @@ function MyTask() {
       <TaskDetailsDialog
         open={Boolean(detailsTask)}
         task={detailsTask}
+        showCategory={false}
         onClose={() => setDetailsTask(null)}
         onUpdated={(updatedTask) => {
           if (updatedTask) setDetailsTask(updatedTask);

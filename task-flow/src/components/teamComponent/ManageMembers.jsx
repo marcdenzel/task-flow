@@ -35,7 +35,7 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
   const [candidates, setCandidates] = useState([]);
   const [candidatesLoading, setCandidatesLoading] = useState(false);
   const [candidateError, setCandidateError] = useState('');
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [selectedCandidates, setSelectedCandidates] = useState([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [editingMember, setEditingMember] = useState(null);
@@ -69,6 +69,7 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
         )
         .map((m) => ({ ...m, _id: m._id || m.id }));
       setMembers(next);
+      setSelectedCandidates([]);
       await loadCandidates();
     };
 
@@ -91,11 +92,13 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
   }, [candidates, leaderId, memberIds]);
 
   const handleAdd = () => {
-    if (!selectedCandidate) return;
-    const id = String(selectedCandidate._id || selectedCandidate.id);
-    if (memberIds.has(id)) return;
-    setMembers((prev) => [...prev, selectedCandidate]);
-    setSelectedCandidate(null);
+    if (selectedCandidates.length === 0) return;
+    const incoming = selectedCandidates.filter(
+      (c) => !memberIds.has(String(c._id || c.id)),
+    );
+    if (incoming.length === 0) return;
+    setMembers((prev) => [...prev, ...incoming]);
+    setSelectedCandidates([]);
   };
 
   const handleRemove = (id) => {
@@ -174,21 +177,31 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
           >
             <Autocomplete
               id="manage-member-candidate"
-              value={selectedCandidate}
-              onChange={(_, value) => setSelectedCandidate(value || null)}
+              multiple
+              value={selectedCandidates}
+              onChange={(_, values) => setSelectedCandidates(values || [])}
               options={availableCandidates}
               getOptionLabel={(option) => (option ? option.username : '')}
-              filterOptions={(options) => options}
+              filterOptions={(options, { inputValue }) => {
+                if (!inputValue) return options;
+                const needle = String(inputValue).toLowerCase().trim();
+                return options.filter(
+                  (o) =>
+                    String(o.username || '').toLowerCase().includes(needle) ||
+                    String(o.department || '').toLowerCase().includes(needle) ||
+                    String(o.role || '').toLowerCase().includes(needle),
+                );
+              }}
               disableClearable
               disabled={candidatesLoading || availableCandidates.length === 0}
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  label="Add member"
-                  placeholder="Choose a member…"
-                  helperText="Admins and resigned users cannot be added."
+                  label="Add members"
+                  placeholder="Search engineers…"
+                  helperText="Engineers and unassigned members. Admins and resigned users are excluded."
                   fullWidth
-                  sx={{ minWidth: 220 }}
+                  sx={{ minWidth: 260, flex: 1 }}
                 />
               )}
             />
@@ -196,17 +209,20 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
               startIcon={<AddIcon />}
               onClick={handleAdd}
               disabled={
-                !selectedCandidate ||
+                selectedCandidates.length === 0 ||
                 candidatesLoading ||
                 availableCandidates.length === 0
               }
+              sx={{ whiteSpace: 'nowrap', height: 44 }}
             >
-              Add
+              {selectedCandidates.length > 0
+                ? `Add (${selectedCandidates.length})`
+                : 'Add'}
             </Button>
           </Box>
 
           <TableContainer sx={{ overflowX: 'auto' }}>
-            <Table size="small" sx={{ minWidth: 560 }}>
+            <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
@@ -242,10 +258,19 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
                       m.role !== 'supervisor' && m.role !== 'admin';
                     return (
                       <TableRow key={id} hover>
-                        <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
+                        <TableCell
+                          sx={{
+                            fontWeight: 600,
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                          title={m.username}
+                        >
                           {m.username}
                         </TableCell>
-                        <TableCell sx={{ minWidth: 0 }}>
+                        <TableCell sx={{ minWidth: 0, whiteSpace: 'nowrap' }}>
                           <Chip
                             size="small"
                             label={formatRole(m.role)}
@@ -253,10 +278,18 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
                             sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
                           />
                         </TableCell>
-                        <TableCell sx={{ minWidth: 0 }}>
+                        <TableCell
+                          sx={{
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                          title={m.department || 'Unassigned'}
+                        >
                           {m.department || 'Unassigned'}
                         </TableCell>
-                        <TableCell sx={{ minWidth: 0 }}>
+                        <TableCell sx={{ minWidth: 0, whiteSpace: 'nowrap' }}>
                           <Chip
                             size="small"
                             label={
@@ -268,14 +301,14 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
                             sx={{ textTransform: 'none', fontSize: 11.5 }}
                           />
                         </TableCell>
-                        <TableCell align="center">
-                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                        <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
+                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                             {canEdit && (
                               <Button
                                 size="small"
                                 startIcon={<EditIcon fontSize="small" />}
                                 onClick={() => setEditingMember(m)}
-                                sx={{ px: 0.75 }}
+                                sx={{ px: 0.75, whiteSpace: 'nowrap' }}
                               >
                                 Edit
                               </Button>
@@ -284,7 +317,7 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
                               size="small"
                               startIcon={<DeleteIcon fontSize="small" />}
                               onClick={() => handleRemove(id)}
-                              sx={{ px: 0.75 }}
+                              sx={{ px: 0.75, whiteSpace: 'nowrap' }}
                             >
                               Remove
                             </Button>

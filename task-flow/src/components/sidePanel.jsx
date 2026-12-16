@@ -285,15 +285,15 @@ function SidePanel({
           })}
         </List>
 
-        <SectionLabel>Teams</SectionLabel>
+        <SectionLabel>Departments</SectionLabel>
         <List dense disablePadding>
           {teamsLoading ? (
             <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
-              Loading teams…
+              Loading departments…
             </Typography>
           ) : sortedTeams.length === 0 ? (
             <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
-              No teams yet.
+              No departments yet.
             </Typography>
           ) : (
             sortedTeams.map((team) => {

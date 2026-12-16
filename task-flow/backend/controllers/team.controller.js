@@ -137,13 +137,33 @@ const updateTeamMembers = async (req, res) => {
 
 const getMemberCandidates = async (req, res) => {
     try {
-        const candidates = await User.find({
-            role: mongoose.trusted({ $ne: "admin" }),
-            status: mongoose.trusted({ $ne: "resigned" }),
-        })
+        // Fetch users and filter in JavaScript so we never send MongoDB operator
+        // filters ($ne) through mongoose. sanitizeFilter rejects untrusted
+        // operators and was the cause of the 500 on some deployments.
+        const users = await User.find({})
             .select("username role department status")
             .sort({ username: 1 })
             .lean();
+
+        const teams = await Team.find({})
+            .select("leader members")
+            .lean();
+
+        const assignedIds = new Set();
+        for (const team of teams) {
+            if (team.leader) assignedIds.add(String(team.leader));
+            for (const member of team.members || []) {
+                if (member) assignedIds.add(String(member));
+            }
+        }
+
+        const candidates = users
+            .filter((u) => u.role !== "admin" && u.status !== "resigned")
+            .map((u) => ({
+                ...u,
+                id: u._id,
+                isUnassigned: !assignedIds.has(String(u._id)),
+            }));
 
         return res.status(200).json(candidates);
     } catch (error) {

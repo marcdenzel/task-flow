@@ -28,7 +28,7 @@ import {
 } from '../../utils/taskTime.js';
 import { isToReview } from '../../utils/taskStats.js';
 
-function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
+function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true }) {
   const [categories, setCategories] = useState([]);
   const [categorySaving, setCategorySaving] = useState(false);
   const [categoryError, setCategoryError] = useState('');
@@ -43,12 +43,12 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !showCategory) return;
     const bootstrap = async () => {
       await loadCategories();
     };
     void bootstrap();
-  }, [open, loadCategories]);
+  }, [open, showCategory, loadCategories]);
 
   if (!task) return null;
 
@@ -104,7 +104,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
               color={TASK_REVIEW_COLOR}
             />
           )}
-          {task.category?.name && (
+          {showCategory && task.category?.name && (
             <Chip
               size="small"
               label={task.category.name}
@@ -132,31 +132,33 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated }) {
           />
         </Stack>
 
-        {categoryError && (
+        {showCategory && categoryError && (
           <Typography variant="body2" color="error" sx={{ mb: 1 }}>
             {categoryError}
           </Typography>
         )}
 
-        <TextField
-          select
-          size="small"
-          label="Category"
-          value={task.category?.name ? task.category._id || task.category : ''}
-          disabled={categorySaving || categories.length === 0}
-          onChange={handleCategoryChange}
-          sx={{ minWidth: 220, mb: 2 }}
-        >
-          <MenuItem value="">No category</MenuItem>
-          {categories.map((category) => (
-            <MenuItem
-              key={category._id || category.id}
-              value={category._id || category.id}
-            >
-              {category.name}
-            </MenuItem>
-          ))}
-        </TextField>
+        {showCategory && (
+          <TextField
+            select
+            size="small"
+            label="Category"
+            value={task.category?.name ? task.category._id || task.category : ''}
+            disabled={categorySaving || categories.length === 0}
+            onChange={handleCategoryChange}
+            sx={{ minWidth: 220, mb: 2 }}
+          >
+            <MenuItem value="">No category</MenuItem>
+            {categories.map((category) => (
+              <MenuItem
+                key={category._id || category.id}
+                value={category._id || category.id}
+              >
+                {category.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
 
         <Divider sx={{ mb: 1 }} />
         <Typography variant="subtitle2" sx={{ mb: 1 }}>

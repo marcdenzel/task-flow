@@ -4,11 +4,13 @@ import {
 
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
+import SearchIcon from '@mui/icons-material/Search';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Chip from '@mui/material/Chip';
+import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -23,6 +25,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { usersApi } from '../../services/api.js';
+import { useTeams } from '../../context/TeamsContext.jsx';
 import { formatRole, roleColor, roleRank } from '../../utils/formatRole.js';
 import CreateUserDialog from './AddUsers.jsx';
 import EditUserDialog from './EditUser.jsx';
@@ -37,6 +40,22 @@ function AdminUsers() {
   const [sortBy, setSortBy] = useState('role');
   const [createOpen, setCreateOpen] = useState(false);
   const [editUser, setEditUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const { teams } = useTeams();
+
+  // Available departments drawn from existing users and teams so the create-user
+  // combobox lists real choices while still allowing free text / Unassigned.
+  const departments = useMemo(() => {
+    const set = new Set();
+    users.forEach((u) => {
+      if (u.department) set.add(u.department);
+    });
+    teams.forEach((t) => {
+      if (t.department) set.add(t.department);
+    });
+    return [...set].sort();
+  }, [users, teams]);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -70,8 +89,28 @@ function AdminUsers() {
     loadUsers();
   };
 
+  const needle = String(searchQuery).toLowerCase().trim();
+
+  const filteredUsers = useMemo(() => {
+    if (!needle) return users;
+
+    return users.filter((u) => {
+      const haystack = [
+        u.username,
+        u.email,
+        u.department,
+        u.role,
+        u.status,
+      ]
+        .map((v) => String(v || ''))
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [users, needle]);
+
   const sortedUsers = useMemo(() => {
-    const list = [...users];
+    const list = [...filteredUsers];
 
     if (sortBy === 'name') {
       return list.sort((a, b) =>
@@ -89,7 +128,7 @@ function AdminUsers() {
         sensitivity: 'base',
       });
     });
-  }, [users, sortBy]);
+  }, [filteredUsers, sortBy]);
 
   const visibleUsers = sortedUsers.slice(
     page * rowsPerPage,
@@ -118,18 +157,41 @@ function AdminUsers() {
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Users
         </Typography>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', width: '100' }}>
           <TextField
             select
             size="small"
             label="Sort by"
             value={sortBy}
             onChange={(event) => setSortBy(event.target.value)}
-            sx={{ minWidth: 160 }}
+            sx={{ minWidth: 160, flexShrink: 0 }}
           >
             <MenuItem value="role">Role</MenuItem>
             <MenuItem value="name">Username (A–Z)</MenuItem>
           </TextField>
+          <TextField
+            size="small"
+            placeholder="Search users…"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setPage(0);
+            }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon fontSize="small" />
+                  </InputAdornment>
+                ),
+                'aria-label': 'Search users',
+              },
+            }}
+            sx={{
+              minWidth: { xs: 0, sm: 220 },
+              flex: 1,
+            }}
+          />
           <Button variant="outlined" onClick={handleRefresh}>
             Refresh
           </Button>
@@ -140,7 +202,7 @@ function AdminUsers() {
           >
             Create user
           </Button>
-        </Stack>
+        </Box>
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -167,6 +229,36 @@ function AdminUsers() {
           >
             Create user
           </Button>
+        </Paper>
+      ) : filteredUsers.length === 0 ? (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 4,
+            textAlign: 'center',
+            borderRadius: 3,
+            my: 2,
+          }}
+        >
+          <Typography variant="h6">No users match your search</Typography>
+          <Box sx={{ mt: 2, display: 'flex', gap: 1, justifyContent: 'center' }}>
+            <Button
+              variant="outlined"
+              onClick={() => {
+                setSearchQuery('');
+                setPage(0);
+              }}
+            >
+              Clear search
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setCreateOpen(true)}
+            >
+              Create user
+            </Button>
+          </Box>
         </Paper>
       ) : (
         <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
@@ -245,6 +337,7 @@ function AdminUsers() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={handleCreated}
+        departments={departments}
       />
 
       {editUser && (

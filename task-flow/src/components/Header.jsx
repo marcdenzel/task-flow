@@ -110,7 +110,8 @@ function Header({
           gap: 1,
           minHeight: 0,
           alignItems: 'center',
-          py: 1.25,
+          pt: 1,
+          pb: 2,
         }}
       >
         {/* Mobile menu */}

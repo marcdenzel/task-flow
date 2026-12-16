@@ -28,7 +28,6 @@ import { useTeams } from '../../context/TeamsContext.jsx';
 import { usersApi } from '../../services/api.js';
 import { taskApi } from '../../services/api.js';
 import { computeTaskStats } from '../../utils/taskStats.js';
-import { formatRole, roleColor } from '../../utils/formatRole.js';
 import { canViewAllTeams } from '../../utils/privileges.js';
 import CreateTeam from './CreateTeam.jsx';
 import ManageMembers from './ManageMembers.jsx';
@@ -44,7 +43,7 @@ function Teams() {
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [sortBy, setSortBy] = useState('name');
+  const [sortBy, setSortBy] = useState('department');
   const [createOpen, setCreateOpen] = useState(false);
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -53,6 +52,16 @@ function Teams() {
   const [statsError, setStatsError] = useState('');
   const [membersOpen, setMembersOpen] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState(null);
+
+  // Departments are the primary grouping key; every team belongs to one.
+  const departmentCount = useMemo(() => {
+    const set = new Set();
+    teams.forEach((t) => {
+      const dept = String(t.department || 'Unassigned').trim();
+      if (dept) set.add(dept);
+    });
+    return set.size;
+  }, [teams]);
 
   const loadStats = useCallback(async () => {
     if (!isAdmin) return;
@@ -100,12 +109,51 @@ function Teams() {
   const sortedTeams = useMemo(() => {
     const list = [...teams];
 
-    return list.sort((a, b) =>
-      (a.name || '').localeCompare(b.name || '', undefined, {
-        sensitivity: 'base',
-      }),
-    );
-  }, [teams]);
+    return list.sort((a, b) => {
+      const deptA = String(a.department || 'Unassigned');
+      const deptB = String(b.department || 'Unassigned');
+      const nameA = String(a.name || '');
+      const nameB = String(b.name || '');
+      const leaderA = String(a.leader?.username || '');
+      const leaderB = String(b.leader?.username || '');
+      const membersA =
+        (Array.isArray(a.members) ? a.members : []).length + (a.leader ? 1 : 0);
+      const membersB =
+        (Array.isArray(b.members) ? b.members : []).length + (b.leader ? 1 : 0);
+      const availA = a.isAvailable !== false;
+      const availB = b.isAvailable !== false;
+
+      switch (sortBy) {
+        case 'team':
+          return (
+            nameA.localeCompare(nameB, undefined, { sensitivity: 'base' }) ||
+            deptA.localeCompare(deptB, undefined, { sensitivity: 'base' })
+          );
+        case 'leader':
+          return (
+            leaderA.localeCompare(leaderB, undefined, { sensitivity: 'base' }) ||
+            nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
+          );
+        case 'members':
+          return (
+            membersB - membersA ||
+            nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
+          );
+        case 'availability':
+          return (
+            (availB ? 1 : 0) - (availA ? 1 : 0) ||
+            deptA.localeCompare(deptB, undefined, { sensitivity: 'base' }) ||
+            nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
+          );
+        case 'department':
+        default:
+          return (
+            deptA.localeCompare(deptB, undefined, { sensitivity: 'base' }) ||
+            nameA.localeCompare(nameB, undefined, { sensitivity: 'base' })
+          );
+      }
+    });
+  }, [teams, sortBy]);
 
   const visibleTeams = sortedTeams.slice(
     page * rowsPerPage,
@@ -131,47 +179,6 @@ function Teams() {
   const onTimeRate = doneTasks.length
     ? Math.round((onTimeDone / doneTasks.length) * 100)
     : 0;
-
-  // flattened team members across all teams (admin view)
-  const allTeamMembers = useMemo(() => {
-    const seen = new Set();
-    const rows = [];
-    for (const team of teams) {
-      const teamId = team._id || team.id;
-      const leaderId = String(team.leader?._id || team.leader?.id || '');
-      const leader = team.leader;
-      if (leader && !seen.has(`${teamId}-${leaderId}`)) {
-        seen.add(`${teamId}-${leaderId}`);
-        rows.push({
-          teamName: team.name,
-          teamId,
-          ...leader,
-          isLeader: true,
-        });
-      }
-      const members = Array.isArray(team.members) ? team.members : [];
-      for (const member of members) {
-        if (!member) continue;
-        const id = String(member._id || member.id);
-        if (id === leaderId) continue;
-        if (seen.has(`${teamId}-${id}`)) continue;
-        seen.add(`${teamId}-${id}`);
-        rows.push({
-          teamName: team.name,
-          teamId,
-          ...member,
-          isLeader: false,
-        });
-      }
-    }
-    return rows.sort((a, b) =>
-      (a.teamName || '').localeCompare(b.teamName || '', undefined, {
-        sensitivity: 'base',
-      }) || (a.username || '').localeCompare(b.username || '', undefined, {
-        sensitivity: 'base',
-      }),
-    );
-  }, [teams]);
 
   if (teamsLoading) {
     return (
@@ -201,11 +208,17 @@ function Teams() {
             size="small"
             label="Sort by"
             value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-            sx={{ minWidth: 160 }}
-            disabled={sortBy === 'name'}
+            onChange={(event) => {
+              setSortBy(event.target.value);
+              setPage(0);
+            }}
+            sx={{ minWidth: 180 }}
           >
-            <MenuItem value="name">Team name (A–Z)</MenuItem>
+            <MenuItem value="department">Department (A–Z)</MenuItem>
+            <MenuItem value="team">Team name (A–Z)</MenuItem>
+            <MenuItem value="leader">Team leader (A–Z)</MenuItem>
+            <MenuItem value="members">Most members</MenuItem>
+            <MenuItem value="availability">Availability</MenuItem>
           </TextField>
           <Button variant="outlined" onClick={handleRefresh}>
             Refresh
@@ -245,6 +258,18 @@ function Teams() {
           </Typography>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {teams.length}
+          </Typography>
+        </Paper>
+
+        <Paper
+          variant="outlined"
+          sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
+        >
+          <Typography variant="caption" color="text.secondary">
+            Departments
+          </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            {departmentCount}
           </Typography>
         </Paper>
 
@@ -349,27 +374,23 @@ function Teams() {
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Team
+                    Department
                   </TableCell>
                   <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Department
+                    Teams
                   </TableCell>
                   <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
                     Team Leader
                   </TableCell>
-                  {canManageMembers && (
-                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Members
-                    </TableCell>
-                  )}
+                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Members
+                  </TableCell>
                   <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
                     Availability
                   </TableCell>
-                  {canManageMembers && (
-                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Actions
-                    </TableCell>
-                  )}
+                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    Actions
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -384,7 +405,10 @@ function Teams() {
                   const memberCount = dedupedMembers.length + (leaderId ? 1 : 0);
                   return (
                     <TableRow key={t._id || t.id} hover>
-                      <TableCell sx={{ fontWeight: 600 }}>
+                      <TableCell sx={{ minWidth: 0, whiteSpace: 'nowrap' }}>
+                        {t.department || 'Unassigned'}
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
                         <Link
                           component={ReactRouterLink}
                           to={`/team/${t._id || t.id}`}
@@ -394,24 +418,20 @@ function Teams() {
                           {t.name}
                         </Link>
                       </TableCell>
-                      <TableCell sx={{ minWidth: 0 }}>
-                        {t.department || 'Unassigned'}
+                      <TableCell sx={{ minWidth: 0, whiteSpace: 'nowrap' }}>{leaderName}</TableCell>
+                      <TableCell align="center" sx={{ minWidth: 0 }}>
+                        <Chip size="small" label={memberCount} color="default" sx={{ fontSize: 11 }} />
                       </TableCell>
-                      <TableCell sx={{ minWidth: 0 }}>{leaderName}</TableCell>
-                      {canManageMembers && (
-                        <TableCell align="center">
-                          <Chip size="small" label={memberCount} color="default" sx={{ fontSize: 11 }} />
-                        </TableCell>
-                      )}
-                      <TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         <Chip
                           size="small"
                           label={isAvailable ? 'Available' : 'Unavailable'}
                           color={isAvailable ? 'success' : 'default'}
+                          sx={{ fontSize: 11, display: 'inline-flex', verticalAlign: 'middle' }}
                         />
                       </TableCell>
-                      {canManageMembers && (
-                        <TableCell align="center">
+                      <TableCell align="center" sx={{ minWidth: 0, whiteSpace: 'nowrap' }}>
+                        {canManageMembers ? (
                           <Button
                             size="small"
                             variant="outlined"
@@ -422,8 +442,12 @@ function Teams() {
                           >
                             Manage members
                           </Button>
-                        </TableCell>
-                      )}
+                        ) : (
+                          <Typography variant="body2" color="text.secondary" sx={{ fontSize: 11 }}>
+                            —
+                          </Typography>
+                        )}
+                      </TableCell>
                     </TableRow>
                   );
                 })}
@@ -443,69 +467,6 @@ function Teams() {
               setPage(0);
             }}
           />
-        </Paper>
-      )}
-
-      {isAdmin && allTeamMembers.length > 0 && (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 3 }}>
-          <TableContainer sx={{ overflowX: 'auto' }}>
-            <Table size="small" sx={{ minWidth: 720 }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Team
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Username
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Role
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Department
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Status
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {allTeamMembers.map((m) => (
-                  <TableRow key={`${m.teamId}-${m._id || m.id}`} hover>
-                    <TableCell sx={{ minWidth: 0 }}>{m.teamName}</TableCell>
-                    <TableCell sx={{ minWidth: 0, fontWeight: 600 }}>
-                      {m.username}
-                      {m.isLeader && (
-                        <Chip
-                          size="small"
-                          label="Leader"
-                          color="default"
-                          sx={{ ml: 0.5, fontSize: 10, fontWeight: 700 }}
-                        />
-                      )}
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 0 }}>
-                      <Chip
-                        size="small"
-                        label={formatRole(m.role)}
-                        color={roleColor(m.role)}
-                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
-                      />
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 0 }}>{m.department || 'Unassigned'}</TableCell>
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        label={(m.status || 'employed').charAt(0).toUpperCase() + (m.status || 'employed').slice(1)}
-                        color={(m.status || 'employed') === 'resigned' ? 'default' : 'success'}
-                        sx={{ textTransform: 'none', fontSize: 11.5 }}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
         </Paper>
       )}
 
