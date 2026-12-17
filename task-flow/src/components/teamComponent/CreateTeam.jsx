@@ -184,7 +184,15 @@ export default function CreateTeam({ open, onClose, onCreated }) {
             isOptionEqualToValue={(option, value) =>
               String(option?._id || option?.id) === String(value?._id || value?.id)
             }
-            filterOptions={(options) => options}
+            filterOptions={(options, { inputValue }) => {
+              if (!inputValue) return options;
+              const needle = inputValue.toLowerCase().trim();
+              return options.filter(
+                (o) =>
+                  String(o.username || '').toLowerCase().includes(needle) ||
+                  String(o.department || '').toLowerCase().includes(needle),
+              );
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}

@@ -149,7 +149,7 @@ export default function ManageMembers({ open, team, onClose, onSaved }) {
         <DialogTitle sx={{ fontWeight: 700 }}>
           Manage team members — {team?.name}
         </DialogTitle>
-        <DialogContent divider sx={{ pt: 0 }}>
+        <DialogContent dividers sx={{ pt: 0 }}>
           <DialogContentText sx={{ mb: 2 }}>
             Current leader: <strong>{team?.leader?.username || '—'}</strong>
           </DialogContentText>

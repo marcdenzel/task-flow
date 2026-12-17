@@ -35,7 +35,7 @@ export function daysRemaining(deadline) {
 
 export function isCritical(deadline) {
   const days = daysRemaining(deadline);
-  return days !== null && days <= CRITICAL_DAYS && days >= 0;
+  return days !== null && days <= CRITICAL_DAYS;
 }
 
 export function isWarning(deadline) {

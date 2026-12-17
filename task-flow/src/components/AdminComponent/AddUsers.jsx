@@ -163,12 +163,19 @@ export default function CreateUserDialog({ open, onClose, onCreated, departments
           />
           <Autocomplete
             id="create-department"
+            freeSolo
             value={form.department}
-            onChange={(_, value) => {
+            onChange={(_, value, reason) => {
+              if (reason === 'clear') {
+                setForm((prev) => ({ ...prev, department: 'Unassigned' }));
+                clearError('department');
+                return;
+              }
               setForm((prev) => ({ ...prev, department: value || 'Unassigned' }));
               clearError('department');
             }}
-            onInputChange={(e, value) => {
+            onInputChange={(e, value, reason) => {
+              if (reason !== 'input' && reason !== 'clear') return;
               setForm((prev) => ({ ...prev, department: value || 'Unassigned' }));
               clearError('department');
             }}

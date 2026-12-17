@@ -9,8 +9,8 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 
 function titleForPath(pathname) {
-  if (pathname.startsWith('/team/:teamId')) return 'Team details';
   if (pathname.startsWith('/my-tasks')) return 'My Tasks';
+  if (pathname.startsWith('/team/')) return 'Team details';
   if (pathname.startsWith('/team')) return 'Teams';
   if (pathname.startsWith('/admin/users')) return 'Users';
   if (pathname.startsWith('/admin/audit-logs')) return 'Audit Log';

@@ -343,7 +343,7 @@ export default function Board() {
             select
             size="small"
             label="Category"
-            value={selectedCategoryId || 'all'}
+            value={activeCategoryId || 'all'}
             onChange={(event) => setSelectedCategoryId(event.target.value === 'all' ? null : event.target.value)}
             selectProps={{ MenuProps: { variant: 'outlined' } }}
             sx={{ minWidth: 200, flexShrink: 0 }}

@@ -143,7 +143,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
             select
             size="small"
             label="Category"
-            value={task.category?.name ? task.category._id || task.category : ''}
+            value={task.category?._id || task.category || ''}
             disabled={categorySaving || categories.length === 0}
             onChange={handleCategoryChange}
             sx={{ minWidth: 220, mb: 2 }}

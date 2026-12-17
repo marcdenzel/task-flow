@@ -309,20 +309,20 @@ function MyTask() {
                                   variant="contained"
                                   color="success"
                                   onClick={() => handleReview(task, 'approve')}
-                                  disabled={reviewingId === task._id || task.id}
+                                  disabled={reviewingId === (task._id || task.id)}
                                   sx={{ px: 0.75 }}
                                 >
-                                  {reviewingId === task._id || task.id ? '…' : 'Approve'}
+                                  {reviewingId === (task._id || task.id) ? '…' : 'Approve'}
                                 </Button>
                                 <Button
                                   size="small"
                                   variant="outlined"
                                   color="error"
                                   onClick={() => handleReview(task, 'reject')}
-                                  disabled={reviewingId === task._id || task.id}
+                                  disabled={reviewingId === (task._id || task.id)}
                                   sx={{ px: 0.75 }}
                                 >
-                                  {reviewingId === task._id || task.id ? '…' : 'Reject'}
+                                  {reviewingId === (task._id || task.id) ? '…' : 'Reject'}
                                 </Button>
                               </>
                             )}
@@ -334,10 +334,10 @@ function MyTask() {
                                 size="small"
                                 variant="contained"
                                 onClick={() => handleMarkDone(task)}
-                                disabled={finishingId === task._id || task.id}
+                                disabled={finishingId === (task._id || task.id)}
                                 sx={{ px: 0.75 }}
                               >
-                                {finishingId === task._id || task.id ? '…' : 'Mark done'}
+                                {finishingId === (task._id || task.id) ? '…' : 'Mark done'}
                               </Button>
                             )}
                             {task.status !== 'done' && !canFinish && <span>—</span>}

@@ -130,9 +130,12 @@ function AdminUsers() {
     });
   }, [filteredUsers, sortBy]);
 
+  const maxPage = Math.max(0, Math.ceil(sortedUsers.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, maxPage);
+
   const visibleUsers = sortedUsers.slice(
-    page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+    currentPage * rowsPerPage,
+    currentPage * rowsPerPage + rowsPerPage,
   );
 
   if (loading) {
@@ -142,6 +145,136 @@ function AdminUsers() {
       </Box>
     );
   }
+
+  const content =
+    users.length === 0 ? (
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 4,
+          textAlign: 'center',
+          borderRadius: 3,
+          my: 2,
+        }}
+      >
+        <Typography variant="h6">No users found</Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
+          Create the first user to get started.
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          sx={{ mt: 2 }}
+          onClick={() => setCreateOpen(true)}
+        >
+          Create user
+        </Button>
+      </Paper>
+    ) : filteredUsers.length === 0 ? (
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 4,
+          textAlign: 'center',
+          borderRadius: 3,
+          my: 2,
+        }}
+      >
+        <Typography variant="h6">No users match your search</Typography>
+        <Box sx={{ mt: 2, display: 'flex', gap: 1, justifyContent: 'center' }}>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setSearchQuery('');
+              setPage(0);
+            }}
+          >
+            Clear search
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setCreateOpen(true)}
+          >
+            Create user
+          </Button>
+        </Box>
+      </Paper>
+    ) : (
+      <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+        <TableContainer sx={{ overflowX: 'auto' }}>
+          <Table size="small" sx={{ minWidth: 720 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {visibleUsers.map((u) => (
+                <TableRow key={u._id} hover>
+                  <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
+                    {u.username}
+                  </TableCell>
+                  <TableCell sx={{ minWidth: 0 }}>
+                    {u.department || 'Unassigned'}
+                  </TableCell>
+                  <TableCell sx={{ minWidth: 0 }}>
+                    <Chip
+                      size="small"
+                      label={formatRole(u.role)}
+                      color={roleColor(u.role)}
+                      sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      size="small"
+                      label={formatRole(u.status || 'employed')}
+                      color={
+                        (u.status || 'employed') === 'resigned'
+                          ? 'default'
+                          : 'success'
+                      }
+                      sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
+                    />
+                  </TableCell>
+                  <TableCell align="center">
+                    <Button
+                      size="small"
+                      startIcon={<EditIcon fontSize="small" />}
+                      onClick={() => setEditUser(u)}
+                      sx={{ px: 0.75 }}
+                    >
+                      Edit
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        <TablePagination
+          component="div"
+          count={sortedUsers.length}
+          page={currentPage}
+          rowsPerPage={rowsPerPage}
+          rowsPerPageOptions={[5, 10, 25]}
+          onPageChange={(_, next) => {
+            setPage(next);
+            if (next > maxPage) setPage(maxPage);
+          }}
+          onRowsPerPageChange={(event) => {
+            setRowsPerPage(parseInt(event.target.value, 10));
+            setPage(0);
+          }}
+        />
+      </Paper>
+    );
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto' }}>
@@ -207,131 +340,7 @@ function AdminUsers() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      {users.length === 0 ? (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 4,
-            textAlign: 'center',
-            borderRadius: 3,
-            my: 2,
-          }}
-        >
-          <Typography variant="h6">No users found</Typography>
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Create the first user to get started.
-          </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            sx={{ mt: 2 }}
-            onClick={() => setCreateOpen(true)}
-          >
-            Create user
-          </Button>
-        </Paper>
-      ) : filteredUsers.length === 0 ? (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 4,
-            textAlign: 'center',
-            borderRadius: 3,
-            my: 2,
-          }}
-        >
-          <Typography variant="h6">No users match your search</Typography>
-          <Box sx={{ mt: 2, display: 'flex', gap: 1, justifyContent: 'center' }}>
-            <Button
-              variant="outlined"
-              onClick={() => {
-                setSearchQuery('');
-                setPage(0);
-              }}
-            >
-              Clear search
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setCreateOpen(true)}
-            >
-              Create user
-            </Button>
-          </Box>
-        </Paper>
-      ) : (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, align: 'center' }}>Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {visibleUsers.map((u) => (
-                  <TableRow key={u._id} hover>
-                    <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
-                      {u.username}
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 0 }}>
-                      {u.department || 'Unassigned'}
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 0 }}>
-                      <Chip
-                        size="small"
-                        label={formatRole(u.role)}
-                        color={roleColor(u.role)}
-                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        label={formatRole(u.status || 'employed')}
-                        color={
-                          (u.status || 'employed') === 'resigned'
-                            ? 'default'
-                            : 'success'
-                        }
-                        sx={{ textTransform: 'capitalize', fontSize: 11.5 }}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <Button
-                        size="small"
-                        startIcon={<EditIcon fontSize="small" />}
-                        onClick={() => setEditUser(u)}
-                        sx={{ px: 0.75 }}
-                      >
-                        Edit
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-
-          <TablePagination
-            component="div"
-            count={sortedUsers.length}
-            page={page}
-            rowsPerPage={rowsPerPage}
-            rowsPerPageOptions={[5, 10, 25]}
-            onPageChange={(_, next) => setPage(next)}
-            onRowsPerPageChange={(event) => {
-              setRowsPerPage(parseInt(event.target.value, 10));
-              setPage(0);
-            }}
-          />
-        </Paper>
-      )}
+      {content}
 
       <CreateUserDialog
         open={createOpen}

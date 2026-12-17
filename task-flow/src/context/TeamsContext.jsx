@@ -48,9 +48,22 @@ export function TeamsProvider({ children }) {
     void bootstrap();
   }, [status, refreshTeams]);
 
+  // When not authenticated, expose no teams (and no stale error) without
+  // calling setState inside an effect. This also guards against showing a
+  // previous user's teams after logout / before the next fetch resolves.
+  const visibleTeams = useMemo(
+    () => (status === "authenticated" ? teams : []),
+    [status, teams],
+  );
+
   const value = useMemo(
-    () => ({ teams, loading, error, refreshTeams }),
-    [teams, loading, error, refreshTeams],
+    () => ({
+      teams: visibleTeams,
+      loading: status === "authenticated" ? loading : false,
+      error: status === "authenticated" ? error : "",
+      refreshTeams,
+    }),
+    [visibleTeams, loading, error, status, refreshTeams],
   );
 
   return <TeamsContext.Provider value={value}>{children}</TeamsContext.Provider>;

@@ -8,7 +8,7 @@ const getAuditLogs = async (req, res) => {
 
     const [logs, total] = await Promise.all([
       AuditLog.find()
-        .select("name role ip createdAt")
+        .select("name role ip action createdAt")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

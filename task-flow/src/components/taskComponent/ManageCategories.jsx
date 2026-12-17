@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  Alert,
   Box,
   Button,
   Dialog,
@@ -108,7 +107,7 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
               value={name}
               onChange={(e) => setName(e.target.value)}
               fullWidth
-              sx={{ xs: 12, sm: 'auto', minWidth: 160 }}
+              sx={{ flex: 1, minWidth: 160 }}
               slotProps={{ htmlInput: { maxLength: 40 } }}
               error={Boolean(createError)}
               helperText={createError}
@@ -195,6 +194,11 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
             Delete category?
           </DialogTitle>
           <DialogContent>
+            {deleteError && (
+              <Typography variant="body2" color="error" sx={{ mb: 1 }}>
+                {deleteError}
+              </Typography>
+            )}
             <DialogContentText>
               Delete “{pendingDelete.name}”? Tasks using this category will
               become uncategorized.
@@ -207,17 +211,16 @@ export default function ManageCategories({ open, categories, onClose, onChanged 
             <Button
               variant="contained"
               color="error"
-              onClick={() => handleDelete(pendingDelete.id)}
+              onClick={() => {
+                setDeleteError('');
+                handleDelete(pendingDelete.id);
+              }}
               disabled={deletingId === pendingDelete.id}
             >
               {deletingId === pendingDelete.id ? 'Deleting…' : 'Delete'}
             </Button>
           </DialogActions>
         </Dialog>
-      )}
-
-      {deleteError && (
-        <Alert severity="error">{deleteError}</Alert>
       )}
     </>
   );

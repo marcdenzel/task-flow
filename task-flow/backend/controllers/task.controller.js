@@ -15,7 +15,8 @@ async function taskScope(user) {
 
   if (
     (user.role === "supervisor" || user.role === "team_leader") &&
-    user.department
+    user.department &&
+    user.department !== "Unassigned"
   ) {
     const departmentUserIds = await User.find({
       department: user.department,

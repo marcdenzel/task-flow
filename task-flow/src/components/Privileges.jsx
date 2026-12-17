@@ -37,7 +37,7 @@ import {
   PRIVILEGE_KEYS,
   effectivePrivileges,
 } from '../utils/privileges.js';
-import { formatRole, roleColor } from '../utils/formatRole.js';
+import { formatRole, roleColor, roleRank } from '../utils/formatRole.js';
 const PRIVILEGE_META = {
   viewAllBoards: {
     label: 'View all boards',
@@ -114,11 +114,8 @@ export default function Privileges() {
       );
     }
     return list.sort((a, b) => {
-      const rankA =
-        { admin: 0, team_leader: 1, supervisor: 2, engineer: 3 }[a.role] ?? 99;
-      const rankB =
-        { admin: 0, team_leader: 1, supervisor: 2, engineer: 3 }[b.role] ?? 99;
-      if (rankA !== rankB) return rankA - rankB;
+      const rankDiff = roleRank(a.role) - roleRank(b.role);
+      if (rankDiff) return rankDiff;
       return (a.username || '').localeCompare(b.username || '', undefined, {
         sensitivity: 'base',
       });
@@ -308,7 +305,7 @@ export default function Privileges() {
           <DialogTitle sx={{ fontWeight: 700 }}>
             Manage privileges — {openUser.username}
           </DialogTitle>
-          <DialogContent divider sx={{ pt: 0 }}>
+          <DialogContent dividers sx={{ pt: 0 }}>
             <DialogContentText sx={{ mb: 2 }}>
               Grant or revoke each privilege. Role defaults are shown as the current
               decision. Admin accounts always keep every privilege.
