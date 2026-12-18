@@ -12,7 +12,7 @@ function HeaderSkeleton() {
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
-        px: { xs: 1.5, sm: 2.5 },
+        px: { xs: 1.5, sm: 3 },
         bgcolor: (theme) => theme.vars.palette.custom.header,
         borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
       }}
@@ -22,7 +22,6 @@ function HeaderSkeleton() {
       <Box sx={{ flex: 1 }} />
       <Skeleton variant="rounded" width={220} height={32} animation="wave" sx={{ display: { xs: 'none', sm: 'block' } }} />
       <Stack direction="row" spacing={1} sx={{ display: { xs: 'none', md: 'flex' } }}>
-        <Skeleton variant="circular" width={28} height={28} animation="wave" />
         <Skeleton variant="circular" width={28} height={28} animation="wave" />
       </Stack>
       <Skeleton variant="circular" width={32} height={32} animation="wave" />

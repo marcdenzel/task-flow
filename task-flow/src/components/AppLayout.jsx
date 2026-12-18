@@ -65,10 +65,12 @@ function AppLayout({ children }) {
         <Box
           sx={{
             flex: 1,
+            width: '100%',
+            maxWidth: 1280,
+            mx: 'auto',
             px: { xs: 2, sm: 3 },
-            pt: { xs: 2.5, sm: 4 },
-            pb: { xs: 2, sm: 3 },
-            overflow: 'auto',
+            pt: { xs: 2.5, sm: 3 },
+            pb: { xs: 3, sm: 4 },
           }}
         >
           <ErrorBoundary>

@@ -12,7 +12,6 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
 
 import dayjs from 'dayjs';
 
@@ -64,7 +63,9 @@ export default function AuditLog() {
     setPage(0);
   };
 
-  if (loading) {
+  const initialLoading = loading && logs.length === 0;
+
+  if (initialLoading) {
     return (
       <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
         <CircularProgress />
@@ -73,36 +74,25 @@ export default function AuditLog() {
   }
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto' }}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 2,
-          gap: 1.5,
-        }}
-      >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          Audit Log
-        </Typography>
-        <Button variant="outlined" onClick={loadLogs}>
+    <Box sx={{ width: '100%' }}>
+      <Stack direction="row" sx={{ justifyContent: 'flex-end', mb: 2 }}>
+        <Button variant="outlined" onClick={loadLogs} disabled={loading}>
           Refresh
         </Button>
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+      <Paper variant="outlined" sx={{ overflow: 'hidden', my: 2 }}>
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>Name</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>Role</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 0 }}>Action</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 180 }}>Time</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 180 }}>IP Address</TableCell>
+                <TableCell minWidth={0}>Name</TableCell>
+                <TableCell minWidth={0}>Role</TableCell>
+                <TableCell minWidth={0}>Action</TableCell>
+                <TableCell sx={{ minWidth: 160 }}>Time</TableCell>
+                <TableCell sx={{ minWidth: 180 }}>IP Address</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

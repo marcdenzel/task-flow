@@ -40,6 +40,7 @@ import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 import { filterTasksByQuery } from '../utils/taskSearch.js';
+import StatStrip from './StatStrip.jsx';
 
 function MyTask() {
   const { user } = useAuth();
@@ -116,68 +117,27 @@ function MyTask() {
   return (
     <Box>
       <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 2,
-          gap: 1.5,
-          flexWrap: 'wrap',
-        }}
+        direction="row"
+        spacing={1}
+        sx={{ mb: 2, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap' }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          My Tasks
-        </Typography>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Button variant="outlined" onClick={refresh}>
-            Refresh
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setCreateOpen(true)}
-          >
-            New Task
-          </Button>
-        </Stack>
-
-        <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', mb: 1 }}>
-          <Box sx={{ minWidth: 70 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
-              Total
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              {stats.total}
-            </Typography>
-          </Box>
-          <Box sx={{ minWidth: 70 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
-              Finished
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'success.main' }}>
-              {stats.finished}
-            </Typography>
-          </Box>
-          {canReview && (
-            <Box sx={{ minWidth: 80 }}>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
-                To review
-              </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 700, color: 'info.main' }}>
-                {stats.toReview}
-              </Typography>
-            </Box>
-          )}
-          <Box sx={{ minWidth: 75 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25, fontSize: 11 }}>
-              Remaining
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'warning.main' }}>
-              {stats.remaining}
-            </Typography>
-          </Box>
-        </Stack>
+        <Button variant="outlined" onClick={refresh}>
+          Refresh
+        </Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
+          New Task
+        </Button>
       </Stack>
+
+      <StatStrip
+        sx={{ mb: 2 }}
+        items={[
+          { label: 'Total', value: stats.total },
+          { label: 'Finished', value: stats.finished },
+          ...(canReview ? [{ label: 'To review', value: stats.toReview }] : []),
+          { label: 'Remaining', value: stats.remaining },
+        ]}
+      />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
@@ -190,8 +150,8 @@ function MyTask() {
       )}
 
       {(!loading && tasks.length === 0) && (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 3, my: 2 }}>
-          <Typography variant="h6">No task left.</Typography>
+        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', my: 2 }}>
+          <Typography variant="h6">No tasks yet.</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
             Create your first task to get started.
           </Typography>
@@ -209,7 +169,7 @@ function MyTask() {
       {!loading && tasks.length > 0 && filteredTasks.length === 0 && (
         <Paper
           variant="outlined"
-          sx={{ p: 4, textAlign: 'center', borderRadius: 3, my: 2 }}
+          sx={{ p: 4, textAlign: 'center', my: 2 }}
         >
           <Typography variant="h6">No tasks match your search.</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
@@ -222,22 +182,22 @@ function MyTask() {
       )}
 
       {!loading && filteredTasks.length > 0 && (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+        <Paper variant="outlined" sx={{ overflow: 'hidden', my: 2 }}>
           <TableContainer sx={{ overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: canReview ? 1040 : 900 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Task</TableCell>
+                  <TableCell>Task</TableCell>
                   {canReview && (
-                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Owner</TableCell>
+                    <TableCell>Owner</TableCell>
                   )}
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Started</TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Deadline</TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Time in status</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Details</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Started</TableCell>
+                  <TableCell>Deadline</TableCell>
+                  <TableCell>Time in status</TableCell>
+                  <TableCell align="center">Details</TableCell>
                   {canFinish || canReview ? (
-                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Action</TableCell>
+                    <TableCell align="center">Action</TableCell>
                   ) : null}
                 </TableRow>
               </TableHead>

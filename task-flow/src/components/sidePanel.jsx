@@ -4,7 +4,6 @@ import { NavLink, Link as ReactRouterLink } from 'react-router';
 
 import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
-import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -13,12 +12,9 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import CloseIcon from '@mui/icons-material/Close';
-import LogoutIcon from '@mui/icons-material/Logout';
 import { DRAWER_WIDTH } from '../theme.js';
 import SidePanelSkeleton from './skeletons/SidePanelSkeleton.jsx';
 import {
@@ -26,8 +22,7 @@ import {
   DEFAULT_USER,
 } from './navigation/navConfig.js';
 
-// 
-import  { useAuth } from "../auth/AuthContext.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { useTeams } from "../context/TeamsContext.jsx";
 import { formatRole } from "../utils/formatRole.js";
 import { effectivePrivileges } from "../utils/privileges.js";
@@ -71,13 +66,12 @@ function SidePanel({
   activePath, // eslint-disable-line no-unused-vars
   onNavigate,
   user = DEFAULT_USER,
-  version = 'v1.4',
   loading = false,
   drawerWidth = DRAWER_WIDTH,
 }) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down('md'));
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const { user: currentUser, logout } = useAuth();
+  const { user: currentUser } = useAuth();
   const controlled = open !== undefined;
   const mobileOpen = controlled ? Boolean(open) : uncontrolledOpen;
 
@@ -116,10 +110,6 @@ function SidePanel({
     return roleOk || privilegeOk;
   });
 
-  // Sidebar profile menu state
-  const [profileAnchorEl, setProfileAnchorEl] = useState(null);
-  const profileMenuOpen = Boolean(profileAnchorEl);
-
   const displayName = currentUser?.username || user?.name || 'User';
   const displayRole = currentUser?.role || user?.role || '';
 
@@ -150,20 +140,19 @@ function SidePanel({
         }}
       >
         <Box
-          sx={(theme) => ({
+          sx={{
             width: 34,
             height: 34,
-            borderRadius: 1.5,
+            borderRadius: 1.25,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: 700,
             fontSize: 13,
             color: '#FFFFFF',
-            background: `linear-gradient(135deg, ${theme.vars.palette.primary.main}, ${theme.vars.palette.primary.dark || theme.vars.palette.primary.main})`,
-            boxShadow: `0 4px 10px ${theme.alpha(theme.vars.palette.primary.main, 0.25)}`,
+            bgcolor: 'primary.main',
             flexShrink: 0,
-          })}
+          }}
         >
           TF
         </Box>
@@ -175,19 +164,6 @@ function SidePanel({
           >
             Task Flow
           </Typography>
-          <Chip
-            label={version}
-            size="small"
-            sx={{
-              mt: 0.5,
-              height: 16,
-              fontSize: 10,
-              fontWeight: 600,
-              bgcolor: (theme) => theme.vars.palette.custom.versionBg,
-              color: (theme) => theme.vars.palette.custom.versionText,
-              '& .MuiChip-label': { px: 0.75 },
-            }}
-          />
         </Box>
         {isMobile && (
           <IconButton
@@ -233,34 +209,20 @@ function SidePanel({
                     if (isMobile) handleClose();
                   }}
                   sx={(theme) => ({
-                    borderRadius: 2,
+                    borderRadius: 1.25,
                     py: 0.85,
                     px: 1.25,
                     color: theme.vars.palette.custom.nameText,
-                    transition: theme.transitions.create(['background-color', 'color', 'transform'], {
-                      duration: 150,
-                    }),
-                    position: 'relative',
+                    transition: theme.transitions.create(['background-color', 'color'], { duration: 150 }),
                     '&:hover': {
                       bgcolor: theme.vars.palette.custom.hover,
                       color: theme.vars.palette.text.primary,
-                      transform: 'translateX(2px)',
                     },
                     '&.active': {
                       bgcolor: theme.vars.palette.custom.activeBg,
                       color: theme.vars.palette.custom.activeText,
                       fontWeight: 600,
                       '& .MuiListItemIcon-root': { color: theme.vars.palette.custom.activeText },
-                    },
-                    '&.active::before': {
-                      content: '""',
-                      position: 'absolute',
-                      left: 0,
-                      top: 8,
-                      bottom: 8,
-                      width: 3,
-                      borderRadius: 2,
-                      bgcolor: theme.vars.palette.primary.main,
                     },
                   })}
                 >
@@ -285,7 +247,7 @@ function SidePanel({
           })}
         </List>
 
-        <SectionLabel>Departments</SectionLabel>
+        <SectionLabel>Teams</SectionLabel>
         <List dense disablePadding>
           {teamsLoading ? (
             <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
@@ -297,37 +259,25 @@ function SidePanel({
             </Typography>
           ) : (
             sortedTeams.map((team) => {
-              const isAvailable = team.isAvailable !== false;
               return (
                 <ListItem key={team._id || team.id} disablePadding sx={{ mb: 0.25 }}>
                   <ListItemButton
                     component={ReactRouterLink}
                     to={`/team/${team._id || team.id}`}
                     sx={(theme) => ({
-                      borderRadius: 2,
+                      borderRadius: 1.25,
                       py: 0.6,
-                      px: 1.25,
+                      pl: 1.25,
+                      pr: 1.25,
                       color: theme.vars.palette.custom.nameText,
-                      transition: theme.transitions.create(['background-color', 'transform'], { duration: 150 }),
-                      '&:hover': { bgcolor: theme.vars.palette.custom.hover, transform: 'translateX(2px)' },
+                      transition: theme.transitions.create('background-color', { duration: 150 }),
+                      '&:hover': { bgcolor: theme.vars.palette.custom.hover },
                       textDecoration: 'none',
                     })}
                     onClick={() => {
                       if (isMobile) handleClose();
                     }}
                   >
-                    <ListItemIcon sx={{ minWidth: 24 }}>
-                      <Box
-                        sx={(theme) => ({
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          bgcolor: isAvailable
-                            ? theme.vars.palette.custom.online
-                            : theme.vars.palette.text.disabled,
-                        })}
-                      />
-                    </ListItemIcon>
                     <ListItemText
                       primary={team.name}
                       secondary={team.department || 'Unassigned'}
@@ -346,27 +296,8 @@ function SidePanel({
 
       <Divider sx={{ borderColor: (theme) => theme.vars.palette.divider }} />
 
-      {/* User card with profile menu */}
-      <Box
-        sx={(theme) => ({
-          mt: 1,
-          p: 1.25,
-          borderRadius: 2,
-          bgcolor: theme.vars.palette.custom.userCard,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.25,
-          cursor: 'pointer',
-          transition: theme.transitions.create(['background-color'], { duration: 150 }),
-          '&:hover': { bgcolor: theme.vars.palette.custom.hover },
-        })}
-        onClick={(event) => setProfileAnchorEl(event.currentTarget)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') setProfileAnchorEl(event.currentTarget);
-        }}
-      >
+      {/* User card (static) */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.5 }}>
         <Avatar
           sx={(theme) => ({
             width: 32,
@@ -388,39 +319,6 @@ function SidePanel({
           </Typography>
         </Box>
       </Box>
-
-      <Menu
-        anchorEl={profileAnchorEl}
-        open={profileMenuOpen}
-        onClose={() => setProfileAnchorEl(null)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        slotProps={{
-          paper: { sx: { minWidth: 200, mb: 1, borderRadius: 2 } },
-        }}
-      >
-        <Box sx={{ px: 2, py: 1.25 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-            {displayName}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {formatRole(displayRole)}
-          </Typography>
-        </Box>
-        <Divider />
-        <MenuItem
-          onClick={() => {
-            setProfileAnchorEl(null);
-            handleClose();
-            logout();
-          }}
-          dense
-          sx={{ color: 'error.main' }}
-        >
-          <LogoutIcon fontSize="small" sx={{ mr: 1.25 }} />
-          Sign out
-        </MenuItem>
-      </Menu>
     </Box>
   );
 

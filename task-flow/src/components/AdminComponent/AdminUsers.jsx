@@ -153,7 +153,6 @@ function AdminUsers() {
         sx={{
           p: 4,
           textAlign: 'center',
-          borderRadius: 3,
           my: 2,
         }}
       >
@@ -176,7 +175,6 @@ function AdminUsers() {
         sx={{
           p: 4,
           textAlign: 'center',
-          borderRadius: 3,
           my: 2,
         }}
       >
@@ -201,16 +199,16 @@ function AdminUsers() {
         </Box>
       </Paper>
     ) : (
-      <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+      <Paper variant="outlined" sx={{ overflow: 'hidden', my: 2 }}>
         <TableContainer sx={{ overflowX: 'auto' }}>
           <Table size="small" sx={{ minWidth: 720 }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Username</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Actions</TableCell>
+                <TableCell>Username</TableCell>
+                <TableCell>Department</TableCell>
+                <TableCell>Role</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="center">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -277,54 +275,51 @@ function AdminUsers() {
     );
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto' }}>
+    <Box sx={{ width: '100%' }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          alignItems: { xs: 'stretch', sm: 'center' },
+          flexWrap: 'wrap',
           mb: 2,
           gap: 1.5,
         }}
       >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          Users
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', width: '100' }}>
-          <TextField
-            select
-            size="small"
-            label="Sort by"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-            sx={{ minWidth: 160, flexShrink: 0 }}
-          >
-            <MenuItem value="role">Role</MenuItem>
-            <MenuItem value="name">Username (A–Z)</MenuItem>
-          </TextField>
-          <TextField
-            size="small"
-            placeholder="Search users…"
-            value={searchQuery}
-            onChange={(event) => {
-              setSearchQuery(event.target.value);
-              setPage(0);
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-                'aria-label': 'Search users',
-              },
-            }}
-            sx={{
-              minWidth: { xs: 0, sm: 220 },
-              flex: 1,
-            }}
-          />
+        <TextField
+          select
+          size="small"
+          label="Sort by"
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+          sx={{ minWidth: 160, flexShrink: 0 }}
+        >
+          <MenuItem value="role">Role</MenuItem>
+          <MenuItem value="name">Username (A–Z)</MenuItem>
+        </TextField>
+        <TextField
+          size="small"
+          placeholder="Search users…"
+          value={searchQuery}
+          onChange={(event) => {
+            setSearchQuery(event.target.value);
+            setPage(0);
+          }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              'aria-label': 'Search users',
+            },
+          }}
+          sx={{
+            minWidth: { xs: 0, sm: 220 },
+            flex: 1,
+          }}
+        />
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
           <Button variant="outlined" onClick={handleRefresh}>
             Refresh
           </Button>
@@ -335,7 +330,7 @@ function AdminUsers() {
           >
             Create user
           </Button>
-        </Box>
+        </Stack>
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

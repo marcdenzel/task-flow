@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 
 export const DRAWER_WIDTH = 240;
-export const HEADER_HEIGHT = 64;
+export const HEADER_HEIGHT = 56;
 export const MODE_STORAGE_KEY = 'taskflow-mode';
 
 /**
@@ -11,46 +11,27 @@ export const MODE_STORAGE_KEY = 'taskflow-mode';
  */
 const lightCustom = {
   // Layout surfaces
-  sidebar: '#EFF4FF',
-  header: '#F7F8FF',
+  sidebar: '#FFFFFF',
+  header: '#FFFFFF',
   searchBg: '#FFFFFF',
   searchBorder: '#C3CEE1',
-  statusBg: '#FFFFFF',
-  statusBorder: '#C3CEE1',
   placeholder: '#667085',
-  hover: '#E4EDFC',
+  hover: '#F1F5FB',
 
   // Navigation
-  activeBg: '#D3E4FE',
+  activeBg: '#E6EEFC',
   activeText: '#0F3D91',
   nameText: '#3F4B60',
 
-  // Branding / footer
-  versionBg: '#DCE6FA',
-  versionText: '#3F5C87',
-  userCard: '#E5EEFF',
+  // Avatar
   avatar: '#00288E',
-  avatarSoft: '#DCE8FC',
-  avatarSoftText: '#2C5CA8',
-
-  // Status + teams
-  online: '#22B07D',
-  teamFrontend: '#1D4ED8',
-  teamBackend: '#4F46E5',
-  teamQA: '#94A3B8',
-
-  // Kept for the existing Button component
-  main: '#aa3bff',
-  dark: '#9b33e6',
 };
 
 const darkCustom = {
-  sidebar: '#0F1728',
+  sidebar: '#111A2B',
   header: '#111A2B',
   searchBg: '#0B1220',
   searchBorder: '#26324A',
-  statusBg: '#141F33',
-  statusBorder: '#26324A',
   placeholder: '#7D8CA5',
   hover: '#17233A',
 
@@ -58,28 +39,16 @@ const darkCustom = {
   activeText: '#BFD3FF',
   nameText: '#C4CEDF',
 
-  versionBg: '#1B2A45',
-  versionText: '#8FB3E8',
-  userCard: '#172238',
+  // Avatar
   avatar: '#2F4F86',
-  avatarSoft: '#1E3355',
-  avatarSoftText: '#A9C7FF',
-
-  online: '#34D399',
-  teamFrontend: '#7DA2FF',
-  teamBackend: '#A5A8FF',
-  teamQA: '#7C8BA1',
-
-  main: '#aa3bff',
-  dark: '#9b33e6',
 };
 
 export const appTheme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   defaultColorScheme: 'light',
-  shape: { borderRadius: 6 },
+  shape: { borderRadius: 10 },
   typography: {
-    fontFamily: '"Roboto", "Segoe UI", system-ui, -apple-system, sans-serif',
+    fontFamily: '"Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif',
     fontSize: 14,
     body2: { fontSize: 13, lineHeight: 1.45 },
     caption: { fontSize: 12, lineHeight: 1.5 },
@@ -94,13 +63,53 @@ export const appTheme = createTheme({
         },
       },
     },
+    MuiPaper: {
+      styleOverrides: {
+        root: { backgroundImage: 'none' },
+      },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: { fontWeight: 600, textTransform: 'none' },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: { borderRadius: 14 },
+      },
+    },
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: { fontWeight: 600, fontSize: 18 },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: { borderColor: 'var(--mui-palette-divider)' },
+        head: {
+          fontWeight: 600,
+          fontSize: 12,
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          color: 'var(--mui-palette-text-secondary)',
+          whiteSpace: 'nowrap',
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: { fontWeight: 600 },
+        sizeSmall: { height: 22, fontSize: 11 },
+      },
+    },
   },
   colorSchemes: {
     light: {
       palette: {
         mode: 'light',
         primary: { main: '#1D4ED8' },
-        background: { default: '#F8F9FF', paper: '#FFFFFF' },
+        background: { default: '#F6F7F9', paper: '#FFFFFF' },
         text: { primary: '#0B1C30', secondary: '#51667D' },
         divider: '#C9D3E5',
         custom: lightCustom,

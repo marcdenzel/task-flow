@@ -11,39 +11,34 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import {
-  formatDuration,
   formatTaskDateShort,
-  getCurrentStatusDuration,
-  TASK_STATUS_COLORS,
   TASK_REVIEW_LABEL,
   TASK_REVIEW_COLOR,
 } from '../../utils/taskTime.js';
-import { isToReview } from '../../utils/taskStats.js';
+import { isToReview, isDone, isCritical, isWarning } from '../../utils/taskStats.js';
 
 function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
-  const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
-  const durationMs = getCurrentStatusDuration(task);
+  const critical = !isDone(task.status) && isCritical(task.deadline);
+  const warning = !isDone(task.status) && isWarning(task.deadline);
+  const dueLabel = task.deadline
+    ? `Due ${formatTaskDateShort(task.deadline)}`
+    : 'No due date';
 
   return (
     <Paper
       variant="outlined"
       sx={{
         p: 1.5,
-        borderRadius: 2,
         bgcolor: 'background.paper',
         borderColor: 'divider',
         position: 'relative',
         height: preview ? '100%' : undefined,
         zIndex: 1,
         cursor: preview ? 'grabbing' : 'default',
-        willChange: 'transform',
-        transition:
-          'transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease',
+        transition: 'border-color 150ms ease, background-color 150ms ease',
         '&:hover': {
-          transform: 'translateY(-3px)',
-          boxShadow: 6,
-          borderColor: `${statusColor}.main`,
-          zIndex: 5,
+          borderColor: 'primary.main',
+          bgcolor: 'action.hover',
         },
       }}
     >
@@ -94,40 +89,18 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
         </Typography>
       )}
 
-      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+      <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap' }}>
         {task.category?.name && (
-          <Chip
-            size="small"
-            label={task.category.name}
-            variant="outlined"
-            sx={{ fontSize: 11 }}
-          />
+          <Chip size="small" label={task.category.name} variant="outlined" />
         )}
         <Chip
           size="small"
-          label={`Started ${formatTaskDateShort(task.startDate)}`}
-          color="default"
-          sx={{ fontSize: 11 }}
-        />
-        <Chip
-          size="small"
-          label={`Due ${formatTaskDateShort(task.deadline)}`}
-          color="default"
-          sx={{ fontSize: 11 }}
-        />
-        <Chip
-          size="small"
-          label={`In status ${formatDuration(durationMs)}`}
-          color={statusColor}
-          sx={{ fontSize: 11 }}
+          variant="outlined"
+          label={dueLabel}
+          color={critical ? 'error' : warning ? 'warning' : 'default'}
         />
         {isToReview(task) && (
-          <Chip
-            size="small"
-            label={TASK_REVIEW_LABEL}
-            color={TASK_REVIEW_COLOR}
-            sx={{ fontSize: 11 }}
-          />
+          <Chip size="small" label={TASK_REVIEW_LABEL} color={TASK_REVIEW_COLOR} />
         )}
       </Stack>
 
@@ -176,7 +149,7 @@ function TaskCard({ task, onOpenDetails }) {
       {...attributes}
       size="small"
       aria-label={`Move ${task.taskTitle}`}
-      sx={{ cursor: 'grab', touchAction: 'none', color: 'text.secondary' }}
+      sx={{ cursor: 'grab', touchAction: 'none', color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
     >
       <DragIndicatorIcon fontSize="small" />
     </IconButton>

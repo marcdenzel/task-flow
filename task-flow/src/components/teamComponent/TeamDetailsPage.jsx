@@ -6,7 +6,6 @@ import {
   Box,
   Button,
   Chip,
-  Link,
   Paper,
   Stack,
   Table,
@@ -17,6 +16,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import StatStrip from '../StatStrip.jsx';
 
 import { useTeams } from "../../context/TeamsContext.jsx";
 import { formatRole, roleColor } from "../../utils/formatRole.js";
@@ -97,10 +98,6 @@ export default function TeamDetailsPage() {
     <Box
       sx={{
         width: "100%",
-        maxWidth: 1000,
-        mx: "auto",
-        px: { xs: 1.5, sm: 2 },
-        py: { xs: 2, sm: 3 },
       }}
     >
       <Stack
@@ -113,95 +110,54 @@ export default function TeamDetailsPage() {
           flexWrap: "wrap",
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-            Teams
-          </Typography>
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{ fontWeight: 700 }}
-          >
-            {team.name}
-          </Typography>
-        </Box>
-        <Link
-          component="button"
-          variant="body2"
-          color="inherit"
-          onClick={() => navigate("/team")}
-          sx={{ px: 1, textDecoration: "none" }}
+        <Typography
+          variant="h5"
+          component="h2"
+          sx={{ fontWeight: 600 }}
         >
-          ← Back to teams
-        </Link>
+          {team.name}
+        </Typography>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<ArrowBackIcon fontSize="small" />}
+          onClick={() => navigate("/team")}
+        >
+          Back to teams
+        </Button>
       </Stack>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: "wrap" }}>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-            <Typography variant="caption" color="text.secondary">
-              Department
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {team.department || "Unassigned"}
-            </Typography>
-          </Box>
-        </Paper>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-            <Typography variant="caption" color="text.secondary">
-              Availability
-            </Typography>
-            <Chip
-              size="small"
-              label={isAvailable ? "Available" : "Unavailable"}
-              color={isAvailable ? "success" : "default"}
-              sx={{ fontSize: 11 }}
-            />
-          </Box>
-        </Paper>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-            <Typography variant="caption" color="text.secondary">
-              Team Leader
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {leader.username || "—"}
-            </Typography>
-          </Box>
-        </Paper>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, minWidth: 180 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-            <Typography variant="caption" color="text.secondary">
-              Members
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {memberCount}
-            </Typography>
-          </Box>
-        </Paper>
-      </Stack>
+      <StatStrip
+        sx={{ mb: 2 }}
+        items={[
+          { label: 'Department', value: team.department || 'Unassigned' },
+          {
+            label: 'Availability',
+            value: (
+              <Chip
+                size="small"
+                label={isAvailable ? 'Available' : 'Unavailable'}
+                color={isAvailable ? 'success' : 'default'}
+              />
+            ),
+          },
+          { label: 'Team Leader', value: leader.username || '—' },
+          { label: 'Members', value: memberCount },
+        ]}
+      />
 
       <Paper
         variant="outlined"
-        sx={{ borderRadius: 3, overflow: "hidden", my: 2 }}
+        sx={{ overflow: "hidden", my: 2 }}
       >
         <TableContainer sx={{ overflowX: "auto" }}>
           <Table size="small" sx={{ minWidth: 560 }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                  Member
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                  Role
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                  Department
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                  Status
-                </TableCell>
+                <TableCell>Member</TableCell>
+                <TableCell>Role</TableCell>
+                <TableCell>Department</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

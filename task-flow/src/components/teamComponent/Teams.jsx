@@ -31,6 +31,7 @@ import { computeTaskStats } from '../../utils/taskStats.js';
 import { canViewAllTeams } from '../../utils/privileges.js';
 import CreateTeam from './CreateTeam.jsx';
 import ManageMembers from './ManageMembers.jsx';
+import StatStrip from '../StatStrip.jsx';
 
 
 function Teams() {
@@ -155,9 +156,12 @@ function Teams() {
     });
   }, [teams, sortBy]);
 
+  const maxPage = Math.max(0, Math.ceil(sortedTeams.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, maxPage);
+
   const visibleTeams = sortedTeams.slice(
-    page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+    currentPage * rowsPerPage,
+    currentPage * rowsPerPage + rowsPerPage,
   );
 
   const supervisorCount = users.filter((u) => u.role === 'supervisor').length;
@@ -189,37 +193,34 @@ function Teams() {
   }
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto' }}>
+    <Box sx={{ width: '100%' }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         sx={{
-          alignItems: 'center',
+          alignItems: { xs: 'stretch', sm: 'center' },
           justifyContent: 'space-between',
           mb: 2,
           gap: 1.5,
         }}
       >
-        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-          Teams
-        </Typography>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <TextField
-            select
-            size="small"
-            label="Sort by"
-            value={sortBy}
-            onChange={(event) => {
-              setSortBy(event.target.value);
-              setPage(0);
-            }}
-            sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="department">Department (A–Z)</MenuItem>
-            <MenuItem value="team">Team name (A–Z)</MenuItem>
-            <MenuItem value="leader">Team leader (A–Z)</MenuItem>
-            <MenuItem value="members">Most members</MenuItem>
-            <MenuItem value="availability">Availability</MenuItem>
-          </TextField>
+        <TextField
+          select
+          size="small"
+          label="Sort by"
+          value={sortBy}
+          onChange={(event) => {
+            setSortBy(event.target.value);
+            setPage(0);
+          }}
+          sx={{ minWidth: 180 }}
+        >
+          <MenuItem value="department">Department (A–Z)</MenuItem>
+          <MenuItem value="team">Team name (A–Z)</MenuItem>
+          <MenuItem value="leader">Team leader (A–Z)</MenuItem>
+          <MenuItem value="members">Most members</MenuItem>
+          <MenuItem value="availability">Availability</MenuItem>
+        </TextField>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
           <Button variant="outlined" onClick={handleRefresh}>
             Refresh
           </Button>
@@ -241,104 +242,30 @@ function Teams() {
         <Alert severity="error" sx={{ mb: 2 }}>{statsError}</Alert>
       )}
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-          gap: 2,
-          mb: 3,
-        }}
-      >
-        <Paper
-          variant="outlined"
-          sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-        >
-          <Typography variant="caption" color="text.secondary">
-            Total teams
-          </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            {teams.length}
-          </Typography>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-        >
-          <Typography variant="caption" color="text.secondary">
-            Departments
-          </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            {departmentCount}
-          </Typography>
-        </Paper>
-
-        {isAdmin && !usersLoading && !tasksLoading && (
-          <>
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Supervisors
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {supervisorCount}
-            </Typography>
-          </Paper>
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Team Leaders
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {teamLeaderCount}
-            </Typography>
-          </Paper>
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Engineers
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {engineerCount}
-            </Typography>
-          </Paper>
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Task completion
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {completionRate}%
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {taskStats.finished} of {taskStats.total} done
-            </Typography>
-          </Paper>
-          <Paper
-            variant="outlined"
-            sx={{ p: 2, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 0.5 }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              On-time completion
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              {onTimeRate}%
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {onTimeDone} of {doneTasks.length} done on time
-            </Typography>
-          </Paper>
-          </>
-        )}
-      </Box>
+      <StatStrip
+        sx={{ mb: 3 }}
+        items={[
+          { label: 'Total teams', value: teams.length },
+          { label: 'Departments', value: departmentCount },
+          ...(isAdmin && !usersLoading && !tasksLoading
+            ? [
+                { label: 'Supervisors', value: supervisorCount },
+                { label: 'Team Leaders', value: teamLeaderCount },
+                { label: 'Engineers', value: engineerCount },
+                {
+                  label: 'Task completion',
+                  value: `${completionRate}%`,
+                  hint: `${taskStats.finished} of ${taskStats.total} done`,
+                },
+                {
+                  label: 'On-time completion',
+                  value: `${onTimeRate}%`,
+                  hint: `${onTimeDone} of ${doneTasks.length} done on time`,
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {teams.length === 0 ? (
         <Paper
@@ -346,7 +273,6 @@ function Teams() {
           sx={{
             p: 4,
             textAlign: 'center',
-            borderRadius: 3,
             my: 2,
           }}
         >
@@ -368,29 +294,17 @@ function Teams() {
           )}
         </Paper>
       ) : (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+        <Paper variant="outlined" sx={{ overflow: 'hidden', my: 2 }}>
           <TableContainer sx={{ overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Department
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Teams
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Team Leader
-                  </TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Members
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Availability
-                  </TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Actions
-                  </TableCell>
+                  <TableCell>Department</TableCell>
+                  <TableCell>Teams</TableCell>
+                  <TableCell>Team Leader</TableCell>
+                  <TableCell align="center">Members</TableCell>
+                  <TableCell>Availability</TableCell>
+                  <TableCell align="center">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -458,10 +372,10 @@ function Teams() {
           <TablePagination
             component="div"
             count={sortedTeams.length}
-            page={page}
+            page={currentPage}
             rowsPerPage={rowsPerPage}
             rowsPerPageOptions={[5, 10, 25]}
-            onPageChange={(_, next) => setPage(next)}
+            onPageChange={(_, next) => setPage(Math.min(next, maxPage))}
             onRowsPerPageChange={(event) => {
               setRowsPerPage(parseInt(event.target.value, 10));
               setPage(0);

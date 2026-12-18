@@ -15,7 +15,6 @@ import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -45,6 +44,7 @@ import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 import { filterTasksByQuery } from '../utils/taskSearch.js';
 import { categoryApi } from '../services/api.js';
 import ManageCategories from './taskComponent/ManageCategories.jsx';
+import StatStrip from './StatStrip.jsx';
 
 function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
@@ -55,14 +55,13 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
       variant="outlined"
       sx={{
         p: 1.5,
-        borderRadius: 3,
         minHeight: 360,
         bgcolor: isOver ? 'action.hover' : 'background.paper',
         borderColor: isOver ? 'primary.main' : 'divider',
         display: 'flex',
         flexDirection: 'column',
         gap: 1,
-        transition: 'all 0.2s ease',
+        transition: 'border-color 150ms ease, background-color 150ms ease',
       }}
     >
       <Box
@@ -87,7 +86,21 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
             {TASK_STATUS_LABELS[status] || status}
           </Typography>
         </Box>
-        <Chip size="small" label={tasks.length} color="default" sx={{ fontSize: 11 }} />
+        <Box
+          component="span"
+          sx={{
+            px: 0.75,
+            py: 0.25,
+            borderRadius: 0.75,
+            bgcolor: 'action.hover',
+            color: 'text.secondary',
+            fontSize: 11,
+            fontWeight: 600,
+            lineHeight: 1.4,
+          }}
+        >
+          {tasks.length}
+        </Box>
       </Box>
 
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'visible' }}>
@@ -95,7 +108,7 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ textAlign: 'center', my: 1 }}
+            sx={{ textAlign: 'center', color: 'text.secondary', py: 3 }}
           >
             {emptyLabel || 'No tasks'}
           </Typography>
@@ -114,6 +127,7 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
         {onAddTask ? (
           <Button
             fullWidth
+            size="small"
             variant="outlined"
             startIcon={<AddIcon />}
             onClick={() => onAddTask(status)}
@@ -318,79 +332,82 @@ export default function Board() {
         </Alert>
       )}
 
-      {/* Header: department + category dropdown filters */}
-      <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ mb: 2, gap: 1.5, flexWrap: 'wrap', alignItems: { xs: 'center', sm: 'flex-start' } }}>
-        {canManageAll && departments.length > 0 && (
-          <TextField
-            select
-            size="small"
-            label="Department"
-            value={selectedDepartment || 'all'}
-            onChange={(event) => setSelectedDepartment(event.target.value === 'all' ? null : event.target.value)}
-            selectProps={{ MenuProps: { variant: 'outlined' } }}
-            sx={{ minWidth: 200, flexShrink: 0 }}
-          >
-            <MenuItem value="all">All departments</MenuItem>
-            {departments.map((dept) => (
-              <MenuItem key={dept} value={dept}>
-                {dept}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-        {categories.length > 0 && (
-          <TextField
-            select
-            size="small"
-            label="Category"
-            value={activeCategoryId || 'all'}
-            onChange={(event) => setSelectedCategoryId(event.target.value === 'all' ? null : event.target.value)}
-            selectProps={{ MenuProps: { variant: 'outlined' } }}
-            sx={{ minWidth: 200, flexShrink: 0 }}
-          >
-            <MenuItem value="all">All categories</MenuItem>
-            {categories.map((category) => (
-              <MenuItem key={category._id || category.id} value={category._id || category.id}>
-                {category.name}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1.5}
+        sx={{
+          mb: 2,
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}
+      >
+        <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+          {canManageAll && departments.length > 0 && (
+            <TextField
+              select
+              size="small"
+              label="Department"
+              value={selectedDepartment || 'all'}
+              onChange={(event) => setSelectedDepartment(event.target.value === 'all' ? null : event.target.value)}
+              selectProps={{ MenuProps: { variant: 'outlined' } }}
+              sx={{ minWidth: 200 }}
+            >
+              <MenuItem value="all">All departments</MenuItem>
+              {departments.map((dept) => (
+                <MenuItem key={dept} value={dept}>
+                  {dept}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+          {categories.length > 0 && (
+            <TextField
+              select
+              size="small"
+              label="Category"
+              value={activeCategoryId || 'all'}
+              onChange={(event) => setSelectedCategoryId(event.target.value === 'all' ? null : event.target.value)}
+              selectProps={{ MenuProps: { variant: 'outlined' } }}
+              sx={{ minWidth: 200 }}
+            >
+              <MenuItem value="all">All categories</MenuItem>
+              {categories.map((category) => (
+                <MenuItem key={category._id || category.id} value={category._id || category.id}>
+                  {category.name}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+        </Stack>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <Button variant="outlined" onClick={refresh}>
+            Refresh
+          </Button>
+          {canManageAll && (
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => openCreate('to-do')}>
+              New Task
+            </Button>
+          )}
+          {canManageCategories && (
+            <Button variant="outlined" onClick={() => setCategoriesOpen(true)}>
+              Categories
+            </Button>
+          )}
+        </Stack>
       </Stack>
 
-      {/* Stats cards */}
-      <Stack direction="row" spacing={2} sx={{ mb: 2, flexWrap: 'wrap' }}>
-        <StatCard label="Total" value={stats.total} color="primary" />
-        <StatCard label="Finished" value={stats.finished} color="success" />
-        <StatCard label="To review" value={stats.toReview} color="info" />
-        <StatCard label="Remaining" value={stats.remaining} color="warning" />
-        <StatCard label="Critical (1 day)" value={stats.critical} color="error" />
-        <StatCard label="Warning (3 days)" value={stats.warning} color="warning" />
-      </Stack>
-
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
-        <Button variant="outlined" onClick={refresh}>
-          Refresh
-        </Button>
-        {canManageAll && (
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => openCreate('to-do')}
-          >
-            New Task
-          </Button>
-        )}
-        {canManageCategories && (
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => setCategoriesOpen(true)}
-          >
-            New Category
-          </Button>
-        )}
-      </Stack>
+      <StatStrip
+        sx={{ mb: 2 }}
+        items={[
+          { label: 'Total', value: stats.total },
+          { label: 'Finished', value: stats.finished },
+          { label: 'To review', value: stats.toReview },
+          { label: 'Remaining', value: stats.remaining },
+          { label: 'Critical (1 day)', value: stats.critical, tone: stats.critical > 0 ? 'error' : undefined },
+          { label: 'Warning (3 days)', value: stats.warning, tone: stats.warning > 0 ? 'warning' : undefined },
+        ]}
+      />
 
       <DndContext
         sensors={sensors}
@@ -478,8 +495,8 @@ function BoardDragOverlay() {
   return (
     <DragOverlay
       dropAnimation={{
-        duration: 180,
-        easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+        duration: 150,
+        easing: 'ease',
       }}
     >
       {task ? (
@@ -499,28 +516,5 @@ function BoardDragOverlay() {
         </Box>
       ) : null}
     </DragOverlay>
-  );
-}
-
-function StatCard({ label, value, color }) {
-  return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2,
-        borderRadius: 3,
-        minWidth: 140,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 0.5,
-      }}
-    >
-      <Typography variant="body2" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="h5" sx={{ fontWeight: 700, color: `${color}.main` }}>
-        {value}
-      </Typography>
-    </Paper>
   );
 }

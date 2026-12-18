@@ -72,7 +72,6 @@ function RateLimitedInterface({
         transition: { timeout: 220 },
         paper: {
           sx: {
-            borderRadius: 2,
             overflow: 'hidden',
             border: (theme) => `1px solid ${theme.alpha(theme.vars.palette.warning.main, 0.24)}`,
           },
@@ -83,12 +82,7 @@ function RateLimitedInterface({
       maxWidth="xs"
       fullWidth
     >
-      <Box
-        sx={{
-          height: 4,
-          background: (theme) => `linear-gradient(90deg, ${theme.vars.palette.warning.main}, ${theme.vars.palette.error.main})`,
-        }}
-      />
+      <Box sx={{ height: 4, bgcolor: 'warning.main' }} />
       <DialogTitle id="rate-limited-title" sx={{ pb: 0.5 }}>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
           <Box

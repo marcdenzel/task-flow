@@ -46,7 +46,6 @@ function SidePanelSkeleton() {
               <Skeleton variant="text" width="70%" height={16} animation="wave" />
               <Skeleton variant="text" width="40%" height={12} animation="wave" />
             </Stack>
-            <Skeleton variant="circular" width={8} height={8} animation="wave" />
           </Stack>
         ))}
       </Stack>

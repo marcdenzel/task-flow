@@ -4,13 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 
-// Self-hosted Roboto (matches the reference UI typography). Latin subset only.
-import '@fontsource/roboto/latin-400.css'
-import '@fontsource/roboto/latin-500.css'
-import '@fontsource/roboto/latin-600.css'
-import '@fontsource/roboto/latin-700.css'
-
-// Auth pages use Plus Jakarta Sans (scoped to the auth subtree in AuthLayout).
+// App + auth use Plus Jakarta Sans (Latin subset).
 import '@fontsource/plus-jakarta-sans/400.css'
 import '@fontsource/plus-jakarta-sans/500.css'
 import '@fontsource/plus-jakarta-sans/600.css'

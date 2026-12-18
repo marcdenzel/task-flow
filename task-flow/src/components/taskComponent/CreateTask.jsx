@@ -103,18 +103,14 @@ function CreateTask({ open = false, onClose, onCreated }) {
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <Box component="form" onSubmit={handleCreateTask} noValidate sx={{ p: 3 }}>
-        {submitError && (
-          <Alert severity="error" role="alert" sx={{ mb: 2 }}>
-            {submitError}
-          </Alert>
-        )}
-
-        <DialogTitle sx={{ fontWeight: 700, mb: 1 }}>
-          Create task
-        </DialogTitle>
-
-        <DialogContent dividers sx={{ pt: 0 }}>
+      <Box component="form" onSubmit={handleCreateTask} noValidate>
+        <DialogTitle>Create task</DialogTitle>
+        <DialogContent dividers>
+          {submitError && (
+            <Alert severity="error" role="alert" sx={{ mb: 2 }}>
+              {submitError}
+            </Alert>
+          )}
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             The start date is recorded automatically when the task is created.
             This task will start in <strong>To Do</strong>.
@@ -181,7 +177,7 @@ function CreateTask({ open = false, onClose, onCreated }) {
           </LocalizationProvider>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions sx={{ px: 2, py: 1.5 }}>
           <Button
             type="button"
             variant="outlined"

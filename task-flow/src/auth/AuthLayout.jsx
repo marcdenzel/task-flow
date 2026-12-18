@@ -17,7 +17,7 @@ function BrandMark({ size = 34 }) {
       sx={(theme) => ({
         width: size,
         height: size,
-        borderRadius: 2,
+        borderRadius: 1.5,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -26,7 +26,6 @@ function BrandMark({ size = 34 }) {
         fontSize: Math.round(size * 0.38),
         color: '#FFFFFF',
         bgcolor: theme.vars.palette.primary.main,
-        boxShadow: `0 2px 6px ${theme.alpha(theme.vars.palette.primary.main, 0.35)}`,
       })}
     >
       TF
@@ -110,11 +109,10 @@ function AuthLayout({ children }) {
             width: '100%',
             maxWidth: 420,
             p: { xs: 2, sm: 4 },
-            borderRadius: 3,
+            borderRadius: 1.5,
             bgcolor: 'background.paper',
             border: `1px solid`,
             borderColor: 'divider',
-            boxShadow: (theme) => `0 4px 20px ${theme.alpha(theme.vars.palette.text.primary, 0.06)}`,
           }}
         >
           {isMobile && (

@@ -122,9 +122,12 @@ export default function Privileges() {
     });
   }, [users, sortBy]);
 
+  const maxPage = Math.max(0, Math.ceil(sortedUsers.length / rowsPerPage) - 1);
+  const currentPage = Math.min(page, maxPage);
+
   const visibleUsers = sortedUsers.slice(
-    page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+    currentPage * rowsPerPage,
+    currentPage * rowsPerPage + rowsPerPage,
   );
 
   const handleSave = async (user) => {
@@ -169,35 +172,30 @@ export default function Privileges() {
   }
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto' }}>
+    <Box sx={{ width: '100%' }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         sx={{
-          alignItems: 'center',
+          alignItems: { xs: 'stretch', sm: 'center' },
           justifyContent: 'space-between',
           mb: 2,
           gap: 1.5,
         }}
       >
-        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-          Privileges
-        </Typography>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <TextField
-            select
-            size="small"
-            label="Sort by"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-            sx={{ minWidth: 160 }}
-          >
-            <MenuItem value="role">Role</MenuItem>
-            <MenuItem value="name">Username (A–Z)</MenuItem>
-          </TextField>
-          <Button variant="outlined" onClick={loadUsers}>
-            Refresh
-          </Button>
-        </Stack>
+        <TextField
+          select
+          size="small"
+          label="Sort by"
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+          sx={{ minWidth: 180 }}
+        >
+          <MenuItem value="role">Role</MenuItem>
+          <MenuItem value="name">Username (A–Z)</MenuItem>
+        </TextField>
+        <Button variant="outlined" onClick={loadUsers} sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' } }}>
+          Refresh
+        </Button>
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -208,7 +206,6 @@ export default function Privileges() {
           sx={{
             p: 4,
             textAlign: 'center',
-            borderRadius: 3,
             my: 2,
           }}
         >
@@ -218,26 +215,16 @@ export default function Privileges() {
           </Typography>
         </Paper>
       ) : (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', my: 2 }}>
+        <Paper variant="outlined" sx={{ overflow: 'hidden', my: 2 }}>
           <TableContainer sx={{ overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Username
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Department
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Role
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Status
-                  </TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    Privileges
-                  </TableCell>
+                  <TableCell>Username</TableCell>
+                  <TableCell>Department</TableCell>
+                  <TableCell>Role</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell align="center">Privileges</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -288,10 +275,10 @@ export default function Privileges() {
           <TablePagination
             component="div"
             count={sortedUsers.length}
-            page={page}
+            page={currentPage}
             rowsPerPage={rowsPerPage}
             rowsPerPageOptions={[5, 10, 25]}
-            onPageChange={(_, next) => setPage(next)}
+            onPageChange={(_, next) => setPage(Math.min(next, maxPage))}
             onRowsPerPageChange={(event) => {
               setRowsPerPage(parseInt(event.target.value, 10));
               setPage(0);
@@ -302,7 +289,7 @@ export default function Privileges() {
 
       {openUser && (
         <Dialog open onClose={() => setOpenUser(null)} maxWidth="md" fullWidth>
-          <DialogTitle sx={{ fontWeight: 700 }}>
+          <DialogTitle>
             Manage privileges — {openUser.username}
           </DialogTitle>
           <DialogContent dividers sx={{ pt: 0 }}>
@@ -314,15 +301,9 @@ export default function Privileges() {
               <Table size="small" sx={{ minWidth: 560 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Privilege
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Description
-                    </TableCell>
-                    <TableCell align="center" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Decision
-                    </TableCell>
+                    <TableCell>Privilege</TableCell>
+                    <TableCell>Description</TableCell>
+                    <TableCell align="center">Decision</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
