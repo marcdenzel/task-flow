@@ -21,14 +21,18 @@ import {
   formatDuration,
   formatTaskDate,
   getCurrentStatusDuration,
-  TASK_STATUS_COLORS,
-  TASK_STATUS_LABELS,
   TASK_REVIEW_LABEL,
   TASK_REVIEW_COLOR,
 } from '../../utils/taskTime.js';
 import { isToReview } from '../../utils/taskStats.js';
+import { useColumns } from '../../context/ColumnsContext.jsx';
 
 function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true }) {
+  const {
+    labels: statusLabels,
+    colors: statusColors,
+    doneKey,
+  } = useColumns();
   const [categories, setCategories] = useState([]);
   const [categorySaving, setCategorySaving] = useState(false);
   const [categoryError, setCategoryError] = useState('');
@@ -72,7 +76,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
       );
     }
   };
-  const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
+  const statusColor = statusColors[task.status] || 'default';
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -94,10 +98,10 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', mb: 2 }}>
           <Chip
             size="small"
-            label={TASK_STATUS_LABELS[task.status] || task.status}
+            label={statusLabels[task.status] || task.status}
             color={statusColor}
           />
-          {isToReview(task) && (
+          {isToReview(task, doneKey) && (
             <Chip
               size="small"
               label={TASK_REVIEW_LABEL}
@@ -175,7 +179,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
               const previous = checkpoints[index - 1];
               const isFirst = index === 0;
               const statusLabel =
-                TASK_STATUS_LABELS[checkpoint.status] ||
+                statusLabels[checkpoint.status] ||
                 checkpoint.status;
 
               return (
@@ -188,8 +192,8 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      bgcolor: TASK_STATUS_COLORS[checkpoint.status]
-                        ? `${TASK_STATUS_COLORS[checkpoint.status]}.main`
+                      bgcolor: statusColors[checkpoint.status]
+                        ? `${statusColors[checkpoint.status]}.main`
                         : 'text.secondary',
                       mr: 1,
                       flexShrink: 0,
@@ -210,7 +214,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
                           : `${formatTaskDate(checkpoint.changedAt)} · spent ${formatDuration(
                               checkpoint.durationMs,
                             )} in ${
-                              TASK_STATUS_LABELS[previous?.status] ||
+                              statusLabels[previous?.status] ||
                               previous?.status ||
                               'previous status'
                             }`}
@@ -239,7 +243,7 @@ function TaskDetailsDialog({ open, task, onClose, onUpdated, showCategory = true
                 textTransform: 'capitalize',
               }}
             >
-              {TASK_STATUS_LABELS[lastCheckpoint?.status] || task.status}
+              {statusLabels[lastCheckpoint?.status] || task.status}
             </Typography>{' '}
             for {formatDuration(getCurrentStatusDuration(task))}.
           </Typography>

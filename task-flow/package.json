@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test:api": "node scripts/api-smoke.mjs",
     "preview": "vite preview",
     "server": "node backend/server.js",
     "server:dev": "node --watch backend/server.js",

@@ -29,21 +29,31 @@ import {
   formatDuration,
   formatTaskDate,
   getCurrentStatusDuration,
-  TASK_STATUS_COLORS,
-  TASK_STATUS_LABELS,
   TASK_REVIEW_LABEL,
   TASK_REVIEW_COLOR,
 } from '../utils/taskTime.js';
 import { canMarkTaskFinished, canReviewTasks } from '../utils/privileges.js';
-import { computeTaskStats, isToReview } from '../utils/taskStats.js';
+import {
+  computeTaskStats,
+  isDone,
+  isToReview,
+} from '../utils/taskStats.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
 import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 import { filterTasksByQuery } from '../utils/taskSearch.js';
 import StatStrip from './StatStrip.jsx';
+import { useColumns } from '../context/ColumnsContext.jsx';
 
 function MyTask() {
   const { user } = useAuth();
+  const {
+    labels: statusLabels,
+    colors: statusColors,
+    firstKey,
+    beforeDoneLabel,
+    doneKey,
+  } = useColumns();
   const canFinish = canMarkTaskFinished(user);
   const canReview = canReviewTasks(user);
   const { tasks, loading, error, refresh } = useTasks({ mine: !canReview });
@@ -54,7 +64,10 @@ function MyTask() {
     [tasks, taskQuery],
   );
 
-  const stats = useMemo(() => computeTaskStats(filteredTasks), [filteredTasks]);
+  const stats = useMemo(
+    () => computeTaskStats(filteredTasks, doneKey),
+    [filteredTasks, doneKey],
+  );
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -77,17 +90,17 @@ function MyTask() {
     const id = task._id || task.id;
     setActionError('');
 
-    if (task.status === 'to-do') {
+    if (isDone(task.status, firstKey)) {
       setBlockNotice({
-        title: 'Move to In Progress first',
-        message: 'A task must be moved to In Progress before it can be marked as Done.',
+        title: `Move to ${beforeDoneLabel} first`,
+        message: `A task must be moved to ${beforeDoneLabel} before it can be marked as Done.`,
       });
       return;
     }
 
     setFinishingId(id);
     try {
-      await taskApi.updateTask(id, { status: 'done' });
+      await taskApi.updateTask(id, { status: doneKey });
       await refresh();
     } catch (err) {
       setActionError(
@@ -203,8 +216,8 @@ function MyTask() {
               </TableHead>
               <TableBody>
                 {visibleTasks.map((task) => {
-                  const statusColor = TASK_STATUS_COLORS[task.status] || 'default';
-                  const isReviewedDone = task.status === 'done' && task.reviewed;
+                  const statusColor = statusColors[task.status] || 'default';
+                  const isReviewedDone = isDone(task.status, doneKey) && task.reviewed;
                   return (
                     <TableRow key={task._id || task.id} hover>
                       <TableCell sx={{ fontWeight: 600, minWidth: 0 }}>
@@ -226,7 +239,7 @@ function MyTask() {
                         </TableCell>
                       )}
                       <TableCell sx={{ minWidth: 0 }}>
-                        {isToReview(task) ? (
+                        {isToReview(task, doneKey) ? (
                           <Chip
                             size="small"
                             label={TASK_REVIEW_LABEL}
@@ -235,7 +248,7 @@ function MyTask() {
                         ) : (
                           <Chip
                             size="small"
-                            label={TASK_STATUS_LABELS[task.status] || task.status}
+                            label={statusLabels[task.status] || task.status}
                             color={statusColor}
                           />
                         )}
@@ -262,7 +275,7 @@ function MyTask() {
                       {canFinish || canReview ? (
                         <TableCell align="center">
                           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
-                            {task.status === 'done' && canReview && !task.reviewed && (
+                            {isDone(task.status, doneKey) && canReview && !task.reviewed && (
                               <>
                                 <Button
                                   size="small"
@@ -289,7 +302,7 @@ function MyTask() {
                             {isReviewedDone && (
                               <Chip size="small" label="Reviewed" color="success" />
                             )}
-                            {task.status !== 'done' && canFinish && (
+                            {!isDone(task.status, doneKey) && canFinish && (
                               <Button
                                 size="small"
                                 variant="contained"
@@ -300,7 +313,7 @@ function MyTask() {
                                 {finishingId === (task._id || task.id) ? '…' : 'Mark done'}
                               </Button>
                             )}
-                            {task.status !== 'done' && !canFinish && <span>—</span>}
+                            {!isDone(task.status, doneKey) && !canFinish && <span>—</span>}
                           </Box>
                         </TableCell>
                       ) : null}

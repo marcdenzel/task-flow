@@ -25,9 +25,10 @@ import { Link as ReactRouterLink } from 'react-router';
 
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useTeams } from '../../context/TeamsContext.jsx';
+import { useColumns } from '../../context/ColumnsContext.jsx';
 import { usersApi } from '../../services/api.js';
 import { taskApi } from '../../services/api.js';
-import { computeTaskStats } from '../../utils/taskStats.js';
+import { computeTaskStats, isDone } from '../../utils/taskStats.js';
 import { canViewAllTeams } from '../../utils/privileges.js';
 import CreateTeam from './CreateTeam.jsx';
 import ManageMembers from './ManageMembers.jsx';
@@ -36,6 +37,7 @@ import StatStrip from '../StatStrip.jsx';
 
 function Teams() {
   const { user: currentUser } = useAuth();
+  const { doneKey } = useColumns();
   const { teams, loading: teamsLoading, error: teamsError, refreshTeams } = useTeams();
   const isAdmin = currentUser?.role === 'admin';
   const canManageMembers =
@@ -168,15 +170,17 @@ function Teams() {
   const teamLeaderCount = users.filter((u) => u.role === 'team_leader').length;
   const engineerCount = users.filter((u) => u.role === 'engineer').length;
 
-  const taskStats = computeTaskStats(tasks);
+  const taskStats = computeTaskStats(tasks, doneKey);
   const completionRate = taskStats.total
     ? Math.round((taskStats.finished / taskStats.total) * 100)
     : 0;
 
-  const doneTasks = tasks.filter((t) => t.status === 'done' && t.reviewed);
+  const doneTasks = tasks.filter((t) => isDone(t.status, doneKey) && t.reviewed);
   const onTimeDone = doneTasks.filter((t) => {
     const checkpoints = t.checkpoints || [];
-    const doneCheckpoint = [...checkpoints].reverse().find((c) => c.status === 'done');
+    const doneCheckpoint = [...checkpoints]
+      .reverse()
+      .find((c) => isDone(c.status, doneKey));
     if (!doneCheckpoint) return false;
     return new Date(doneCheckpoint.changedAt) <= new Date(t.deadline);
   }).length;
