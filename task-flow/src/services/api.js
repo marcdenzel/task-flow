@@ -106,6 +106,13 @@ export const categoryApi = {
   remove: (id) => api.delete(`/category/deleteCategory/${id}`),
 };
 
+export const columnApi = {
+  getAll: () => api.get("/column/getAllColumns"),
+  create: (label) => api.post("/column/createColumn", { label }),
+  update: (id, label) => api.patch(`/column/updateColumn/${id}`, { label }),
+  remove: (id) => api.delete(`/column/deleteColumn/${id}`),
+};
+
 export const userApiExtensions = {
   getTeamLeaders: () => api.get("/users/getTeamLeaders"),
   updateUserPrivileges: (id, privileges) =>

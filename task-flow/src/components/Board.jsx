@@ -28,12 +28,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { useTasks } from '../hooks/useTasks.js';
-import { taskApi } from '../services/api.js';
+import { taskApi, categoryApi } from '../services/api.js';
 import {
-  TASK_STATUSES,
-  TASK_STATUS_COLORS,
-  TASK_STATUS_LABELS,
-} from '../utils/taskTime.js';
+  useColumns,
+} from '../context/ColumnsContext.jsx';
 import { computeTaskStats } from '../utils/taskStats.js';
 import { canViewAllBoards, canMarkTaskFinished } from '../utils/privileges.js';
 import CreateTask from './taskComponent/CreateTask.jsx';
@@ -42,11 +40,19 @@ import TaskDetailsDialog from './taskComponent/TaskDetailsDialog.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useTaskSearch } from '../context/TaskSearchContext.jsx';
 import { filterTasksByQuery } from '../utils/taskSearch.js';
-import { categoryApi } from '../services/api.js';
 import ManageCategories from './taskComponent/ManageCategories.jsx';
+import ManageColumns from './taskComponent/ManageColumns.jsx';
 import StatStrip from './StatStrip.jsx';
 
-function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
+function BoardColumn({
+  status,
+  label,
+  color,
+  tasks,
+  onAddTask,
+  onOpenDetails,
+  emptyLabel,
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
@@ -78,12 +84,12 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              bgcolor: `${TASK_STATUS_COLORS[status] || 'default'}.main`,
+              bgcolor: `${color || 'default'}.main`,
               flexShrink: 0,
             }}
           />
           <Typography variant="subtitle2" fontWeight={700}>
-            {TASK_STATUS_LABELS[status] || status}
+            {label}
           </Typography>
         </Box>
         <Box
@@ -155,6 +161,15 @@ function BoardColumn({ status, tasks, onAddTask, onOpenDetails, emptyLabel }) {
 export default function Board() {
   const { tasks, setTasks, loading, error, refresh } = useTasks();
   const { user } = useAuth();
+  const {
+    columns: boardColumns,
+    colors: statusColors,
+    firstKey,
+    doneKey,
+    doneLabel,
+    beforeDoneLabel,
+    canManage: canManageColumns,
+  } = useColumns();
   const { query: taskQuery } = useTaskSearch();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -165,6 +180,7 @@ export default function Board() {
   const [categories, setCategories] = useState([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -235,20 +251,21 @@ export default function Board() {
 
   const isSearching = Boolean(taskQuery.trim());
 
-  const stats = useMemo(() => computeTaskStats(filteredTasks), [filteredTasks]);
+  const stats = useMemo(
+    () => computeTaskStats(filteredTasks, doneKey),
+    [filteredTasks, doneKey],
+  );
 
-  const columns = useMemo(() => {
-    const grouped = {
-      'to-do': [],
-      'in-progress': [],
-      done: [],
-    };
+  const groupedByStatus = useMemo(() => {
+    const grouped = Object.fromEntries(
+      boardColumns.map((c) => [c.key, []]),
+    );
     filteredTasks.forEach((task) => {
-      const status = grouped[task.status] ? task.status : 'to-do';
-      grouped[status].push(task);
+      const key = grouped[task.status] ? task.status : firstKey;
+      if (grouped[key]) grouped[key].push(task);
     });
     return grouped;
-  }, [filteredTasks]);
+  }, [filteredTasks, boardColumns, firstKey]);
 
   const handleDragEnd = async ({ active, over }) => {
     if (!over) return;
@@ -256,14 +273,14 @@ export default function Board() {
     const task = active.data.current?.task;
     const nextStatus = over.id;
 
-    if (!task || !TASK_STATUSES.includes(nextStatus)) return;
+    if (!task || !boardColumns.some((c) => c.key === nextStatus)) return;
     if (task.status === nextStatus) return;
 
     // Pre-check so we don't optimistically move a card the user can't finish.
-    if (nextStatus === 'done' && task.status === 'to-do') {
+    if (nextStatus === doneKey && task.status === firstKey) {
       setMoveNotice({
-        title: 'Move to In Progress first',
-        message: 'A task must be moved to In Progress before it can be marked as Done.',
+        title: `Move to ${beforeDoneLabel} first`,
+        message: `A task must be moved to ${beforeDoneLabel} before it can be marked as ${doneLabel}.`,
       });
       return;
     }
@@ -394,6 +411,11 @@ export default function Board() {
               Categories
             </Button>
           )}
+          {canManageColumns && (
+            <Button variant="outlined" onClick={() => setColumnsOpen(true)}>
+              Columns
+            </Button>
+          )}
         </Stack>
       </Stack>
 
@@ -418,21 +440,41 @@ export default function Board() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+            gridTemplateColumns: {
+              xs: '1fr',
+              md: `repeat(${Math.max(boardColumns.length, 1)}, minmax(250px, 1fr))`,
+            },
+            minWidth: {
+              md: `${Math.max(boardColumns.length, 1) * 250}px`,
+            },
             gap: 2,
             alignItems: 'start',
+            overflowX: { md: 'auto' },
+            pb: 1,
           }}
         >
-          {TASK_STATUSES.map((status) => (
-            <BoardColumn
-              key={status}
-              status={status}
-              tasks={columns[status]}
-              onAddTask={status === 'to-do' && canManageAll ? openCreate : undefined}
-              onOpenDetails={setDetailsTask}
-              emptyLabel={isSearching ? 'No matching tasks' : undefined}
-            />
-          ))}
+          {boardColumns.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
+              No board columns configured.
+            </Typography>
+          ) : (
+            boardColumns.map((column) => (
+              <BoardColumn
+                key={column.key}
+                status={column.key}
+                label={column.label}
+                color={statusColors[column.key] || 'default'}
+                tasks={groupedByStatus[column.key] || []}
+                onAddTask={
+                  column.key === firstKey && canManageAll
+                    ? openCreate
+                    : undefined
+                }
+                onOpenDetails={setDetailsTask}
+                emptyLabel={isSearching ? 'No matching tasks' : undefined}
+              />
+            ))
+          )}
         </Box>
 
         <BoardDragOverlay />
@@ -469,6 +511,11 @@ export default function Board() {
           await loadCategories();
           await refresh();
         }}
+      />
+
+      <ManageColumns
+        open={columnsOpen}
+        onClose={() => setColumnsOpen(false)}
       />
 
       {moveNotice && (

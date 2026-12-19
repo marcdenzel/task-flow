@@ -6,8 +6,9 @@ const statusCheckpointSchema = new Schema(
   {
     status: {
       type: String,
-      enum: TASK_STATUSES,
       required: true,
+      lowercase: true,
+      trim: true,
     },
     changedAt: {
       type: Date,
@@ -50,7 +51,7 @@ const taskSchema = new Schema(
     },
     status: {
       type: String,
-      enum: TASK_STATUSES,
+      required: true,
       index: true,
       default: "to-do",
       trim: true,

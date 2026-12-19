@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
-import { task, TASK_STATUSES } from "../model/task.model.js";
+import { task } from "../model/task.model.js";
 import { Category } from "../model/category.model.js";
 import { User } from "../model/user.model.js";
 import { recordAuditLog } from "../utils/auditLog.js";
+import { loadBoardConfig } from "../utils/boardColumns.js";
 
 // task scope
 // the admin (or anyone granted viewAllBoards) sees everything;
@@ -64,14 +65,15 @@ const createTask = async (req, res) => {
       return res.status(400).json({ message: "Invalid task status" });
     }
 
-    // Tasks can only be created in To Do.
+    // Tasks can only be created in the first column.
+    const board = await loadBoardConfig();
     const normalizedStatus = typeof status === "string"
       ? status.toLowerCase().trim()
-      : "to-do";
+      : board.firstKey;
 
-    if (normalizedStatus !== "to-do") {
+    if (normalizedStatus !== board.firstKey) {
       return res.status(400).json({
-        message: "Tasks can only be created in To Do",
+        message: `Tasks can only be created in ${board.firstLabel}`,
       });
     }
 
@@ -197,8 +199,9 @@ const updateTask = async (req, res) => {
     }
 
     if (status) {
+      const board = await loadBoardConfig();
       const normalizedStatus = status.toLowerCase().trim();
-      if (!TASK_STATUSES.includes(normalizedStatus)) {
+      if (!board.keys.includes(normalizedStatus)) {
         return res.status(400).json({ message: "Invalid task status" });
       }
       updates.status = normalizedStatus;
@@ -250,24 +253,24 @@ const updateTask = async (req, res) => {
 
     if (
       updates.status &&
-      updates.status !== existingTask.status &&
-      TASK_STATUSES.includes(updates.status)
+      updates.status !== existingTask.status
     ) {
-      // A task cannot jump straight from To Do to Done — it must spend time in
-      // In Progress first, even via drag-and-drop.
+      const board = await loadBoardConfig();
+      if (!board.keys.includes(updates.status)) {
+        return res.status(400).json({ message: "Invalid task status" });
+      }
       if (
-        updates.status === "done" &&
-        existingTask.status === "to-do"
+        updates.status === board.doneKey &&
+        existingTask.status === board.firstKey
       ) {
         return res.status(400).json({
-          message:
-            "Task must be moved to In Progress before it can be marked as Done",
+          message: `Task must be moved to ${board.beforeDoneLabel} before it can be marked as ${board.doneLabel}.`,
         });
       }
 
       if (
-        updates.status === "done" &&
-        existingTask.status !== "done" &&
+        updates.status === board.doneKey &&
+        existingTask.status !== board.doneKey &&
         !canMarkFinished(req.user)
       ) {
         return res.status(403).json({
@@ -346,6 +349,8 @@ const reviewTask = async (req, res) => {
       });
     }
 
+    const board = await loadBoardConfig();
+
     const existingTask = await task.findOne({
       _id: req.params.id,
       ...(await taskScope(req.user)),
@@ -357,9 +362,9 @@ const reviewTask = async (req, res) => {
       });
     }
 
-    if (existingTask.status !== "done") {
+    if (existingTask.status !== board.doneKey) {
       return res.status(400).json({
-        message: "Only tasks in Done can be reviewed",
+        message: `Only tasks in ${board.doneLabel} can be reviewed`,
       });
     }
 
@@ -378,8 +383,8 @@ const reviewTask = async (req, res) => {
     if (normalizedDecision === "approve") {
       updates.reviewed = true;
     } else {
-      // Reject sends the task back to In Progress and clears the review.
-      updates.status = "in-progress";
+      // Reject sends the task back to the column before Done and clears the review.
+      updates.status = board.beforeDoneKey;
       updates.reviewed = false;
       const checkpoints = existingTask.checkpoints || [];
       const lastCheckpoint =
@@ -390,7 +395,7 @@ const reviewTask = async (req, res) => {
       updates.checkpoints = [
         ...checkpoints,
         {
-          status: "in-progress",
+          status: board.beforeDoneKey,
           changedAt: now,
           durationMs: Math.max(
             0,

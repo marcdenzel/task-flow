@@ -16,10 +16,12 @@ import {
   TASK_REVIEW_COLOR,
 } from '../../utils/taskTime.js';
 import { isToReview, isDone, isCritical, isWarning } from '../../utils/taskStats.js';
+import { useColumns } from '../../context/ColumnsContext.jsx';
 
 function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
-  const critical = !isDone(task.status) && isCritical(task.deadline);
-  const warning = !isDone(task.status) && isWarning(task.deadline);
+  const { doneKey } = useColumns();
+  const critical = !isDone(task.status, doneKey) && isCritical(task.deadline);
+  const warning = !isDone(task.status, doneKey) && isWarning(task.deadline);
   const dueLabel = task.deadline
     ? `Due ${formatTaskDateShort(task.deadline)}`
     : 'No due date';
@@ -99,7 +101,7 @@ function TaskCardContent({ task, onOpenDetails, dragHandle, preview = false }) {
           label={dueLabel}
           color={critical ? 'error' : warning ? 'warning' : 'default'}
         />
-        {isToReview(task) && (
+        {isToReview(task, doneKey) && (
           <Chip size="small" label={TASK_REVIEW_LABEL} color={TASK_REVIEW_COLOR} />
         )}
       </Stack>

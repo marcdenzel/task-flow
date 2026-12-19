@@ -2,6 +2,7 @@ import "./config/env.js";
 import app from "./app.js";
 
 import connectDB from "./config/connectDatabase.js";
+import { ensureDefaultColumns } from "./config/seedColumns.js";
 import dns from "node:dns";
 
 // Local Windows networks often need a public resolver for Atlas SRV records.
@@ -13,6 +14,7 @@ if (process.env.NODE_ENV !== "production") {
 const startServer = async () => {
   try {
     await connectDB();
+    await ensureDefaultColumns();
 
     const PORT = Number(process.env.PORT) || 5000;
 

@@ -15,6 +15,7 @@ import App from './App.jsx'
 import RateLimitedInterface from './components/RateLimiterUI.jsx'
 import { RateLimitProvider, useRateLimit } from './context/RateLimitContext.jsx'
 import { TeamsProvider } from './context/TeamsContext.jsx'
+import { ColumnsProvider } from './context/ColumnsContext.jsx'
 import { appTheme, MODE_STORAGE_KEY } from './theme.js'
 import { BrowserRouter } from "react-router"
 import {AuthProvider} from "./auth/AuthContext.jsx"
@@ -48,10 +49,12 @@ createRoot(document.getElementById('root')).render(
           <BrowserRouter>
           <AuthProvider>
             <RateLimitProvider>
-              <TeamsProvider>
-                <App />
-                <RateLimitHost />
-              </TeamsProvider>
+              <ColumnsProvider>
+                <TeamsProvider>
+                  <App />
+                  <RateLimitHost />
+                </TeamsProvider>
+              </ColumnsProvider>
             </RateLimitProvider>
           </AuthProvider>
         </BrowserRouter>
